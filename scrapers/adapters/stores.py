@@ -11,16 +11,28 @@ class WoolworthsAdapter(BaseStoreAdapter):
     base_url = "https://www.woolworths.co.za"
     default_loyalty_program = "WRewards"
     requires_browser = True
-    wait_selector = "article, .product-list__item, [class*='product-card']"
+    wait_selector = "article[data-testid='product-card']"
     seed_urls = [
-        "https://www.woolworths.co.za/cat/Food/Milk-Dairy-Eggs/_/N-1z13sk5",
-        "https://www.woolworths.co.za/cat/Food/Food-Cupboard/_/N-1z13sji",
+        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry",
+        "https://www.woolworths.co.za/browse/food-south-africa/beverages-juices",
+        "https://www.woolworths.co.za/browse/food-south-africa/household",
     ]
-    card_selectors = [".product-list__item", "article.product-card", "[data-testid='product-card']"]
-    title_selectors = [".range--title", "h2", "h3", "a[title]"]
-    price_selectors = [".price", "[class*='price']"]
-    promo_selectors = [".promo", "[class*='promo']", "[class*='wrewards']"]
-    link_selectors = ["a[href*='/prod/']", "a[href]"]
+    card_selectors = ["article[data-testid='product-card']"]
+    title_selectors = [
+        "[data-testid='product-card-title']",
+        "[data-testid='product-title']",
+        "h2",
+        "h3",
+        "a[title]",
+        "a[href]",
+    ]
+    price_selectors = [
+        "[data-testid='product-card-price'] strong",
+        "[data-testid='product-card-price']",
+    ]
+    promo_selectors = ["[data-testid*='promo']", "[data-testid*='badge']", "[class*='promo']"]
+    link_selectors = ["a[href]"]
     image_selectors = ["img[src]", "img[data-src]"]
 
 

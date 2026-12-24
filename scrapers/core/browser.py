@@ -11,6 +11,7 @@ logger = logging.getLogger("dealr.browser")
 
 CHALLENGE_MARKERS = (
     "verify you are human",
+    "are you a human",
     "captcha",
     "cf-turnstile",
     "access denied",

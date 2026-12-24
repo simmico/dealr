@@ -213,12 +213,21 @@ class BaseStoreAdapter:
         seen: set[tuple[str, str]] = set()
 
         for card in cards:
-            title_el = next((card.select_one(s) for s in self.title_selectors if card.select_one(s)), None)
-            title = title_el.get_text(" ", strip=True) if title_el else ""
+            attr_title = card.get("data-cnstrc-item-name")
+            attr_sku = card.get("data-cnstrc-item-id")
+            attr_price = card.get("data-cnstrc-item-price")
+
+            if attr_title:
+                title = str(attr_title).strip()
+            else:
+                title_el = next((card.select_one(s) for s in self.title_selectors if card.select_one(s)), None)
+                title = title_el.get_text(" ", strip=True) if title_el else ""
             if not title:
                 continue
 
             price_texts: list[str] = []
+            if attr_price:
+                price_texts.append(str(attr_price))
             for sel in self.price_selectors:
                 for el in card.select(sel):
                     txt = el.get_text(" ", strip=True)
@@ -239,7 +248,12 @@ class BaseStoreAdapter:
 
             link_el = next((card.select_one(s) for s in self.link_selectors if card.select_one(s)), None)
             href = link_el.get("href") if link_el else None
-            url = clean_product_url(urljoin(self.base_url, str(href)) if href else page_url)
+            if href:
+                url = clean_product_url(urljoin(self.base_url, str(href)))
+            elif self.store_id == "woolworths" and attr_sku:
+                url = f"https://www.woolworths.co.za/prod/_/A-{attr_sku}"
+            else:
+                url = clean_product_url(page_url)
 
             img_el = next((card.select_one(s) for s in self.image_selectors if card.select_one(s)), None)
             img_src = None
@@ -260,9 +274,9 @@ class BaseStoreAdapter:
                     run_id=run_id,
                     store_id=self.store_id,
                     source_url=url,
-                    sku_or_gtin=None,
+                    sku_or_gtin=str(attr_sku).strip() if attr_sku else None,
                     raw_title=title,
-                    brand=None,
+                    brand="Woolworths" if self.store_id == "woolworths" else None,
                     category_raw=category_raw,
                     pack_size_raw=title,
                     currency="ZAR",
