@@ -144,6 +144,7 @@ class ActiveSpotlight(BaseModel):
     subtitle: str
     editorial_note: str
     queries: list[str] = Field(default_factory=list)
+    curated_families: list[dict] = Field(default_factory=list)
     updated_at: str
 
 

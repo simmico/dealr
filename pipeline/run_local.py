@@ -19,6 +19,8 @@ from scrapers.run_spotlight import (
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run Dealr cleaning pipeline locally.")
     parser.add_argument("--current", default="data/fixtures/raw_snapshots_sample.jsonl")
+    parser.add_argument("--extra-current", default=None, help="Optional extra snapshot JSONL merged into daily essentials.")
+    parser.add_argument("--curated-only", action="store_true", help="Keep only curated daily essential staple families.")
     parser.add_argument("--history", default="data/fixtures/history_snapshots_sample.jsonl")
     parser.add_argument("--spotlight-config", default="contracts/active_spotlight.json")
     parser.add_argument("--spotlight-snapshots", default=None)
@@ -26,10 +28,16 @@ def main() -> int:
     args = parser.parse_args()
 
     current = read_snapshots_jsonl(Path(args.current))
+    if args.extra_current:
+        current = current + read_snapshots_jsonl(Path(args.extra_current))
     history = read_snapshots_jsonl(Path(args.history))
     spotlight_cfg = load_active_spotlight(Path(args.spotlight_config))
 
-    products, excluded = build_canonical_products(current, history)
+    products, excluded = build_canonical_products(
+        current,
+        history,
+        curated_only=args.curated_only,
+    )
     qa = generate_qa_report(products, excluded)
 
     if args.spotlight_snapshots:
@@ -40,7 +48,15 @@ def main() -> int:
         ]
     else:
         spot_snaps = filter_snapshots_for_spotlight(current, spotlight_cfg)
-    spotlight_products, _ = build_canonical_products(spot_snaps, history)
+
+    spotlight_families = spotlight_cfg.curated_families or None
+    spotlight_products, _ = build_canonical_products(
+        spot_snaps,
+        history,
+        curated_staples=spotlight_families,
+        curated_only=bool(spotlight_families),
+        prioritize_seasonal=True,
+    )
 
     latest_updated = max((p.updated_at for p in products), default=spotlight_cfg.updated_at)
 

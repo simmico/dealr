@@ -123,12 +123,15 @@ def build_canonical_products(
     current_snapshots: Iterable[PriceSnapshot],
     history_snapshots: Iterable[PriceSnapshot] = (),
     fuzzy_threshold: int = 84,
+    curated_staples: Optional[list[dict]] = None,
+    curated_only: bool = False,
+    prioritize_seasonal: bool = False,
 ) -> tuple[list[CanonicalProduct], list[PriceSnapshot]]:
     """Group cleaned snapshots into staple families with selectable brands and pack-size variants."""
     excluded: list[PriceSnapshot] = []
     families: list[_FamilyCluster] = []
     history_index = build_history_index(history_snapshots)
-    curated_staples = _load_curated_staples()
+    active_curated = curated_staples if curated_staples is not None else _load_curated_staples()
 
     for snap in current_snapshots:
         if snap.regular_price <= 0 or should_exclude_house_brand(snap):
@@ -136,7 +139,9 @@ def build_canonical_products(
             continue
 
         qty, measure, display = parse_pack_size(snap.pack_size_raw or snap.raw_title)
-        curated = _match_curated_staple(snap, curated_staples)
+        curated = _match_curated_staple(snap, active_curated)
+        if curated_only and curated is None:
+            continue
         stem = curated["slug"] if curated else normalize_staple_stem(snap.raw_title, snap.brand)
 
         matched_family = None
@@ -299,5 +304,16 @@ def build_canonical_products(
             )
         )
 
-    products.sort(key=lambda p: (-p.variant_count, -p.store_count, -p.max_savings_zar, p.title))
+    if prioritize_seasonal:
+        products.sort(
+            key=lambda p: (
+                0 if p.category == "seasonal" else 1,
+                -p.store_count,
+                -p.variant_count,
+                -p.max_savings_zar,
+                p.title,
+            )
+        )
+    else:
+        products.sort(key=lambda p: (-p.variant_count, -p.store_count, -p.max_savings_zar, p.title))
     return products, excluded

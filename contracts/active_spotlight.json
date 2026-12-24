@@ -21,5 +21,73 @@
     "clover salted butter 500g",
     "clover full cream milk 2l"
   ],
-  "updated_at": "2026-12-24T22:45:00+02:00"
+  "curated_families": [
+    {
+      "slug": "counter-books-notebooks",
+      "title": "Counter Books & Notebooks",
+      "category": "seasonal",
+      "match_keywords": ["counter book", "exercise book", "ruled classic notebook", "hard cover"]
+    },
+    {
+      "slug": "glue-sticks",
+      "title": "Glue Sticks",
+      "category": "seasonal",
+      "match_keywords": ["glue stick", "pritt stick", "craft glue"]
+    },
+    {
+      "slug": "ballpoint-pens",
+      "title": "Ballpoint Pens",
+      "category": "seasonal",
+      "match_keywords": ["ballpoint pen", "clic ballpoint", "crystal black", "crystal red", "crystal blue", "4 colours"]
+    },
+    {
+      "slug": "colouring-pencils-crayons",
+      "title": "Colouring Pencils & Crayons",
+      "category": "seasonal",
+      "match_keywords": ["colour pencil", "colouring pencil", "wax crayon", "tropicolor", "noris eco", "duo sharpener"]
+    },
+    {
+      "slug": "school-lunchboxes",
+      "title": "School Lunchboxes",
+      "category": "seasonal",
+      "match_keywords": ["lunch box", "lunchbox", "bento box", "bento lunch", "breakfast pot"]
+    },
+    {
+      "slug": "peanut-butter",
+      "title": "Peanut Butter",
+      "category": "pantry",
+      "match_keywords": ["peanut butter"]
+    },
+    {
+      "slug": "lunchbox-juice-packs",
+      "title": "Lunchbox Juice & Fruit Blends",
+      "category": "beverages",
+      "match_keywords": ["fruit juice", "liqui-fruit", "orange juice"]
+    },
+    {
+      "slug": "lunchbox-biscuits",
+      "title": "Lunchbox Biscuits",
+      "category": "pantry",
+      "match_keywords": ["marie biscuits", "tennis biscuits", "eet sum mor", "eet-sum-mor", "biscuits"]
+    },
+    {
+      "slug": "lunchbox-yoghurt",
+      "title": "Lunchbox Yoghurt",
+      "category": "dairy-eggs",
+      "match_keywords": ["yoghurt", "yogurt", "nutriday"]
+    },
+    {
+      "slug": "lunchbox-snacks",
+      "title": "Lunchbox Snacks & Bars",
+      "category": "pantry",
+      "match_keywords": ["oats", "simba", "doritos", "lays", "lay's", "chips", "maize snack", "puffs"]
+    },
+    {
+      "slug": "full-cream-milk",
+      "title": "Full Cream Milk",
+      "category": "dairy-eggs",
+      "match_keywords": ["full cream milk", "full cream fresh milk", "uht full cream milk", "low fat milk"]
+    }
+  ],
+  "updated_at": "2026-12-24T22:55:00+02:00"
 }

@@ -23,6 +23,7 @@ class QAReport:
 def generate_qa_report(
     products: Iterable[CanonicalProduct],
     excluded_snapshots: Iterable[PriceSnapshot],
+    check_direct_urls: bool = False,
 ) -> QAReport:
     product_list = list(products)
     excluded_list = list(excluded_snapshots)
@@ -48,6 +49,12 @@ def generate_qa_report(
                     anomalies.append(
                         f"Suspicious low price (R{offer.effective_price_zar:.2f}) on {prod.title} at {offer.store_name}"
                     )
+                if check_direct_urls:
+                    url_lower = offer.product_url.lower()
+                    if any(tok in url_lower for tok in ("/search/", "/search?", "?ntt=", "/s?k=")):
+                        anomalies.append(
+                            f"Non-direct search URL on {prod.title} at {offer.store_name}: {offer.product_url}"
+                        )
 
     return QAReport(
         total_products=len(product_list),

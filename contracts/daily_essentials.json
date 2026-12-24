@@ -29,17 +29,17 @@
   },
   {
     "slug": "sunflower-oil",
-    "title": "Sunflower Oil",
+    "title": "Cooking Oil",
     "category": "pantry",
-    "queries": ["sunfoil sunflower oil 2l"],
-    "match_keywords": ["sunflower oil"]
+    "queries": ["sunfoil sunflower oil 2l", "canola oil 2l"],
+    "match_keywords": ["sunflower oil", "canola oil"]
   },
   {
     "slug": "parboiled-rice",
     "title": "Parboiled Rice",
     "category": "pantry",
     "queries": ["tastic parboiled rice 2kg"],
-    "match_keywords": ["parboiled rice", "long grain rice"]
+    "match_keywords": ["parboiled rice", "long grain rice", "tastic rice"]
   },
   {
     "slug": "peanut-butter",
@@ -60,14 +60,14 @@
     "title": "Instant Coffee",
     "category": "beverages",
     "queries": ["jacobs kronung instant coffee 200g", "nescafe classic 200g"],
-    "match_keywords": ["instant coffee"]
+    "match_keywords": ["instant coffee", "jacobs kronung", "nescafe classic"]
   },
   {
     "slug": "orange-juice",
     "title": "100% Orange Juice",
     "category": "beverages",
     "queries": ["liqui-fruit orange juice 1l", "woolworths orange juice 1l"],
-    "match_keywords": ["orange juice"]
+    "match_keywords": ["orange juice", "orange fruit juice", "orange  fruit juice", "orange and mango fruit juice", "mango orange"]
   },
   {
     "slug": "washing-powder",
