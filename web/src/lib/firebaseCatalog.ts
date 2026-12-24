@@ -40,6 +40,25 @@ function localFallback(): DealrCatalog {
   };
 }
 
+const FIRESTORE_TIMEOUT_MS = 3500;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error("Firestore request timed out"));
+    }, ms);
+    promise
+      .then((value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      })
+      .catch((err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 export async function loadDealrCatalog(): Promise<DealrCatalog> {
   if (!hasFirebaseConfig()) {
     return localFallback();
@@ -67,11 +86,14 @@ export async function loadDealrCatalog(): Promise<DealrCatalog> {
     }
 
     const db = getFirestore(app);
-    const [productsSnap, activeSpotlightSnap, metaSnap] = await Promise.all([
-      getDocs(query(collection(db, "products"), limit(50))),
-      getDoc(doc(db, "campaigns", "active")),
-      getDoc(doc(db, "meta", "latest")),
-    ]);
+    const [productsSnap, activeSpotlightSnap, metaSnap] = await withTimeout(
+      Promise.all([
+        getDocs(query(collection(db, "products"), limit(50))),
+        getDoc(doc(db, "campaigns", "active")),
+        getDoc(doc(db, "meta", "latest")),
+      ]),
+      FIRESTORE_TIMEOUT_MS
+    );
 
     const products = productsSnap.docs.map((d) => d.data() as CanonicalProduct);
     if (products.length === 0) {

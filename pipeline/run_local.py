@@ -9,7 +9,11 @@ from pathlib import Path
 from pipeline.matching import build_canonical_products
 from pipeline.qa import generate_qa_report
 from scrapers.core.storage import read_snapshots_jsonl
-from scrapers.run_spotlight import filter_snapshots_for_spotlight, load_active_spotlight
+from scrapers.run_spotlight import (
+    filter_snapshots_for_spotlight,
+    is_off_topic_snapshot,
+    load_active_spotlight,
+)
 
 
 def main() -> int:
@@ -29,7 +33,11 @@ def main() -> int:
     qa = generate_qa_report(products, excluded)
 
     if args.spotlight_snapshots:
-        spot_snaps = read_snapshots_jsonl(Path(args.spotlight_snapshots))
+        spot_snaps = [
+            s
+            for s in read_snapshots_jsonl(Path(args.spotlight_snapshots))
+            if not is_off_topic_snapshot(s)
+        ]
     else:
         spot_snaps = filter_snapshots_for_spotlight(current, spotlight_cfg)
     spotlight_products, _ = build_canonical_products(spot_snaps, history)

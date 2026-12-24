@@ -30,6 +30,41 @@ def load_active_spotlight(path: Path = Path("contracts/active_spotlight.json")) 
     return ActiveSpotlight.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 
+OFF_TOPIC_TITLE_TOKENS: tuple[str, ...] = (
+    "pencil skirt",
+    "skirt",
+    "dress",
+    "trouser",
+    "jeans",
+    "blouse",
+    "jacket",
+    "primer",
+    "setting spray",
+    "cuticle",
+    "face-lift",
+    "microcurrent",
+    "facial hydration",
+    "paint stick",
+    "lint roller",
+    "mascara",
+    "eyeliner",
+    "lipstick",
+    "cookbook",
+    "cook book",
+    "recipes by",
+    "air fryer",
+    "good times album",
+    "firelighter",
+    "mega lighter",
+)
+
+
+def is_off_topic_snapshot(snap: PriceSnapshot) -> bool:
+    """Filter out unrelated retailer search-engine fallbacks (e.g. clothing or cosmetics)."""
+    title_lower = snap.raw_title.lower()
+    return any(token in title_lower for token in OFF_TOPIC_TITLE_TOKENS)
+
+
 def filter_snapshots_for_spotlight(
     snapshots: list[PriceSnapshot],
     spotlight: ActiveSpotlight,
@@ -38,6 +73,8 @@ def filter_snapshots_for_spotlight(
     query_tokens = [set(q.lower().split()) for q in spotlight.queries if q.strip()]
     matched: list[PriceSnapshot] = []
     for snap in snapshots:
+        if is_off_topic_snapshot(snap):
+            continue
         title_tokens = set(snap.raw_title.lower().replace("-", " ").split())
         if any(len(qt & title_tokens) >= min(2, len(qt)) for qt in query_tokens):
             matched.append(snap)
@@ -88,6 +125,7 @@ def main() -> int:
                 found = adapter.parse_json_ld_products(html, url, run_id, category_raw=spotlight.title)
                 if not found:
                     found = adapter.parse_dom_products(html, url, run_id, category_raw=spotlight.title)
+                found = [s for s in found if not is_off_topic_snapshot(s)]
                 collected.extend(found[:8])
             written = write_snapshots_jsonl(collected, out_path)
             total += written

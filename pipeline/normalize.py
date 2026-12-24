@@ -60,7 +60,26 @@ def normalize_category(category_raw: str, title: str) -> CategoryId:
         return "frozen"
     if any(k in haystack for k in ("soap", "shampoo", "toothpaste", "nappies", "personal")):
         return "personal-care"
-    if any(k in haystack for k in ("stationery", "counter book", "pencil", "easter", "charcoal", "braai")):
+    if any(
+        k in haystack
+        for k in (
+            "stationery",
+            "counter book",
+            "exercise book",
+            "pencil",
+            "crayon",
+            "glue stick",
+            "pritt",
+            "ballpoint",
+            "highlighter",
+            "lunchbox",
+            "lunch box",
+            "school bag",
+            "easter",
+            "charcoal",
+            "braai",
+        )
+    ):
         return "seasonal"
     return "pantry"
 

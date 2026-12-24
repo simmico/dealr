@@ -2,15 +2,24 @@
   "slug": "back-to-school",
   "kicker": "This time it's...",
   "title": "Back to School",
-  "subtitle": "Lunchbox staples, spreads, juices, and everyday school-week basics compared across stores.",
-  "editorial_note": "Lunchbox staples, spreads, juices, and everyday school-week basics compared across major South African retailers before term starts.",
+  "subtitle": "Stationery, lunchboxes, spreads, juice packs, yoghurt, and school-week snacks compared across stores.",
+  "editorial_note": "South African Back to School essentials from counter books and glue sticks to lunchbox spreads, juice packs, biscuits, and yoghurt compared across major retailers.",
   "queries": [
+    "2 quire counter book",
+    "pritt glue stick",
+    "bic ballpoint pens",
+    "colouring pencils",
+    "lunch box",
     "black cat smooth peanut butter 400g",
+    "liqui-fruit juice 200ml",
     "liqui-fruit 100% orange juice 1l",
-    "clover full cream milk 2l",
-    "nulaid large eggs 18 pack",
+    "bakers marie biscuits 200g",
+    "bakers tennis biscuits 200g",
+    "nutriday yoghurt 6 x 100g",
+    "jungle oats bar",
+    "simba chips 120g",
     "clover salted butter 500g",
-    "sunlight 2in1 auto washing powder 2kg"
+    "clover full cream milk 2l"
   ],
-  "updated_at": "2026-12-21T04:39:00+02:00"
+  "updated_at": "2026-12-24T22:45:00+02:00"
 }
