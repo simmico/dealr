@@ -1,4 +1,4 @@
-name: Weekly SA Grocery Snapshot
+name: Weekly SA Grocery Snapshot & Firestore Publish
 
 on:
   schedule:
@@ -7,15 +7,19 @@ on:
   workflow_dispatch:
     inputs:
       stores:
-        description: "Comma-separated store IDs or 'all'"
+        description: "Comma-separated store IDs"
         required: false
-        default: "all"
+        default: "woolworths,picknpay"
+      publish_to_firestore:
+        description: "Publish cleaned catalog to Cloud Firestore"
+        required: false
+        default: "true"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  collect-snapshots:
+  collect-and-publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,10 +30,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install collector dependencies & Playwright Chromium
+      - name: Install collector & publisher dependencies + Playwright Chromium
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[browser]"
+          pip install -e ".[browser,firebase]"
           python -m playwright install --with-deps chromium
 
       - name: Run weekly store collectors (predefined staples + active spotlight)
@@ -38,13 +42,33 @@ jobs:
         run: |
           RUN_ID=$(date +%G-W%V)
           echo "RUN_ID=${RUN_ID}" >> $GITHUB_ENV
-          python -m scrapers.run_weekly --browser --essentials contracts/daily_essentials.json --stores "${{ github.event.inputs.stores || 'woolworths,picknpay' }}" --out "data/snapshots/${RUN_ID}.jsonl"
-          python -m scrapers.run_spotlight --browser --stores "${{ github.event.inputs.stores || 'woolworths,picknpay' }}"
+          STORES="${{ github.event.inputs.stores || 'woolworths,picknpay' }}"
+          python -m scrapers.run_weekly --browser --essentials contracts/daily_essentials.json --stores "${STORES}" --out "data/snapshots/${RUN_ID}.jsonl"
+          python -m scrapers.run_spotlight --browser --stores "${STORES}"
+
+      - name: Clean, run QA, and publish to Cloud Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          PUBLISH_FLAG: ${{ github.event.inputs.publish_to_firestore || 'true' }}
+        run: |
+          SA_PATH=""
+          if [ "${PUBLISH_FLAG}" = "true" ] && [ -n "${FIREBASE_SERVICE_ACCOUNT_JSON}" ]; then
+            SA_PATH="${RUNNER_TEMP}/firebase-sa.json"
+            printf '%s' "${FIREBASE_SERVICE_ACCOUNT_JSON}" > "${SA_PATH}"
+          fi
+          python -m pipeline.run_ci_publish \
+            --run-id "${RUN_ID}" \
+            --daily "data/snapshots/${RUN_ID}.jsonl" \
+            --service-account "${SA_PATH}"
+
+      - name: Remove temporary credentials
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/firebase-sa.json"
 
       - name: Upload weekly snapshot artifact
         uses: actions/upload-artifact@v4
         with:
           name: price-snapshots-${{ env.RUN_ID }}
-          path: data/snapshots/${{ env.RUN_ID }}.jsonl
+          path: data/snapshots/
           if-no-files-found: warn
           retention-days: 90
