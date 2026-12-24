@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "januworry",
+    "kicker": "This time it's...",
+    "title": "Januworry",
+    "subtitle": "Stretch every rand until payday with bulk pantry staples and verified price drops.",
+    "editorial_note": "January is the longest month in South Africa. We pulled the sharpest weekly drops on rice, oil, maize meal, coffee, and daily essentials so you can split your basket across the cheapest tills.",
+    "active_months": [1],
+    "start_mm_dd": "01-01",
+    "end_mm_dd": "01-31",
+    "match_keywords": ["rice", "oil", "maize", "sugar", "flour", "pasta", "beans", "milk", "eggs", "washing", "toilet", "bulk", "combo"],
+    "match_categories": ["pantry", "dairy-eggs", "household"]
+  },
+  {
+    "slug": "back-to-school",
+    "kicker": "This time it's...",
+    "title": "Back to School",
+    "subtitle": "Lunchbox staples, juice packs, spreads, and classroom basics priced side by side.",
+    "editorial_note": "Term one arrives fast. Compare lunchbox snacks, long-life milk, peanut butter, and stationery packs across major South African retailers before the weekend rush.",
+    "active_months": [1, 2],
+    "start_mm_dd": "01-05",
+    "end_mm_dd": "02-15",
+    "match_keywords": ["lunchbox", "juice", "peanut butter", "jam", "bread", "yoghurt", "stationery", "counter book", "pencil", "cereal", "oats", "biscuit", "cheese"],
+    "match_categories": ["bakery", "dairy-eggs", "beverages", "seasonal"]
+  },
+  {
+    "slug": "easter",
+    "kicker": "This time it's...",
+    "title": "Easter Table",
+    "subtitle": "Hot cross buns, chocolate eggs, and family roast essentials compared across stores.",
+    "editorial_note": "Whether you are hosting Sunday lunch or stocking up on treats for the long weekend, check which retailer actually dropped its price this week.",
+    "active_months": [3, 4],
+    "start_mm_dd": "03-15",
+    "end_mm_dd": "04-25",
+    "match_keywords": ["easter", "hot cross", "chocolate", "egg", "butter", "cream", "roast", "biscuit", "coffee"],
+    "match_categories": ["bakery", "seasonal", "pantry"]
+  },
+  {
+    "slug": "winter-warmers",
+    "kicker": "This time it's...",
+    "title": "Winter Warmers",
+    "subtitle": "Coffee, rooibos, rusks, oats, and hearty pantry staples for cold mornings.",
+    "editorial_note": "Keep the cupboard stocked through the Highveld frost and Cape rain without paying full retail on warm-drink and soup favourites.",
+    "active_months": [5, 6, 7],
+    "start_mm_dd": "05-01",
+    "end_mm_dd": "07-31",
+    "match_keywords": ["coffee", "tea", "rooibos", "oats", "soup", "rusk", "hot chocolate", "stew", "tomato", "beans", "milo"],
+    "match_categories": ["beverages", "pantry", "bakery"]
+  },
+  {
+    "slug": "heritage-braai",
+    "kicker": "This time it's...",
+    "title": "Braai Day",
+    "subtitle": "Charcoal, marinades, chakalaka, cold drinks, and weekend braai essentials.",
+    "editorial_note": "Heritage Day is built around the fire. Compare multipack drinks, sauces, charcoal, and sides before you pack the cooler box.",
+    "active_months": [9],
+    "start_mm_dd": "09-01",
+    "end_mm_dd": "09-30",
+    "match_keywords": ["braai", "charcoal", "chakalaka", "sauce", "marinade", "cola", "soda", "chips", "ice", "rolls", "pap"],
+    "match_categories": ["beverages", "pantry", "seasonal"]
+  },
+  {
+    "slug": "black-friday",
+    "kicker": "This time it's...",
+    "title": "Black November",
+    "subtitle": "Real 30-day verified drops on bulk household supplies, not inflated retail stickers.",
+    "editorial_note": "Every November special here is checked against its recent weekly history so you can spot genuine savings on detergent, coffee, diapers, and pantry bulk buys.",
+    "active_months": [11],
+    "start_mm_dd": "11-01",
+    "end_mm_dd": "11-30",
+    "match_keywords": ["bulk", "washing", "detergent", "coffee", "oil", "toilet", "nappies", "pack", "case"],
+    "match_categories": ["household", "pantry", "personal-care"]
+  },
+  {
+    "slug": "dezemba",
+    "kicker": "This time it's...",
+    "title": "Dezemba",
+    "subtitle": "Festive hosting, summer drinks, and holiday pantry stock-ups across every major till.",
+    "editorial_note": "From coastal road trips to family lunches, organise your festive shopping by store so you spend less time in queues and keep more in your pocket.",
+    "active_months": [12],
+    "start_mm_dd": "12-01",
+    "end_mm_dd": "12-31",
+    "match_keywords": ["juice", "cola", "ice cream", "biscuit", "chocolate", "cream", "milk", "eggs", "oil", "rice", "coffee", "braai"],
+    "match_categories": ["beverages", "dairy-eggs", "pantry", "seasonal"]
+  }
+]

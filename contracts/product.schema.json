@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dealr.co.za/schemas/product.schema.json",
+  "title": "CanonicalProduct",
+  "description": "Published canonical grocery product with matched store offers for Firestore and the web app.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_id",
+    "slug",
+    "title",
+    "category",
+    "pack_size_display",
+    "unit_quantity",
+    "unit_measure",
+    "best_price_zar",
+    "highest_price_zar",
+    "max_savings_zar",
+    "store_count",
+    "has_verified_drop",
+    "campaign_tags",
+    "offers",
+    "updated_at"
+  ],
+  "properties": {
+    "product_id": { "type": "string", "minLength": 1 },
+    "slug": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "brand": { "type": ["string", "null"] },
+    "category": {
+      "type": "string",
+      "enum": [
+        "dairy-eggs",
+        "pantry",
+        "beverages",
+        "household",
+        "bakery",
+        "frozen",
+        "personal-care",
+        "seasonal"
+      ]
+    },
+    "pack_size_display": { "type": "string" },
+    "unit_quantity": { "type": "number", "exclusiveMinimum": 0 },
+    "unit_measure": { "type": "string", "enum": ["g", "kg", "ml", "l", "each"] },
+    "image_url": { "type": ["string", "null"] },
+    "best_price_zar": { "type": "number", "minimum": 0 },
+    "highest_price_zar": { "type": "number", "minimum": 0 },
+    "max_savings_zar": { "type": "number", "minimum": 0 },
+    "store_count": { "type": "integer", "minimum": 1 },
+    "has_verified_drop": { "type": "boolean" },
+    "campaign_tags": { "type": "array", "items": { "type": "string" } },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "offers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "offer_id",
+          "store_id",
+          "store_name",
+          "product_url",
+          "raw_title",
+          "is_woolworths_house_brand",
+          "regular_price_zar",
+          "effective_price_zar",
+          "discount_pct",
+          "is_verified_drop",
+          "in_stock",
+          "last_verified_at"
+        ],
+        "properties": {
+          "offer_id": { "type": "string" },
+          "store_id": {
+            "type": "string",
+            "enum": ["woolworths", "checkers", "picknpay", "makro", "amazon_za", "walmart_sa"]
+          },
+          "store_name": { "type": "string" },
+          "product_url": { "type": "string", "format": "uri" },
+          "affiliate_url": { "type": ["string", "null"] },
+          "raw_title": { "type": "string" },
+          "brand": { "type": ["string", "null"] },
+          "is_woolworths_house_brand": { "type": "boolean" },
+          "regular_price_zar": { "type": "number", "minimum": 0 },
+          "promo_price_zar": { "type": ["number", "null"], "minimum": 0 },
+          "effective_price_zar": { "type": "number", "minimum": 0 },
+          "unit_price_zar": { "type": ["number", "null"], "minimum": 0 },
+          "unit_price_label": { "type": ["string", "null"] },
+          "discount_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "median_30d_price_zar": { "type": ["number", "null"], "minimum": 0 },
+          "is_verified_drop": { "type": "boolean" },
+          "promo_label": { "type": ["string", "null"] },
+          "loyalty_program": {
+            "type": ["string", "null"],
+            "enum": ["WRewards", "Xtra Savings", "Smart Shopper", "mCard", null]
+          },
+          "in_stock": { "type": "boolean" },
+          "last_verified_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

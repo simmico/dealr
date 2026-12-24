@@ -1,0 +1,267 @@
+"""Hybrid SKU/GTIN + fuzzy staple family matcher with size variants and Woolworths exception."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Iterable
+
+from rapidfuzz import fuzz
+
+from contracts.python.models import (
+    STORE_DISPLAY_NAMES,
+    CanonicalProduct,
+    PriceSnapshot,
+    ProductVariant,
+    StoreOffer,
+    UnitMeasure,
+)
+from pipeline.history import build_history_index, compute_verified_drop
+from pipeline.normalize import (
+    is_woolworths_house_brand,
+    normalize_category,
+    normalize_staple_stem,
+    should_exclude_house_brand,
+    slugify,
+)
+from scrapers.core.parsing import clean_product_url, compute_unit_price, parse_pack_size
+
+
+@dataclass
+class _VariantBucket:
+    sku_keys: set[str] = field(default_factory=set)
+    unit_quantity: float = 1.0
+    unit_measure: UnitMeasure = "each"
+    pack_size_display: str = "1 each"
+    snapshots: list[PriceSnapshot] = field(default_factory=list)
+
+
+@dataclass
+class _FamilyCluster:
+    staple_stem: str
+    variants: list[_VariantBucket] = field(default_factory=list)
+
+
+def _same_pack(q1: float, m1: UnitMeasure, q2: float, m2: UnitMeasure) -> bool:
+    if m1 != m2:
+        return False
+    return abs(q1 - q2) <= max(0.05, q1 * 0.05)
+
+
+def _strip_pack_from_title(raw_title: str) -> str:
+    cleaned = re.sub(
+        r"\b\d+\s*[xX×]\s*\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l|lt|ltr)\b",
+        "",
+        raw_title,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(
+        r"\b\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l|lt|ltr|pack|pk|rolls?|s)\b",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    return " ".join(cleaned.split()).strip(" -")
+
+
+def _pick_family_title(family: _FamilyCluster) -> tuple[str, str | None]:
+    all_snaps = [s for v in family.variants for s in v.snapshots]
+    non_ww = [s for s in all_snaps if not is_woolworths_house_brand(s)]
+    has_ww = any(is_woolworths_house_brand(s) for s in all_snaps)
+    primary = non_ww[0] if non_ww else all_snaps[0]
+
+    # When Woolworths own-brand is grouped alongside a national brand (e.g. Milk, Eggs, Butter),
+    # present the clean everyday staple name (without pack size, since sizes are selectable tabs).
+    if has_ww and non_ww:
+        clean_stem = " ".join(word.capitalize() for word in family.staple_stem.split())
+        return (clean_stem or _strip_pack_from_title(primary.raw_title), None)
+
+    return (_strip_pack_from_title(primary.raw_title) or primary.raw_title.strip(), primary.brand)
+
+
+def _unit_sort_key(variant: ProductVariant) -> tuple[str, float]:
+    base_qty = variant.unit_quantity
+    if variant.unit_measure == "kg":
+        return ("weight", base_qty * 1000)
+    if variant.unit_measure == "g":
+        return ("weight", base_qty)
+    if variant.unit_measure == "l":
+        return ("volume", base_qty * 1000)
+    if variant.unit_measure == "ml":
+        return ("volume", base_qty)
+    return ("each", base_qty)
+
+
+def build_canonical_products(
+    current_snapshots: Iterable[PriceSnapshot],
+    history_snapshots: Iterable[PriceSnapshot] = (),
+    fuzzy_threshold: int = 84,
+) -> tuple[list[CanonicalProduct], list[PriceSnapshot]]:
+    """Group cleaned snapshots into staple families with selectable pack-size variants."""
+    excluded: list[PriceSnapshot] = []
+    families: list[_FamilyCluster] = []
+    history_index = build_history_index(history_snapshots)
+
+    for snap in current_snapshots:
+        if snap.regular_price <= 0 or should_exclude_house_brand(snap):
+            excluded.append(snap)
+            continue
+
+        qty, measure, display = parse_pack_size(snap.pack_size_raw or snap.raw_title)
+        stem = normalize_staple_stem(snap.raw_title, snap.brand)
+
+        matched_family = None
+        if stem:
+            best_score = 0.0
+            for fam in families:
+                score = fuzz.token_sort_ratio(stem, fam.staple_stem)
+                if score >= fuzzy_threshold and score > best_score:
+                    best_score = score
+                    matched_family = fam
+
+        if matched_family is None:
+            matched_family = _FamilyCluster(staple_stem=stem or slugify(snap.raw_title))
+            families.append(matched_family)
+
+        matched_variant = None
+        if snap.sku_or_gtin:
+            for var in matched_family.variants:
+                if snap.sku_or_gtin in var.sku_keys and _same_pack(qty, measure, var.unit_quantity, var.unit_measure):
+                    matched_variant = var
+                    break
+
+        if matched_variant is None:
+            for var in matched_family.variants:
+                if _same_pack(qty, measure, var.unit_quantity, var.unit_measure):
+                    matched_variant = var
+                    break
+
+        if matched_variant is None:
+            matched_variant = _VariantBucket(
+                sku_keys={snap.sku_or_gtin} if snap.sku_or_gtin else set(),
+                unit_quantity=qty,
+                unit_measure=measure,
+                pack_size_display=display,
+                snapshots=[snap],
+            )
+            matched_family.variants.append(matched_variant)
+        else:
+            if snap.sku_or_gtin:
+                matched_variant.sku_keys.add(snap.sku_or_gtin)
+            matched_variant.snapshots.append(snap)
+
+    products: list[CanonicalProduct] = []
+    for fam in families:
+        title, canonical_brand = _pick_family_title(fam)
+        all_snaps = [s for v in fam.variants for s in v.snapshots]
+        category = normalize_category(all_snaps[0].category_raw, title)
+        slug = slugify(title)
+        product_id = f"prod-{hashlib.sha1(slug.encode('utf-8')).hexdigest()[:10]}"
+
+        built_variants: list[ProductVariant] = []
+        unique_stores: set[str] = set()
+
+        for var in fam.variants:
+            offers_by_store: dict[str, StoreOffer] = {}
+            for snap in var.snapshots:
+                promo_expired = False
+                if snap.promo_valid_until:
+                    try:
+                        promo_expired = date.fromisoformat(snap.promo_valid_until[:10]) < date.today()
+                    except ValueError:
+                        promo_expired = False
+
+                active_promo = None if promo_expired else snap.promo_price
+                active_promo_label = None if promo_expired else snap.promo_label
+                active_loyalty = None if promo_expired else snap.loyalty_program
+                effective = active_promo if active_promo is not None else snap.regular_price
+                discount_pct = (
+                    round(((snap.regular_price - effective) / snap.regular_price) * 100.0, 1)
+                    if snap.regular_price > 0 and effective < snap.regular_price
+                    else 0.0
+                )
+                unit_price_zar, unit_price_label = compute_unit_price(
+                    effective, var.unit_quantity, var.unit_measure
+                )
+                median_30d, is_verified_drop = compute_verified_drop(snap, effective, history_index)
+
+                offer = StoreOffer(
+                    offer_id=f"off-{snap.store_id}-{hashlib.sha1(snap.snapshot_id.encode('utf-8')).hexdigest()[:10]}",
+                    store_id=snap.store_id,
+                    store_name=STORE_DISPLAY_NAMES[snap.store_id],
+                    product_url=clean_product_url(snap.source_url),
+                    affiliate_url=None,
+                    raw_title=snap.raw_title,
+                    brand=snap.brand,
+                    is_woolworths_house_brand=is_woolworths_house_brand(snap),
+                    regular_price_zar=round(snap.regular_price, 2),
+                    promo_price_zar=round(active_promo, 2) if active_promo is not None else None,
+                    effective_price_zar=round(effective, 2),
+                    unit_price_zar=unit_price_zar,
+                    unit_price_label=unit_price_label,
+                    discount_pct=discount_pct,
+                    median_30d_price_zar=median_30d,
+                    is_verified_drop=is_verified_drop,
+                    promo_label=active_promo_label,
+                    promo_valid_until=None if promo_expired else snap.promo_valid_until,
+                    loyalty_program=active_loyalty,
+                    in_stock=snap.in_stock,
+                    last_verified_at=snap.fetched_at,
+                )
+
+                existing = offers_by_store.get(snap.store_id)
+                if existing is None or offer.effective_price_zar < existing.effective_price_zar:
+                    offers_by_store[snap.store_id] = offer
+
+            sorted_offers = sorted(offers_by_store.values(), key=lambda o: o.effective_price_zar)
+            unique_stores.update(o.store_id for o in sorted_offers)
+            v_prices = [o.effective_price_zar for o in sorted_offers]
+            v_best = min(v_prices)
+            v_high = max(v_prices)
+            v_id = f"var-{slugify(var.pack_size_display)}"
+
+            built_variants.append(
+                ProductVariant(
+                    variant_id=v_id,
+                    pack_size_display=var.pack_size_display,
+                    unit_quantity=var.unit_quantity,
+                    unit_measure=var.unit_measure,
+                    best_price_zar=v_best,
+                    highest_price_zar=v_high,
+                    max_savings_zar=round(v_high - v_best, 2),
+                    store_count=len(sorted_offers),
+                    has_verified_drop=any(o.is_verified_drop for o in sorted_offers),
+                    offers=sorted_offers,
+                )
+            )
+
+        built_variants.sort(key=_unit_sort_key)
+        all_best = min(v.best_price_zar for v in built_variants)
+        all_high = max(v.highest_price_zar for v in built_variants)
+        max_save = max(v.max_savings_zar for v in built_variants)
+        image_url = next((s.image_url for s in all_snaps if s.image_url), None)
+        latest_ts = max(s.fetched_at for s in all_snaps)
+
+        products.append(
+            CanonicalProduct(
+                product_id=product_id,
+                slug=slug,
+                title=title,
+                brand=canonical_brand,
+                category=category,
+                image_url=image_url,
+                best_price_zar=all_best,
+                highest_price_zar=all_high,
+                max_savings_zar=round(max_save, 2),
+                store_count=len(unique_stores),
+                variant_count=len(built_variants),
+                has_verified_drop=any(v.has_verified_drop for v in built_variants),
+                variants=built_variants,
+                updated_at=latest_ts,
+            )
+        )
+
+    products.sort(key=lambda p: (-p.variant_count, -p.store_count, -p.max_savings_zar, p.title))
+    return products, excluded

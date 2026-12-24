@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "products",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "best_price_zar", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "products",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "campaign_tags", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "max_savings_zar", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

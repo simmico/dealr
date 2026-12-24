@@ -1,0 +1,48 @@
+name: Weekly SA Grocery Snapshot
+
+on:
+  schedule:
+    # Mondays at 04:00 SAST (UTC+2) -> 02:00 UTC
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      stores:
+        description: "Comma-separated store IDs or 'all'"
+        required: false
+        default: "all"
+
+permissions:
+  contents: write
+
+jobs:
+  collect-snapshots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install collector dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run weekly store collectors
+        env:
+          TZ: Africa/Johannesburg
+        run: |
+          RUN_ID=$(date +%G-W%V)
+          echo "RUN_ID=${RUN_ID}" >> $GITHUB_ENV
+          python -m scrapers.run_weekly --stores "${{ github.event.inputs.stores || 'all' }}" --out "data/snapshots/${RUN_ID}.jsonl"
+
+      - name: Upload weekly snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-snapshots-${{ env.RUN_ID }}
+          path: data/snapshots/${{ env.RUN_ID }}.jsonl
+          if-no-files-found: warn
+          retention-days: 90

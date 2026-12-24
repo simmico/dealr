@@ -1,0 +1,92 @@
+"""Dedicated seasonal spotlight scraper driven by contracts/active_spotlight.json."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+from pathlib import Path
+from urllib.parse import quote_plus
+
+from contracts.python.models import ActiveSpotlight, PriceSnapshot
+from scrapers.adapters import ADAPTER_REGISTRY
+from scrapers.core.storage import read_snapshots_jsonl, write_snapshots_jsonl
+from scrapers.run_weekly import current_sast_run_id
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logger = logging.getLogger("dealr.spotlight")
+
+SEARCH_URL_TEMPLATES: dict[str, str] = {
+    "woolworths": "https://www.woolworths.co.za/cat?Ntt={q}",
+    "checkers": "https://www.checkers.co.za/search/all?q={q}",
+    "picknpay": "https://www.pnp.co.za/search/{q}",
+    "makro": "https://www.makro.co.za/search/?text={q}",
+    "amazon_za": "https://www.amazon.co.za/s?k={q}",
+    "walmart_sa": "https://www.walmart.co.za/search?q={q}",
+}
+
+
+def load_active_spotlight(path: Path = Path("contracts/active_spotlight.json")) -> ActiveSpotlight:
+    return ActiveSpotlight.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+
+def filter_snapshots_for_spotlight(
+    snapshots: list[PriceSnapshot],
+    spotlight: ActiveSpotlight,
+) -> list[PriceSnapshot]:
+    """Match snapshots against the admin-configured spotlight queries."""
+    query_tokens = [set(q.lower().split()) for q in spotlight.queries if q.strip()]
+    matched: list[PriceSnapshot] = []
+    for snap in snapshots:
+        title_tokens = set(snap.raw_title.lower().replace("-", " ").split())
+        if any(len(qt & title_tokens) >= min(2, len(qt)) for qt in query_tokens):
+            matched.append(snap)
+    return matched
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Run dedicated seasonal spotlight scraper from contracts/active_spotlight.json."
+    )
+    parser.add_argument("--config", default="contracts/active_spotlight.json")
+    parser.add_argument("--stores", default="all")
+    parser.add_argument("--fixture", default=None, help="Optional snapshot JSONL for offline dry-run.")
+    parser.add_argument("--out", default=None)
+    args = parser.parse_args()
+
+    spotlight = load_active_spotlight(Path(args.config))
+    run_id = f"spotlight-{spotlight.slug}-{current_sast_run_id()}"
+    out_path = Path(args.out) if args.out else Path("data/snapshots") / f"spotlight_{spotlight.slug}.jsonl"
+
+    if args.fixture:
+        all_snaps = read_snapshots_jsonl(Path(args.fixture))
+        selected_snaps = filter_snapshots_for_spotlight(all_snaps, spotlight)
+        written = write_snapshots_jsonl(selected_snaps, out_path)
+        logger.info("Spotlight '%s' fixture matched %d snapshots -> %s", spotlight.title, written, out_path)
+        return 0
+
+    selected = list(ADAPTER_REGISTRY.keys()) if args.stores == "all" else [s.strip() for s in args.stores.split(",") if s.strip()]
+    total = 0
+    for store_id in selected:
+        adapter_cls = ADAPTER_REGISTRY.get(store_id)
+        template = SEARCH_URL_TEMPLATES.get(store_id)
+        if not adapter_cls or not template:
+            continue
+        adapter = adapter_cls()
+        collected: list[PriceSnapshot] = []
+        for q in spotlight.queries:
+            url = template.format(q=quote_plus(q))
+            html = adapter.fetch_html(url)
+            if not html:
+                continue
+            collected.extend(adapter.parse_json_ld_products(html, url, run_id, category_raw=spotlight.title))
+        written = write_snapshots_jsonl(collected, out_path)
+        total += written
+        logger.info("[%s] Spotlight '%s' collected %d snapshots", store_id, spotlight.title, written)
+
+    logger.info("Spotlight run complete: %d snapshots -> %s", total, out_path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

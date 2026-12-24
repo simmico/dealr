@@ -1,0 +1,70 @@
+"""Weekly CLI entrypoint for collecting append-only ZAR price snapshots."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from scrapers.adapters import ADAPTER_REGISTRY
+from scrapers.core.storage import read_snapshots_jsonl, write_snapshots_jsonl
+
+SAST = timezone(timedelta(hours=2))
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logger = logging.getLogger("dealr.scraper")
+
+
+def current_sast_run_id() -> str:
+    now = datetime.now(SAST)
+    iso_year, iso_week, _ = now.isocalendar()
+    return f"{iso_year}-W{iso_week:02d}"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run Dealr weekly South African grocery snapshot collector.")
+    parser.add_argument(
+        "--stores",
+        default="all",
+        help="Comma-separated store IDs or 'all'.",
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="Output JSONL file path (defaults to data/snapshots/<run_id>.jsonl).",
+    )
+    parser.add_argument(
+        "--fixture",
+        default=None,
+        help="Optional fixture JSONL path to validate and copy for dry-runs.",
+    )
+    args = parser.parse_args()
+
+    run_id = current_sast_run_id()
+    out_path = Path(args.out) if args.out else Path("data/snapshots") / f"{run_id}.jsonl"
+
+    if args.fixture:
+        snaps = read_snapshots_jsonl(Path(args.fixture))
+        written = write_snapshots_jsonl(snaps, out_path)
+        logger.info("Dry-run fixture validated and wrote %d snapshots to %s", written, out_path)
+        return 0
+
+    selected = list(ADAPTER_REGISTRY.keys()) if args.stores == "all" else [s.strip() for s in args.stores.split(",") if s.strip()]
+    total = 0
+    for store_id in selected:
+        adapter_cls = ADAPTER_REGISTRY.get(store_id)
+        if not adapter_cls:
+            logger.warning("Unknown store_id '%s', skipping.", store_id)
+            continue
+        adapter = adapter_cls()
+        snaps = adapter.collect(run_id=run_id)
+        written = write_snapshots_jsonl(snaps, out_path)
+        total += written
+        logger.info("[%s] Collected %d snapshots", store_id, written)
+
+    logger.info("Run %s complete: %d total snapshots written to %s", run_id, total, out_path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

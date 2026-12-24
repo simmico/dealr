@@ -1,0 +1,130 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Dealr - Public ZAR Grocery Price Comparison)
+// ===============================================================
+//
+// Dealr is a public, no-account web application. Clients never sign in
+// and never write to Firestore. All writes and private pipeline reads
+// are performed server-side via the Firebase Admin SDK (which bypasses
+// Security Rules).
+//
+// Public Read-Only Collections (no PII):
+//
+// Collection: products
+// Document ID: {productId} (deterministic canonical product ID)
+// Fields:
+//   - product_id: string (required) - canonical product identifier
+//   - slug: string (required) - URL-friendly product slug
+//   - title: string (required) - normalized product title
+//   - brand: string | null (optional) - product brand name
+//   - category: string (required) - category slug (e.g. dairy-eggs, pantry)
+//   - pack_size_display: string (required) - formatted pack size
+//   - unit_quantity: number (required) - numeric pack quantity
+//   - unit_measure: string (required) - g, kg, ml, l, or each
+//   - image_url: string | null (optional) - product image URL
+//   - best_price_zar: number (required) - lowest effective price in ZAR
+//   - highest_price_zar: number (required) - highest effective price in ZAR
+//   - max_savings_zar: number (required) - savings spread across stores
+//   - store_count: number (required) - number of stores carrying the item
+//   - has_verified_drop: bool (required) - true if any offer is a verified drop
+//   - campaign_tags: list<string> (required) - matching seasonal campaign slugs
+//   - offers: list<map> (required) - per-store StoreOffer entries
+//   - updated_at: string (required) - ISO 8601 SAST timestamp
+//
+// Collection: campaigns
+// Document ID: {campaignId} (seasonal campaign slug)
+// Fields:
+//   - slug: string (required) - campaign slug
+//   - kicker: string (required) - short editorial kicker
+//   - title: string (required) - campaign headline
+//   - subtitle: string (required) - campaign subheading
+//   - editorial_note: string (required) - editorial summary
+//   - active_months: list<int> (required) - active calendar months (1-12)
+//   - start_mm_dd: string (required) - seasonal start date (MM-DD)
+//   - end_mm_dd: string (required) - seasonal end date (MM-DD)
+//   - match_keywords: list<string> (required) - product matching keywords
+//   - match_categories: list<string> (required) - matching category slugs
+//
+// Collection: meta
+// Document ID: {docId} (e.g. "latest")
+// Fields:
+//   - run_id: string (required) - latest publish run identifier
+//   - product_count: number (required) - count of published products
+//   - campaign_count: number (required) - count of published campaigns
+//   - updated_at: string (required) - ISO 8601 SAST timestamp
+//   - currency: string (required) - "ZAR"
+//   - locale: string (required) - "en-ZA"
+//
+// Private Admin-Only Collections (Admin SDK only, zero client access):
+//   - price_snapshots/{snapshotId}: raw/historical scraped price snapshots
+//   - runs/{runId}: weekly pipeline execution metadata and logs
+//   - qa_reports/{reportId}: automated pipeline QA reports
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Enforce bounded list queries to prevent single-shot full-collection scraping.
+    function isBoundedQuery(maxLimit) {
+      return request.query.limit != null &&
+             request.query.limit > 0 &&
+             request.query.limit <= maxLimit;
+    }
+
+    // ===============================================================
+    // Public Read-Only Catalog Collections
+    // ===============================================================
+
+    // Canonical grocery products: single-doc gets and bounded list queries (<= 50).
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if isBoundedQuery(50);
+      allow write: if false;
+    }
+
+    // Seasonal campaigns: single-doc gets and bounded list queries (<= 25).
+    match /campaigns/{campaignId} {
+      allow get: if true;
+      allow list: if isBoundedQuery(25);
+      allow write: if false;
+    }
+
+    // Catalog metadata (e.g. /meta/latest): direct gets only, no listing.
+    match /meta/{docId} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // ===============================================================
+    // Private Admin-Only Collections (Firebase Admin SDK Only)
+    // ===============================================================
+
+    match /price_snapshots/{snapshotId} {
+      allow read, write: if false;
+    }
+
+    match /runs/{runId} {
+      allow read, write: if false;
+    }
+
+    match /qa_reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Default Deny Fallback
+    // ===============================================================
+
+    // Deny all reads and writes to any other collection or subcollection.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
