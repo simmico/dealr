@@ -69,6 +69,10 @@ rules_version = '2';
 //   - stores: list<string> (required, 1..10 items) - unique retailer store_ids
 //   - items: list<map> (required, 1..100 items) - exported shopping list items
 //   - created_at: string (required, 10..40 chars) - ISO 8601 UTC timestamp
+//   - date_sast: string (required, 10 chars, YYYY-MM-DD) - SAST calendar date
+//   - year_month: string (required, 7 chars, YYYY-MM) - SAST year-month bucket
+//   - hour_sast: int (required, 0..23) - SAST hour of day
+//   - day_of_week: string (required, Monday..Sunday) - SAST weekday name
 //
 // Private Admin-Only Collections (Admin SDK only, zero client access):
 //   - price_snapshots/{snapshotId}: raw/historical scraped price snapshots
@@ -148,7 +152,11 @@ service cloud.firestore {
         'estimated_total_zar',
         'stores',
         'items',
-        'created_at'
+        'created_at',
+        'date_sast',
+        'year_month',
+        'hour_sast',
+        'day_of_week'
       ];
       return hasOnlyAllowedFields(allowedKeys) &&
              hasRequiredFields(allowedKeys) &&
@@ -176,7 +184,26 @@ service cloud.firestore {
              isValidIntentItem(data.items[0]) &&
              data.created_at is string &&
              data.created_at.size() >= 10 &&
-             data.created_at.size() <= 40;
+             data.created_at.size() <= 40 &&
+             data.date_sast is string &&
+             data.date_sast.size() == 10 &&
+             data.date_sast.matches('^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$') &&
+             data.year_month is string &&
+             data.year_month.size() == 7 &&
+             data.year_month.matches('^\\d{4}-(0[1-9]|1[0-2])$') &&
+             data.hour_sast is int &&
+             data.hour_sast >= 0 &&
+             data.hour_sast <= 23 &&
+             data.day_of_week is string &&
+             data.day_of_week in [
+               'Monday',
+               'Tuesday',
+               'Wednesday',
+               'Thursday',
+               'Friday',
+               'Saturday',
+               'Sunday'
+             ];
     }
 
     // ===============================================================

@@ -19,9 +19,17 @@ Use this document to bring any new chat or collaborator up to speed immediately.
   5. **Store-Grouped Shopping List (`ShoppingListModal.tsx`)**: The **only** popup in the app. Saved in `localStorage` (no accounts), automatically grouped by retailer with per-store subtotals, tick-off boxes, quantity steppers, delete, `+ Add more items` in the header, and `Clear list` + `Copy` + `Share` + `Download PDF` in the footer.
 - **Monetisation & Purchase-Intent Tracker (`web/src/lib/intentTracker.ts`):**
   - Strictly privacy-safe and anonymous (zero user accounts, zero PII).
-  - Fires **only** when a shopper clicks **Download PDF**, **Copy**, or **Share** in `My list`.
-  - Writes a validated anonymous intent document to Cloud Firestore `/intent_events` (`action`, `stores`, `items[]` with product/brand/size/store/qty/price, `estimated_total_zar`, `created_at`).
-  - Public clients can only `create` (schema-validated); only Firebase Admin SDK (in Colab) can `read` `/intent_events` to generate B2B demand reports for brands and retailers.
+  - Fires **only** when a shopper clicks **Download PDF**, **Copy**, or **Share** in `My list` (high-intent signal, zero casual-browsing noise).
+  - Writes a validated anonymous intent document to Cloud Firestore `/intent_events`:
+    - `action` (`download_pdf` | `copy` | `share`), `stores`, `items[]` (product, size, store, quantity, ZAR price), `estimated_total_zar`, `created_at`
+    - **Separate SAST time-slicing fields:** `date_sast` (`YYYY-MM-DD`), `year_month` (`YYYY-MM`), `hour_sast` (`0..23`), `day_of_week` (`Monday..Sunday`).
+  - Public clients can only `create` (schema-validated); only Firebase Admin SDK (in Colab) can `read` `/intent_events`.
+  - **Why we track separate date, month, and hour fields (B2B Monetisation Strategy):**
+    1. **Brand onboarding & listing packages:** FMCG brands (e.g. Clover, Doritos, Simba, Nulaid, Sunlight) can pay to have their product ranges tracked and benchmarked across SA retailers.
+    2. **Intent vs. actual till sales:** Brands can compare how many shoppers explicitly exported their product onto a shopping list against actual retail sales for that month (`year_month`).
+    3. **Shopping-planning time & ad attribution:** Sorting by `hour_sast` and `day_of_week` reveals when South Africans actually plan their baskets (e.g. 20:00 / 8pm or Thursday payday evenings), letting brands correlate a TV/social ad aired at 8pm with a spike in price-checks and list-adds right afterwards.
+    4. **Retailer share per brand:** Shows which store won the basket for a brand that week (e.g. 62% Pick n Pay vs 28% Woolworths) alongside the exact price difference.
+    5. **Reporting:** Can be generated on demand in Google Colab (reading `/intent_events` via Admin SDK filtered by `year_month` or brand, exporting CSV/PDF/charts).
 
 ## 3. Strict Design System (`DESIGN_RULES.md`)
 - **Ink & Warm Paper editorial palette** (built from Stitch Option 1 layout + Aesop/Monocle restraint):

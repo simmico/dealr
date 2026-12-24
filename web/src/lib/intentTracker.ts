@@ -18,12 +18,47 @@ function hasFirebaseConfig(): boolean {
   );
 }
 
+function getSastTimeParts(now: Date): {
+  date_sast: string;
+  year_month: string;
+  hour_sast: number;
+  day_of_week: string;
+} {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Johannesburg",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hour12: false,
+    weekday: "long",
+  }).formatToParts(now);
+
+  const get = (type: string) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  const year = get("year");
+  const month = get("month");
+  const day = get("day");
+  const rawHour = Number.parseInt(get("hour"), 10);
+  const hour_sast = Number.isNaN(rawHour) ? 0 : rawHour % 24;
+  const day_of_week = get("weekday") || "Monday";
+
+  return {
+    date_sast: `${year}-${month}-${day}`,
+    year_month: `${year}-${month}`,
+    hour_sast,
+    day_of_week,
+  };
+}
+
 export async function trackShoppingListExport(
   action: ExportAction,
   items: ShoppingListItem[]
 ): Promise<void> {
   if (items.length === 0) return;
 
+  const now = new Date();
+  const sast = getSastTimeParts(now);
   const stores = Array.from(new Set(items.map((i) => i.store_id))).slice(0, 10);
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const estimatedTotal =
@@ -45,7 +80,11 @@ export async function trackShoppingListExport(
       quantity: item.quantity,
       unit_price_zar: item.unit_price_zar,
     })),
-    created_at: new Date().toISOString(),
+    created_at: now.toISOString(),
+    date_sast: sast.date_sast,
+    year_month: sast.year_month,
+    hour_sast: sast.hour_sast,
+    day_of_week: sast.day_of_week,
   };
 
   if (!hasFirebaseConfig()) {
