@@ -32,13 +32,14 @@ jobs:
           pip install -e ".[browser]"
           python -m playwright install --with-deps chromium
 
-      - name: Run weekly store collectors
+      - name: Run weekly store collectors (predefined staples + active spotlight)
         env:
           TZ: Africa/Johannesburg
         run: |
           RUN_ID=$(date +%G-W%V)
           echo "RUN_ID=${RUN_ID}" >> $GITHUB_ENV
-          python -m scrapers.run_weekly --browser --stores "${{ github.event.inputs.stores || 'all' }}" --out "data/snapshots/${RUN_ID}.jsonl"
+          python -m scrapers.run_weekly --browser --essentials contracts/daily_essentials.json --stores "${{ github.event.inputs.stores || 'woolworths,picknpay' }}" --out "data/snapshots/${RUN_ID}.jsonl"
+          python -m scrapers.run_spotlight --browser --stores "${{ github.event.inputs.stores || 'woolworths,picknpay' }}"
 
       - name: Upload weekly snapshot artifact
         uses: actions/upload-artifact@v4

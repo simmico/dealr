@@ -87,10 +87,15 @@ def test_pipeline_size_variants_woolworths_exception_and_spotlight() -> None:
     pb = next(p for p in products if "peanut butter" in p.title.lower())
     assert pb.category == "pantry"
 
+    # Chips should group Doritos, Simba, Lay's, and Woolworths under one staple
+    chips = next(p for p in products if p.title.lower() == "chips")
+    chip_brands = {o.brand for v in chips.variants for o in v.offers if o.brand}
+    assert {"Doritos", "Simba", "Lay's", "Woolworths"}.issubset(chip_brands)
+
     # Dedicated spotlight filter matches configured seasonal queries
     spot_snaps = filter_snapshots_for_spotlight(current, spotlight)
     spot_products, _ = build_canonical_products(spot_snaps, history)
     assert len(spot_products) >= 5
 
-    assert qa.total_products == 10
+    assert qa.total_products == 11
     assert qa.anomalies == []

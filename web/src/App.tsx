@@ -12,7 +12,7 @@ import type {
 } from "./types";
 import { LandingPage } from "./components/LandingPage";
 import { ProductCard } from "./components/ProductCard";
-import { CompareModal } from "./components/CompareModal";
+import { StapleDetailView } from "./components/StapleDetailView";
 import { ShoppingListModal } from "./components/ShoppingListModal";
 import { SeasonalSpotlight } from "./components/SeasonalSpotlight";
 
@@ -71,6 +71,10 @@ export function App() {
   const [selectedProduct, setSelectedProduct] = useState<CanonicalProduct | null>(
     null
   );
+  const [selectedOrigin, setSelectedOrigin] = useState<"groceries" | "spotlight">(
+    "groceries"
+  );
+  const [initialBrand, setInitialBrand] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [listItems, setListItems] = useState<ShoppingListItem[]>(loadSavedList);
 
@@ -94,13 +98,12 @@ export function App() {
     };
   }, []);
 
-  const anyModalOpen = selectedProduct !== null || listOpen;
   useEffect(() => {
-    setModalScrollLock(anyModalOpen);
+    setModalScrollLock(listOpen);
     return () => {
-      if (anyModalOpen) setModalScrollLock(false);
+      if (listOpen) setModalScrollLock(false);
     };
-  }, [anyModalOpen]);
+  }, [listOpen]);
 
   useEffect(() => {
     try {
@@ -115,7 +118,13 @@ export function App() {
     variant: ProductVariant,
     offer: StoreOffer
   ) => {
-    const id = `${product.product_id}:${variant.variant_id}:${offer.store_id}`;
+    const id = `${product.product_id}:${variant.variant_id}:${offer.store_id}:${(
+      offer.brand ?? ""
+    ).toLowerCase()}`;
+    const displayTitle =
+      offer.brand && !product.title.toLowerCase().includes(offer.brand.toLowerCase())
+        ? `${offer.brand} ${product.title}`
+        : product.title;
     setListItems((prev) => {
       const existing = prev.find((item) => item.id === id);
       if (existing) return prev;
@@ -125,7 +134,7 @@ export function App() {
           id,
           product_id: product.product_id,
           variant_id: variant.variant_id,
-          product_title: product.title,
+          product_title: displayTitle,
           pack_size_display: variant.pack_size_display,
           store_id: offer.store_id,
           store_name: offer.store_name,
@@ -191,30 +200,56 @@ export function App() {
     }
   }, [category, categoryTabs]);
 
-  const filteredProducts = useMemo(() => {
+  const filteredEntries = useMemo(() => {
     if (!catalog) return [];
     const term = search.trim().toLowerCase();
-    const list = catalog.products.filter((prod) => {
-      if (category !== "all" && prod.category !== category) return false;
-      if (verifiedOnly && !prod.has_verified_drop) return false;
-      if (term) {
-        const sizes = prod.variants.map((v) => v.pack_size_display).join(" ");
-        const hay = `${prod.title} ${prod.brand ?? ""} ${sizes}`.toLowerCase();
-        if (!hay.includes(term)) return false;
-      }
-      return true;
-    });
+    const matched = catalog.products
+      .map((prod) => {
+        if (category !== "all" && prod.category !== category) return null;
+        if (verifiedOnly && !prod.has_verified_drop) return null;
+        let matchedBrand: string | null = null;
+        if (term) {
+          const allBrands = Array.from(
+            new Set(
+              prod.variants
+                .flatMap((v) => v.offers.map((o) => o.brand))
+                .filter((b): b is string => Boolean(b))
+            )
+          );
+          const brandHit = allBrands.find((b) =>
+            b.toLowerCase().includes(term)
+          );
+          const sizes = prod.variants.map((v) => v.pack_size_display).join(" ");
+          const offerTitles = prod.variants
+            .flatMap((v) => v.offers.map((o) => o.raw_title))
+            .join(" ");
+          const hay =
+            `${prod.title} ${prod.brand ?? ""} ${sizes} ${offerTitles}`.toLowerCase();
+          if (!hay.includes(term)) return null;
+          if (brandHit && !prod.title.toLowerCase().includes(term)) {
+            matchedBrand = brandHit;
+          }
+        }
+        return { product: prod, matchedBrand };
+      })
+      .filter(
+        (entry): entry is { product: CanonicalProduct; matchedBrand: string | null } =>
+          entry !== null
+      );
 
-    return [...list].sort((a, b) => {
-      if (sortBy === "price") return a.best_price_zar - b.best_price_zar;
+    return [...matched].sort((a, b) => {
+      if (sortBy === "price")
+        return a.product.best_price_zar - b.product.best_price_zar;
       if (sortBy === "unit") {
         const ua =
-          a.variants[0]?.offers[0]?.unit_price_zar ?? Number.MAX_SAFE_INTEGER;
+          a.product.variants[0]?.offers[0]?.unit_price_zar ??
+          Number.MAX_SAFE_INTEGER;
         const ub =
-          b.variants[0]?.offers[0]?.unit_price_zar ?? Number.MAX_SAFE_INTEGER;
+          b.product.variants[0]?.offers[0]?.unit_price_zar ??
+          Number.MAX_SAFE_INTEGER;
         return ua - ub;
       }
-      return b.max_savings_zar - a.max_savings_zar;
+      return b.product.max_savings_zar - a.product.max_savings_zar;
     });
   }, [catalog, category, search, sortBy, verifiedOnly]);
 
@@ -225,7 +260,20 @@ export function App() {
   const spotlightNavLabel = `${spotlightKicker} ${spotlightTitle}`;
 
   const switchView = (next: ViewMode) => {
+    setSelectedProduct(null);
+    setInitialBrand(null);
     setView(next);
+    scrollToTarget(0);
+  };
+
+  const openStaple = (
+    product: CanonicalProduct,
+    origin: "groceries" | "spotlight",
+    brandPreselect: string | null = null
+  ) => {
+    setSelectedOrigin(origin);
+    setInitialBrand(brandPreselect);
+    setSelectedProduct(product);
     scrollToTarget(0);
   };
 
@@ -280,7 +328,25 @@ export function App() {
       </header>
 
       <main>
-        {view === "landing" ? (
+        {selectedProduct ? (
+          <StapleDetailView
+            product={selectedProduct}
+            parentLabel={
+              selectedOrigin === "spotlight"
+                ? spotlightNavLabel
+                : "Daily essentials"
+            }
+            initialBrand={initialBrand}
+            listItems={listItems}
+            onBack={() => {
+              setSelectedProduct(null);
+              setInitialBrand(null);
+              scrollToTarget(0);
+            }}
+            onAddOffer={handleAddOffer}
+            onViewList={() => setListOpen(true)}
+          />
+        ) : view === "landing" ? (
           <LandingPage
             spotlightTitle={spotlightTitle}
             lastUpdatedLabel={lastUpdatedLabel}
@@ -320,7 +386,7 @@ export function App() {
                   <input
                     type="search"
                     className="search-field__input"
-                    placeholder="Search milk, eggs, coffee, oil..."
+                    placeholder="Search milk, eggs, doritos, simba, coffee..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     aria-label="Search groceries"
@@ -405,14 +471,14 @@ export function App() {
 
             <section className="catalog-section">
               <div className="container">
-                {filteredProducts.length === 0 ? (
+                {filteredEntries.length === 0 ? (
                   <p className="modal-subtitle">
                     No matching staples found. Try clearing your search or
                     category filter.
                   </p>
                 ) : (
                   <div className="product-grid">
-                    {filteredProducts.map((product, idx) => {
+                    {filteredEntries.map(({ product, matchedBrand }, idx) => {
                       const inListCount = listItems
                         .filter(
                           (item) => item.product_id === product.product_id
@@ -425,7 +491,12 @@ export function App() {
                           product={product}
                           index={idx}
                           inListCount={inListCount}
-                          onSelect={setSelectedProduct}
+                          matchHint={
+                            matchedBrand ? `Includes ${matchedBrand}` : null
+                          }
+                          onSelect={(p) =>
+                            openStaple(p, "groceries", matchedBrand)
+                          }
                         />
                       );
                     })}
@@ -440,7 +511,7 @@ export function App() {
             products={catalog?.spotlight_products ?? []}
             listItems={listItems}
             lastUpdatedLabel={lastUpdatedLabel}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={(p) => openStaple(p, "spotlight", null)}
           />
         )}
       </main>
@@ -456,23 +527,14 @@ export function App() {
         </div>
       </footer>
 
-      <CompareModal
-        product={selectedProduct}
-        listItems={listItems}
-        onClose={() => setSelectedProduct(null)}
-        onAddOffer={handleAddOffer}
-        onViewList={() => {
-          setSelectedProduct(null);
-          setListOpen(true);
-        }}
-      />
-
       <ShoppingListModal
         isOpen={listOpen}
         items={listItems}
         onClose={() => setListOpen(false)}
         onContinueBrowsing={() => {
           setListOpen(false);
+          setSelectedProduct(null);
+          setInitialBrand(null);
           switchView("groceries");
         }}
         onUpdateQty={handleUpdateQty}

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Iterable
+from pathlib import Path
+from typing import Iterable, Optional
 
 from rapidfuzz import fuzz
 
@@ -41,7 +43,26 @@ class _VariantBucket:
 @dataclass
 class _FamilyCluster:
     staple_stem: str
+    curated_title: Optional[str] = None
+    curated_category: Optional[str] = None
     variants: list[_VariantBucket] = field(default_factory=list)
+
+
+def _load_curated_staples(path: Path = Path("contracts/daily_essentials.json")) -> list[dict]:
+    if not path.exists():
+        return []
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def _match_curated_staple(snap: PriceSnapshot, curated: list[dict]) -> Optional[dict]:
+    haystack = f"{snap.raw_title} {snap.brand or ''}".lower()
+    for item in curated:
+        if any(kw.lower() in haystack for kw in item.get("match_keywords", [])):
+            return item
+    return None
 
 
 def _same_pack(q1: float, m1: UnitMeasure, q2: float, m2: UnitMeasure) -> bool:
@@ -68,6 +89,10 @@ def _strip_pack_from_title(raw_title: str) -> str:
 
 def _pick_family_title(family: _FamilyCluster) -> tuple[str, str | None]:
     all_snaps = [s for v in family.variants for s in v.snapshots]
+    if family.curated_title:
+        brands = sorted({s.brand for s in all_snaps if s.brand})
+        return (family.curated_title, brands[0] if len(brands) == 1 else None)
+
     non_ww = [s for s in all_snaps if not is_woolworths_house_brand(s)]
     has_ww = any(is_woolworths_house_brand(s) for s in all_snaps)
     primary = non_ww[0] if non_ww else all_snaps[0]
@@ -99,10 +124,11 @@ def build_canonical_products(
     history_snapshots: Iterable[PriceSnapshot] = (),
     fuzzy_threshold: int = 84,
 ) -> tuple[list[CanonicalProduct], list[PriceSnapshot]]:
-    """Group cleaned snapshots into staple families with selectable pack-size variants."""
+    """Group cleaned snapshots into staple families with selectable brands and pack-size variants."""
     excluded: list[PriceSnapshot] = []
     families: list[_FamilyCluster] = []
     history_index = build_history_index(history_snapshots)
+    curated_staples = _load_curated_staples()
 
     for snap in current_snapshots:
         if snap.regular_price <= 0 or should_exclude_house_brand(snap):
@@ -110,19 +136,28 @@ def build_canonical_products(
             continue
 
         qty, measure, display = parse_pack_size(snap.pack_size_raw or snap.raw_title)
-        stem = normalize_staple_stem(snap.raw_title, snap.brand)
+        curated = _match_curated_staple(snap, curated_staples)
+        stem = curated["slug"] if curated else normalize_staple_stem(snap.raw_title, snap.brand)
 
         matched_family = None
-        if stem:
+        if curated:
+            matched_family = next((f for f in families if f.staple_stem == curated["slug"]), None)
+        elif stem:
             best_score = 0.0
             for fam in families:
+                if fam.curated_title:
+                    continue
                 score = fuzz.token_sort_ratio(stem, fam.staple_stem)
                 if score >= fuzzy_threshold and score > best_score:
                     best_score = score
                     matched_family = fam
 
         if matched_family is None:
-            matched_family = _FamilyCluster(staple_stem=stem or slugify(snap.raw_title))
+            matched_family = _FamilyCluster(
+                staple_stem=stem or slugify(snap.raw_title),
+                curated_title=curated["title"] if curated else None,
+                curated_category=curated["category"] if curated else None,
+            )
             families.append(matched_family)
 
         matched_variant = None
@@ -156,7 +191,7 @@ def build_canonical_products(
     for fam in families:
         title, canonical_brand = _pick_family_title(fam)
         all_snaps = [s for v in fam.variants for s in v.snapshots]
-        category = normalize_category(all_snaps[0].category_raw, title)
+        category = fam.curated_category or normalize_category(all_snaps[0].category_raw, title)
         slug = slugify(title)
         product_id = f"prod-{hashlib.sha1(slug.encode('utf-8')).hexdigest()[:10]}"
 
@@ -164,7 +199,7 @@ def build_canonical_products(
         unique_stores: set[str] = set()
 
         for var in fam.variants:
-            offers_by_store: dict[str, StoreOffer] = {}
+            offers_by_store_brand: dict[tuple[str, str], StoreOffer] = {}
             for snap in var.snapshots:
                 promo_expired = False
                 if snap.promo_valid_until:
@@ -211,11 +246,12 @@ def build_canonical_products(
                     last_verified_at=snap.fetched_at,
                 )
 
-                existing = offers_by_store.get(snap.store_id)
+                key = (snap.store_id, (snap.brand or "").strip().lower())
+                existing = offers_by_store_brand.get(key)
                 if existing is None or offer.effective_price_zar < existing.effective_price_zar:
-                    offers_by_store[snap.store_id] = offer
+                    offers_by_store_brand[key] = offer
 
-            sorted_offers = sorted(offers_by_store.values(), key=lambda o: o.effective_price_zar)
+            sorted_offers = sorted(offers_by_store_brand.values(), key=lambda o: o.effective_price_zar)
             unique_stores.update(o.store_id for o in sorted_offers)
             v_prices = [o.effective_price_zar for o in sorted_offers]
             v_best = min(v_prices)

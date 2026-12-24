@@ -16,6 +16,7 @@ interface ProductCardProps {
   product: CanonicalProduct;
   index: number;
   inListCount: number;
+  matchHint?: string | null;
   onSelect: (product: CanonicalProduct) => void;
 }
 
@@ -23,6 +24,7 @@ export function ProductCard({
   product,
   index,
   inListCount,
+  matchHint,
   onSelect,
 }: ProductCardProps) {
   const firstVariant = product.variants[0];
@@ -67,6 +69,9 @@ export function ProductCard({
 
         <h3 className="product-card__title">{product.title}</h3>
         <p className="product-card__pack tabular">{sizeSummary}</p>
+        {matchHint ? (
+          <p className="product-card__match">{matchHint}</p>
+        ) : null}
 
         <div className="product-card__footer">
           <span className="product-card__price tabular">

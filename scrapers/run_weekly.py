@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import quote, quote_plus
 
 from scrapers.adapters import ADAPTER_REGISTRY
 from scrapers.core.storage import read_snapshots_jsonl, write_snapshots_jsonl
@@ -43,6 +45,11 @@ def main() -> int:
         action="store_true",
         help="Use Playwright headless Chromium for robots.txt-allowed JS-rendered stores.",
     )
+    parser.add_argument(
+        "--essentials",
+        default=None,
+        help="Optional path to contracts/daily_essentials.json to scrape only predefined staples.",
+    )
     args = parser.parse_args()
 
     run_id = current_sast_run_id()
@@ -57,6 +64,17 @@ def main() -> int:
     selected = list(ADAPTER_REGISTRY.keys()) if args.stores == "all" else [s.strip() for s in args.stores.split(",") if s.strip()]
     total = 0
 
+    essentials_list = (
+        json.loads(Path(args.essentials).read_text(encoding="utf-8"))
+        if args.essentials and Path(args.essentials).exists()
+        else None
+    )
+
+    search_templates = {
+        "woolworths": "https://www.woolworths.co.za/cat?Ntt={q}",
+        "picknpay": "https://www.pnp.co.za/search/{q_path}",
+    }
+
     def _run_all(browser_fetcher=None) -> int:
         count = 0
         for store_id in selected:
@@ -65,7 +83,25 @@ def main() -> int:
                 logger.warning("Unknown store_id '%s', skipping.", store_id)
                 continue
             adapter = adapter_cls()
-            snaps = adapter.collect(run_id=run_id, browser_fetcher=browser_fetcher)
+            if essentials_list and store_id in search_templates:
+                snaps = []
+                tmpl = search_templates[store_id]
+                for item in essentials_list:
+                    for q in item.get("queries", []):
+                        url = tmpl.format(q=quote_plus(q), q_path=quote(q))
+                        html = (
+                            browser_fetcher.fetch_rendered_html(url, wait_selector=adapter.wait_selector)
+                            if (browser_fetcher is not None and adapter.requires_browser)
+                            else adapter.fetch_html(url)
+                        )
+                        if not html:
+                            continue
+                        found = adapter.parse_json_ld_products(html, url, run_id, category_raw=item.get("category", "Groceries"))
+                        if not found:
+                            found = adapter.parse_dom_products(html, url, run_id, category_raw=item.get("category", "Groceries"))
+                        snaps.extend(found[:6])
+            else:
+                snaps = adapter.collect(run_id=run_id, browser_fetcher=browser_fetcher)
             written = write_snapshots_jsonl(snaps, out_path)
             count += written
             logger.info("[%s] Collected %d snapshots", store_id, written)

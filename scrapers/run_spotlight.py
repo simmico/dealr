@@ -6,7 +6,7 @@ import argparse
 import json
 import logging
 from pathlib import Path
-from urllib.parse import quote_plus
+from urllib.parse import quote, quote_plus
 
 from contracts.python.models import ActiveSpotlight, PriceSnapshot
 from scrapers.adapters import ADAPTER_REGISTRY
@@ -19,7 +19,7 @@ logger = logging.getLogger("dealr.spotlight")
 SEARCH_URL_TEMPLATES: dict[str, str] = {
     "woolworths": "https://www.woolworths.co.za/cat?Ntt={q}",
     "checkers": "https://www.checkers.co.za/search/all?q={q}",
-    "picknpay": "https://www.pnp.co.za/search/{q}",
+    "picknpay": "https://www.pnp.co.za/search/{q_path}",
     "makro": "https://www.makro.co.za/search/?text={q}",
     "amazon_za": "https://www.amazon.co.za/s?k={q}",
     "walmart_sa": "https://www.walmart.co.za/search?q={q}",
@@ -49,7 +49,8 @@ def main() -> int:
         description="Run dedicated seasonal spotlight scraper from contracts/active_spotlight.json."
     )
     parser.add_argument("--config", default="contracts/active_spotlight.json")
-    parser.add_argument("--stores", default="all")
+    parser.add_argument("--stores", default="woolworths,picknpay")
+    parser.add_argument("--browser", action="store_true", help="Use Playwright Chromium for JS-rendered search pages.")
     parser.add_argument("--fixture", default=None, help="Optional snapshot JSONL for offline dry-run.")
     parser.add_argument("--out", default=None)
     args = parser.parse_args()
@@ -66,23 +67,40 @@ def main() -> int:
         return 0
 
     selected = list(ADAPTER_REGISTRY.keys()) if args.stores == "all" else [s.strip() for s in args.stores.split(",") if s.strip()]
-    total = 0
-    for store_id in selected:
-        adapter_cls = ADAPTER_REGISTRY.get(store_id)
-        template = SEARCH_URL_TEMPLATES.get(store_id)
-        if not adapter_cls or not template:
-            continue
-        adapter = adapter_cls()
-        collected: list[PriceSnapshot] = []
-        for q in spotlight.queries:
-            url = template.format(q=quote_plus(q))
-            html = adapter.fetch_html(url)
-            if not html:
+
+    def _run(browser_fetcher=None) -> int:
+        total = 0
+        for store_id in selected:
+            adapter_cls = ADAPTER_REGISTRY.get(store_id)
+            template = SEARCH_URL_TEMPLATES.get(store_id)
+            if not adapter_cls or not template:
                 continue
-            collected.extend(adapter.parse_json_ld_products(html, url, run_id, category_raw=spotlight.title))
-        written = write_snapshots_jsonl(collected, out_path)
-        total += written
-        logger.info("[%s] Spotlight '%s' collected %d snapshots", store_id, spotlight.title, written)
+            adapter = adapter_cls()
+            collected: list[PriceSnapshot] = []
+            for q in spotlight.queries:
+                url = template.format(q=quote_plus(q), q_path=quote(q))
+                if browser_fetcher is not None and adapter.requires_browser:
+                    html = browser_fetcher.fetch_rendered_html(url, wait_selector=adapter.wait_selector)
+                else:
+                    html = adapter.fetch_html(url)
+                if not html:
+                    continue
+                found = adapter.parse_json_ld_products(html, url, run_id, category_raw=spotlight.title)
+                if not found:
+                    found = adapter.parse_dom_products(html, url, run_id, category_raw=spotlight.title)
+                collected.extend(found[:8])
+            written = write_snapshots_jsonl(collected, out_path)
+            total += written
+            logger.info("[%s] Spotlight '%s' collected %d snapshots", store_id, spotlight.title, written)
+        return total
+
+    if args.browser:
+        from scrapers.core.browser import BrowserFetcher
+
+        with BrowserFetcher() as fetcher:
+            total = _run(browser_fetcher=fetcher)
+    else:
+        total = _run(browser_fetcher=None)
 
     logger.info("Spotlight run complete: %d snapshots -> %s", total, out_path)
     return 0

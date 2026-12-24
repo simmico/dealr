@@ -1517,3 +1517,150 @@ a {
     justify-content: space-between;
   }
 }
+
+/* Dedicated Staple Detail Page, Breadcrumb & Glide Animation */
+.detail-stage {
+  padding: 28px 0 72px;
+}
+
+.detail-container {
+  max-width: var(--reading-width);
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: 28px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.breadcrumb__link,
+.breadcrumb__crumb {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.breadcrumb__link:hover,
+.breadcrumb__crumb:hover {
+  color: var(--ink-primary);
+}
+
+.breadcrumb__crumb.is-current {
+  color: var(--ink-primary);
+  font-weight: 600;
+  cursor: default;
+}
+
+.breadcrumb__sep {
+  font-size: 16px;
+  color: var(--border-hairline);
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.detail-header__media {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+  background-color: #efece6;
+  flex: none;
+}
+
+.detail-header__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.detail-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 400;
+  line-height: 1.06;
+  margin: 0 0 6px;
+}
+
+.detail-subtitle {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.detail-section {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-section:last-child {
+  border-bottom: none;
+}
+
+.brand-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.product-card__match {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--semantic-green);
+  margin: 2px 0 0;
+}
+
+@keyframes dealrGlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.detail-glide {
+  animation: dealrGlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--step, 0) * 45ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-glide {
+    animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .detail-header {
+    gap: 14px;
+  }
+
+  .detail-header__media {
+    width: 68px;
+    height: 68px;
+  }
+}
