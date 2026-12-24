@@ -38,6 +38,11 @@ def main() -> int:
         default=None,
         help="Optional fixture JSONL path to validate and copy for dry-runs.",
     )
+    parser.add_argument(
+        "--browser",
+        action="store_true",
+        help="Use Playwright headless Chromium for robots.txt-allowed JS-rendered stores.",
+    )
     args = parser.parse_args()
 
     run_id = current_sast_run_id()
@@ -51,16 +56,28 @@ def main() -> int:
 
     selected = list(ADAPTER_REGISTRY.keys()) if args.stores == "all" else [s.strip() for s in args.stores.split(",") if s.strip()]
     total = 0
-    for store_id in selected:
-        adapter_cls = ADAPTER_REGISTRY.get(store_id)
-        if not adapter_cls:
-            logger.warning("Unknown store_id '%s', skipping.", store_id)
-            continue
-        adapter = adapter_cls()
-        snaps = adapter.collect(run_id=run_id)
-        written = write_snapshots_jsonl(snaps, out_path)
-        total += written
-        logger.info("[%s] Collected %d snapshots", store_id, written)
+
+    def _run_all(browser_fetcher=None) -> int:
+        count = 0
+        for store_id in selected:
+            adapter_cls = ADAPTER_REGISTRY.get(store_id)
+            if not adapter_cls:
+                logger.warning("Unknown store_id '%s', skipping.", store_id)
+                continue
+            adapter = adapter_cls()
+            snaps = adapter.collect(run_id=run_id, browser_fetcher=browser_fetcher)
+            written = write_snapshots_jsonl(snaps, out_path)
+            count += written
+            logger.info("[%s] Collected %d snapshots", store_id, written)
+        return count
+
+    if args.browser:
+        from scrapers.core.browser import BrowserFetcher
+
+        with BrowserFetcher() as fetcher:
+            total = _run_all(browser_fetcher=fetcher)
+    else:
+        total = _run_all(browser_fetcher=None)
 
     logger.info("Run %s complete: %d total snapshots written to %s", run_id, total, out_path)
     return 0

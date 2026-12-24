@@ -26,10 +26,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install collector dependencies
+      - name: Install collector dependencies & Playwright Chromium
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
+          pip install -e ".[browser]"
+          python -m playwright install --with-deps chromium
 
       - name: Run weekly store collectors
         env:
@@ -37,7 +38,7 @@ jobs:
         run: |
           RUN_ID=$(date +%G-W%V)
           echo "RUN_ID=${RUN_ID}" >> $GITHUB_ENV
-          python -m scrapers.run_weekly --stores "${{ github.event.inputs.stores || 'all' }}" --out "data/snapshots/${RUN_ID}.jsonl"
+          python -m scrapers.run_weekly --browser --stores "${{ github.event.inputs.stores || 'all' }}" --out "data/snapshots/${RUN_ID}.jsonl"
 
       - name: Upload weekly snapshot artifact
         uses: actions/upload-artifact@v4

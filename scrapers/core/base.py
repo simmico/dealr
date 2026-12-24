@@ -7,6 +7,7 @@ import json
 import logging
 from datetime import datetime, timezone, timedelta
 from typing import Any, Optional
+from urllib.parse import urljoin
 
 import httpx
 from bs4 import BeautifulSoup
@@ -31,6 +32,14 @@ class BaseStoreAdapter:
     base_url: str
     default_loyalty_program: Optional[LoyaltyProgram] = None
     seed_urls: list[str] = []
+    requires_browser: bool = False
+    wait_selector: Optional[str] = None
+    card_selectors: list[str] = []
+    title_selectors: list[str] = []
+    price_selectors: list[str] = []
+    promo_selectors: list[str] = []
+    link_selectors: list[str] = []
+    image_selectors: list[str] = []
 
     def __init__(self, guard: Optional[RobotsGuard] = None, timeout: float = 15.0) -> None:
         self.guard = guard or RobotsGuard()
@@ -178,12 +187,109 @@ class BaseStoreAdapter:
             fetched_at=fetched_at,
         )
 
-    def collect(self, run_id: str) -> list[PriceSnapshot]:
-        """Collect snapshots from configured seed URLs."""
+    def parse_dom_products(
+        self,
+        html: str,
+        page_url: str,
+        run_id: str,
+        category_raw: str = "Groceries",
+    ) -> list[PriceSnapshot]:
+        """Extract product cards from rendered HTML using store-configured CSS selectors."""
+        if not self.card_selectors:
+            return []
+
+        soup = BeautifulSoup(html, "html.parser")
+        cards = []
+        for selector in self.card_selectors:
+            cards = soup.select(selector)
+            if cards:
+                break
+
+        if not cards:
+            return []
+
+        fetched_at = now_sast_iso()
+        snapshots: list[PriceSnapshot] = []
+        seen: set[tuple[str, str]] = set()
+
+        for card in cards:
+            title_el = next((card.select_one(s) for s in self.title_selectors if card.select_one(s)), None)
+            title = title_el.get_text(" ", strip=True) if title_el else ""
+            if not title:
+                continue
+
+            price_texts: list[str] = []
+            for sel in self.price_selectors:
+                for el in card.select(sel):
+                    txt = el.get_text(" ", strip=True)
+                    if txt:
+                        price_texts.append(txt)
+
+            parsed_prices = [p for p in (parse_zar_price(t) for t in price_texts) if p and p > 0]
+            if not parsed_prices:
+                continue
+
+            regular_price = max(parsed_prices)
+            min_price = min(parsed_prices)
+            promo_price = min_price if min_price < regular_price else None
+
+            promo_el = next((card.select_one(s) for s in self.promo_selectors if card.select_one(s)), None)
+            promo_label = promo_el.get_text(" ", strip=True) if promo_el else None
+            loyalty = self.detect_loyalty_program(f"{title} {promo_label or ''}")
+
+            link_el = next((card.select_one(s) for s in self.link_selectors if card.select_one(s)), None)
+            href = link_el.get("href") if link_el else None
+            url = clean_product_url(urljoin(self.base_url, str(href)) if href else page_url)
+
+            img_el = next((card.select_one(s) for s in self.image_selectors if card.select_one(s)), None)
+            img_src = None
+            if img_el:
+                raw_src = img_el.get("src") or img_el.get("data-src")
+                if raw_src:
+                    img_src = urljoin(self.base_url, str(raw_src))
+
+            dedupe_key = (url, title.lower())
+            if dedupe_key in seen:
+                continue
+            seen.add(dedupe_key)
+
+            digest = hashlib.sha1(f"{run_id}:{self.store_id}:{url}:{title}".encode("utf-8")).hexdigest()[:12]
+            snapshots.append(
+                PriceSnapshot(
+                    snapshot_id=f"snap-{self.store_id}-{digest}",
+                    run_id=run_id,
+                    store_id=self.store_id,
+                    source_url=url,
+                    sku_or_gtin=None,
+                    raw_title=title,
+                    brand=None,
+                    category_raw=category_raw,
+                    pack_size_raw=title,
+                    currency="ZAR",
+                    regular_price=regular_price,
+                    promo_price=promo_price,
+                    promo_label=promo_label,
+                    loyalty_program=loyalty,
+                    in_stock=True,
+                    image_url=img_src,
+                    fetched_at=fetched_at,
+                )
+            )
+        return snapshots
+
+    def collect(self, run_id: str, browser_fetcher: Any = None) -> list[PriceSnapshot]:
+        """Collect snapshots from configured seed URLs (HTTP or Playwright when enabled)."""
         collected: list[PriceSnapshot] = []
         for url in self.seed_urls:
-            html = self.fetch_html(url)
+            if browser_fetcher is not None and self.requires_browser:
+                html = browser_fetcher.fetch_rendered_html(url, wait_selector=self.wait_selector)
+            else:
+                html = self.fetch_html(url)
             if not html:
                 continue
-            collected.extend(self.parse_json_ld_products(html, url, run_id))
+
+            found = self.parse_json_ld_products(html, url, run_id)
+            if not found:
+                found = self.parse_dom_products(html, url, run_id)
+            collected.extend(found)
         return collected
