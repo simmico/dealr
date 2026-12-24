@@ -8,9 +8,26 @@ import re
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from statistics import median
 from typing import Iterable, Optional
+from urllib.parse import urlparse
 
 from rapidfuzz import fuzz
+
+ALLOWED_STORE_DOMAINS: dict[str, tuple[str, ...]] = {
+    "woolworths": ("woolworths.co.za",),
+    "picknpay": ("pnp.co.za",),
+    "walmart_sa": ("walmart.co.za", "massmart.co.za"),
+    "checkers": ("checkers.co.za", "sixty60.co.za"),
+    "makro": ("makro.co.za",),
+    "amazon_za": ("amazon.co.za",),
+}
+
+
+def _url_matches_store(url: str, store_id: str) -> bool:
+    host = (urlparse(url).netloc or "").lower()
+    allowed = ALLOWED_STORE_DOMAINS.get(store_id, ())
+    return any(host == d or host.endswith(f".{d}") for d in allowed)
 
 from contracts.python.models import (
     STORE_DISPLAY_NAMES,
@@ -163,7 +180,13 @@ def build_canonical_products(
     active_curated = curated_staples if curated_staples is not None else _load_curated_staples()
 
     for snap in current_snapshots:
-        if snap.regular_price <= 0 or should_exclude_house_brand(snap):
+        if (
+            not snap.in_stock
+            or snap.regular_price < 3.0
+            or snap.regular_price > 1500.0
+            or should_exclude_house_brand(snap)
+            or not _url_matches_store(snap.source_url, snap.store_id)
+        ):
             excluded.append(snap)
             continue
 
@@ -287,6 +310,14 @@ def build_canonical_products(
                     offers_by_store_brand[key] = offer
 
             sorted_offers = sorted(offers_by_store_brand.values(), key=lambda o: o.effective_price_zar)
+            if len(sorted_offers) >= 3:
+                med = median(o.effective_price_zar for o in sorted_offers)
+                filtered_outliers = [
+                    o for o in sorted_offers
+                    if (med / 3.0) <= o.effective_price_zar <= (med * 3.0)
+                ]
+                if filtered_outliers:
+                    sorted_offers = filtered_outliers
             unique_stores.update(o.store_id for o in sorted_offers)
             v_prices = [o.effective_price_zar for o in sorted_offers]
             v_best = min(v_prices)

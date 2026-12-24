@@ -60,6 +60,7 @@ def main() -> int:
     parser.add_argument("--manual-dir", default="data/manual")
     parser.add_argument("--sheet-csv-url", default=os.environ.get("MANUAL_SHEET_CSV_URL", ""))
     parser.add_argument("--spotlight-config", default="contracts/active_spotlight.json")
+    parser.add_argument("--min-products", type=int, default=8, help="Minimum staples required before publishing to Firestore.")
     parser.add_argument("--service-account", default=os.environ.get("FIREBASE_SERVICE_ACCOUNT_PATH", ""))
     args = parser.parse_args()
 
@@ -123,8 +124,11 @@ def main() -> int:
     else:
         print("Zero QA anomalies detected.")
 
-    if not products:
-        print("Skipping Firestore publish: 0 daily staples collected.")
+    if len(products) < args.min_products:
+        print(
+            f"Skipping Firestore publish (outage guard): only {len(products)} daily staples collected "
+            f"(minimum required: {args.min_products})."
+        )
         return 1
 
     if not args.service_account or not Path(args.service_account).exists():

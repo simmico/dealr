@@ -30,6 +30,16 @@ def publish_to_firestore(
     spotlight_list = list(spotlight_products)
     now_iso = datetime.now(SAST).isoformat(timespec="seconds")
 
+    new_ids = {prod.product_id for prod in product_list}
+    existing_docs = list(db.collection("products").stream())
+    stale_refs = [doc.reference for doc in existing_docs if doc.id not in new_ids]
+
+    for start in range(0, len(stale_refs), 400):
+        del_batch = db.batch()
+        for ref in stale_refs[start : start + 400]:
+            del_batch.delete(ref)
+        del_batch.commit()
+
     for start in range(0, len(product_list), 400):
         batch = db.batch()
         for prod in product_list[start : start + 400]:
@@ -57,4 +67,8 @@ def publish_to_firestore(
         }
     )
 
-    return {"products": len(product_list), "spotlight_products": len(spotlight_list)}
+    return {
+        "products": len(product_list),
+        "deleted_stale_products": len(stale_refs),
+        "spotlight_products": len(spotlight_list),
+    }
