@@ -4,10 +4,11 @@ rules_version = '2';
 // Assumed Data Model (Dealr - Public ZAR Grocery Price Comparison)
 // ===============================================================
 //
-// Dealr is a public, no-account web application. Clients never sign in
-// and never write to Firestore. All writes and private pipeline reads
-// are performed server-side via the Firebase Admin SDK (which bypasses
-// Security Rules).
+// Dealr is a public, no-account web application. Clients never sign in.
+// All catalog writes and private pipeline reads are performed server-side
+// via the Firebase Admin SDK (which bypasses Security Rules). The only
+// client write allowed is strictly validated, write-only anonymous export
+// intent telemetry to /intent_events (protected by App Check in production).
 //
 // Public Read-Only Collections (no PII):
 //
@@ -56,6 +57,19 @@ rules_version = '2';
 //   - currency: string (required) - "ZAR"
 //   - locale: string (required) - "en-ZA"
 //
+// Write-Only Anonymous Analytics Collection (no PII, Admin SDK read-only):
+//
+// Collection: intent_events
+// Document ID: {eventId} (auto-generated Firestore ID, 1-128 chars)
+// Fields:
+//   - action: string (required, enum: 'download_pdf' | 'copy' | 'share')
+//   - item_count: int (required, 1..200) - total quantity of items exported
+//   - store_count: int (required, 1..10) - unique store count matching stores.size()
+//   - estimated_total_zar: number (required, 0..100000) - estimated basket total
+//   - stores: list<string> (required, 1..10 items) - unique retailer store_ids
+//   - items: list<map> (required, 1..100 items) - exported shopping list items
+//   - created_at: string (required, 10..40 chars) - ISO 8601 UTC timestamp
+//
 // Private Admin-Only Collections (Admin SDK only, zero client access):
 //   - price_snapshots/{snapshotId}: raw/historical scraped price snapshots
 //   - runs/{runId}: weekly pipeline execution metadata and logs
@@ -75,6 +89,94 @@ service cloud.firestore {
       return request.query.limit != null &&
              request.query.limit > 0 &&
              request.query.limit <= maxLimit;
+    }
+
+    // Validate that the document contains only the allowed fields.
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that the document contains all required fields.
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate an individual exported item entry inside intent_events.items.
+    function isValidIntentItem(item) {
+      return item is map &&
+             item.keys().hasOnly([
+               'product_id',
+               'product_title',
+               'pack_size',
+               'store_id',
+               'quantity',
+               'unit_price_zar'
+             ]) &&
+             item.keys().hasAll([
+               'product_id',
+               'product_title',
+               'pack_size',
+               'store_id',
+               'quantity',
+               'unit_price_zar'
+             ]) &&
+             item.product_id is string &&
+             item.product_id.size() >= 1 &&
+             item.product_id.size() <= 128 &&
+             item.product_title is string &&
+             item.product_title.size() >= 1 &&
+             item.product_title.size() <= 200 &&
+             item.pack_size is string &&
+             item.pack_size.size() <= 60 &&
+             item.store_id is string &&
+             item.store_id.size() >= 1 &&
+             item.store_id.size() <= 40 &&
+             item.quantity is int &&
+             item.quantity >= 1 &&
+             item.quantity <= 200 &&
+             item.unit_price_zar is number &&
+             item.unit_price_zar >= 0 &&
+             item.unit_price_zar <= 100000;
+    }
+
+    // Domain validator for anonymous shopping-list export intent events.
+    function isValidIntentEvent(data) {
+      let allowedKeys = [
+        'action',
+        'item_count',
+        'store_count',
+        'estimated_total_zar',
+        'stores',
+        'items',
+        'created_at'
+      ];
+      return hasOnlyAllowedFields(allowedKeys) &&
+             hasRequiredFields(allowedKeys) &&
+             data.action is string &&
+             data.action in ['download_pdf', 'copy', 'share'] &&
+             data.item_count is int &&
+             data.item_count >= 1 &&
+             data.item_count <= 200 &&
+             data.store_count is int &&
+             data.store_count >= 1 &&
+             data.store_count <= 10 &&
+             data.estimated_total_zar is number &&
+             data.estimated_total_zar >= 0 &&
+             data.estimated_total_zar <= 100000 &&
+             data.stores is list &&
+             data.stores.size() >= 1 &&
+             data.stores.size() <= 10 &&
+             data.store_count == data.stores.size() &&
+             data.stores[0] is string &&
+             data.stores[0].size() >= 1 &&
+             data.stores[0].size() <= 40 &&
+             data.items is list &&
+             data.items.size() >= 1 &&
+             data.items.size() <= 100 &&
+             isValidIntentItem(data.items[0]) &&
+             data.created_at is string &&
+             data.created_at.size() >= 10 &&
+             data.created_at.size() <= 40;
     }
 
     // ===============================================================
@@ -100,6 +202,20 @@ service cloud.firestore {
       allow get: if true;
       allow list: if false;
       allow write: if false;
+    }
+
+    // ===============================================================
+    // Write-Only Anonymous Analytics Collection
+    // ===============================================================
+
+    // Anonymous shopping-list export events (Download PDF, Copy, Share).
+    // Public clients may only create strictly validated events (protected by
+    // Firebase App Check in production). Only Admin SDK may read for reporting.
+    match /intent_events/{eventId} {
+      allow read, update, delete: if false;
+      allow create: if eventId.size() >= 1 &&
+                       eventId.size() <= 128 &&
+                       isValidIntentEvent(request.resource.data);
     }
 
     // ===============================================================

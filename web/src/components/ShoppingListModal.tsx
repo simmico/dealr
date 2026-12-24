@@ -6,6 +6,7 @@ import {
   formatZar,
   groupItemsByStore,
 } from "../lib/shoppingListExport";
+import { trackShoppingListExport } from "../lib/intentTracker";
 
 interface ShoppingListModalProps {
   isOpen: boolean;
@@ -60,6 +61,7 @@ export function ShoppingListModal({
     const text = buildPlainTextList(items);
     try {
       await navigator.clipboard.writeText(text);
+      void trackShoppingListExport("copy", items);
       showNotice("List copied. Ready to paste into WhatsApp or Notes.");
     } catch {
       showNotice("Could not access clipboard. Try downloading the PDF.");
@@ -74,6 +76,7 @@ export function ShoppingListModal({
           title: "Dealr shopping list",
           text,
         });
+        void trackShoppingListExport("share", items);
         return;
       } catch {
         return;
@@ -84,6 +87,7 @@ export function ShoppingListModal({
 
   const handleDownloadPdf = () => {
     downloadShoppingListPdf(items);
+    void trackShoppingListExport("download_pdf", items);
     showNotice("PDF checklist downloaded.");
   };
 
