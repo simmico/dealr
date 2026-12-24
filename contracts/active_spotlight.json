@@ -2,115 +2,149 @@
   "slug": "back-to-school",
   "kicker": "This time it's...",
   "title": "Back to School",
-  "subtitle": "Flip files, counter books, colour pencils, erasers, glue sticks, pens, rulers, scissors, and lunchbox essentials compared across stores.",
-  "editorial_note": "South African school-list stationery from flip files, counter books, colour pencils, and erasers to glue sticks, pens, rulers, scissors, and lunchboxes.",
+  "subtitle": "South African school-list stationery compared across stores: flip files, A4 counter books, exam pads, colour pencils, wax crayons, erasers, glue sticks, pens, rulers, scissors, and lunchboxes.",
+  "editorial_note": "School-list stationery and gear compared across South African retailers, with one clear card per item type.",
   "queries": [
     "flip file 20 pocket",
-    "2 quire counter book",
-    "exam pad 100 sheet",
-    "pritt glue stick",
-    "bic ballpoint pens",
+    "flip file 30 pocket",
+    "a4 2 quire counter book 192 page",
+    "a4 exam pad 100 sheet",
     "colouring pencils 12 pack",
     "wax crayons 12 pack",
-    "hb pencils",
-    "eraser sharpener",
+    "hb pencils pack",
+    "school eraser",
+    "pencil sharpener",
+    "pritt glue stick 43g",
+    "bostik glue stick",
+    "bic ballpoint pens",
+    "highlighters pack",
     "30cm ruler",
     "school scissors",
-    "highlighters pack",
+    "maths geometry set",
     "book cover roll",
-    "pencil case",
-    "lunch box",
-    "black cat smooth peanut butter 400g",
-    "liqui-fruit juice 200ml",
-    "bakers tennis biscuits 200g",
-    "nutriday yoghurt 6 x 100g",
-    "simba chips 120g"
+    "school pencil case",
+    "kids bento lunch box"
   ],
   "curated_families": [
     {
       "slug": "flip-files",
       "title": "Flip Files",
       "category": "seasonal",
-      "match_keywords": ["flip file", "display file", "display book", "pocket file"]
+      "match_keywords": ["flip file", "display file", "display book", "pocket file"],
+      "exclude_keywords": ["nail", "emery", "foot", "lever arch", "ring binder"]
     },
     {
-      "slug": "counter-books-notebooks",
-      "title": "Counter Books & Exam Pads",
+      "slug": "a4-counter-books",
+      "title": "A4 Counter Books",
       "category": "seasonal",
-      "match_keywords": ["counter book", "exercise book", "exam pad", "ruled classic notebook", "hard cover"]
+      "match_keywords": ["counter book"],
+      "exclude_keywords": ["a5", "cook book", "cookbook", "colouring book", "activity book", "sticker"]
     },
     {
-      "slug": "colouring-pencils-crayons",
-      "title": "Colour Pencils & Crayons",
+      "slug": "a4-exam-pads",
+      "title": "A4 Exam Pads",
       "category": "seasonal",
-      "match_keywords": ["colour pencil", "colouring pencil", "wax crayon", "tropicolor", "noris eco", "hb pencil", "graphite pencil"]
+      "match_keywords": ["exam pad", "punched pad"],
+      "exclude_keywords": ["a5", "sanitary", "maternity", "scouring", "knee", "mouse"]
     },
     {
-      "slug": "erasers-sharpeners",
-      "title": "Erasers & Sharpeners",
+      "slug": "colour-pencils",
+      "title": "Colour Pencils",
       "category": "seasonal",
-      "match_keywords": ["eraser", "rubber", "sharpener"]
+      "match_keywords": ["colour pencil", "colouring pencil", "tropicolor", "noris colour"],
+      "exclude_keywords": ["crayon", "skirt", "eyeliner", "brow", "lip", "kohl", "case", "bag", "sharpener"]
+    },
+    {
+      "slug": "wax-crayons",
+      "title": "Wax Crayons",
+      "category": "seasonal",
+      "match_keywords": ["wax crayon", "twistable crayon", "retractable crayon", "turn & colour", "crayons"],
+      "exclude_keywords": ["lip", "eye", "makeup", "pencil"]
+    },
+    {
+      "slug": "hb-pencils",
+      "title": "HB Pencils",
+      "category": "seasonal",
+      "match_keywords": ["hb pencil", "graphite pencil", "hb lead pencil"],
+      "exclude_keywords": ["colour", "crayon", "skirt", "eyeliner", "brow", "lip", "sharpener", "case"]
+    },
+    {
+      "slug": "erasers",
+      "title": "Erasers",
+      "category": "seasonal",
+      "match_keywords": ["eraser", "pencil rubber"],
+      "exclude_keywords": ["magic eraser", "sponge", "cleaner", "makeup", "blemish"]
+    },
+    {
+      "slug": "sharpeners",
+      "title": "Sharpeners",
+      "category": "seasonal",
+      "match_keywords": ["pencil sharpener", "duo sharpener", "barrel sharpener", "sharpener"],
+      "exclude_keywords": ["knife", "kitchen", "cosmetic", "eye", "lip"]
     },
     {
       "slug": "glue-sticks",
       "title": "Glue Sticks",
       "category": "seasonal",
-      "match_keywords": ["glue stick", "pritt stick", "craft glue"]
+      "match_keywords": ["glue stick", "pritt stick"],
+      "exclude_keywords": ["face glue", "primer", "setting spray", "brow", "lash", "wood", "super glue", "hot glue", "gun"]
     },
     {
       "slug": "ballpoint-pens",
-      "title": "Ballpoint Pens & Highlighters",
+      "title": "Ballpoint Pens",
       "category": "seasonal",
-      "match_keywords": ["ballpoint pen", "clic ballpoint", "crystal black", "crystal red", "crystal blue", "4 colours", "highlighter"]
+      "match_keywords": ["ballpoint pen", "clic ballpoint", "crystal black", "crystal red", "crystal blue", "4 colours"],
+      "exclude_keywords": ["cuticle", "face-lift", "microcurrent", "highlighter", "marker", "lighter", "vape"]
     },
     {
-      "slug": "rulers-scissors",
-      "title": "Rulers, Scissors & Maths Sets",
+      "slug": "highlighters",
+      "title": "Highlighters",
       "category": "seasonal",
-      "match_keywords": ["ruler", "scissors", "maths set", "geometry set", "protractor", "compass"]
+      "match_keywords": ["highlighter"],
+      "exclude_keywords": ["makeup", "palette", "glow", "shimmer", "illuminator", "blush", "liquid", "powder"]
     },
     {
-      "slug": "book-covers-pencil-cases",
-      "title": "Book Covers & Pencil Cases",
+      "slug": "rulers",
+      "title": "30 cm Rulers",
       "category": "seasonal",
-      "match_keywords": ["book cover", "plastic cover", "pencil case", "pencil bag"]
+      "match_keywords": ["ruler"],
+      "exclude_keywords": ["tape measure", "sewing"]
+    },
+    {
+      "slug": "scissors",
+      "title": "School Scissors",
+      "category": "seasonal",
+      "match_keywords": ["scissors"],
+      "exclude_keywords": ["kitchen", "poultry", "hair", "nail", "cuticle", "garden", "pruning", "braai"]
+    },
+    {
+      "slug": "maths-sets",
+      "title": "Maths Geometry Sets",
+      "category": "seasonal",
+      "match_keywords": ["maths set", "math set", "geometry set"],
+      "exclude_keywords": []
+    },
+    {
+      "slug": "book-covers",
+      "title": "Book Covers",
+      "category": "seasonal",
+      "match_keywords": ["book cover", "plastic cover", "slip-on cover"],
+      "exclude_keywords": ["duvet", "pillow", "cushion", "table", "chair", "car", "phone"]
+    },
+    {
+      "slug": "pencil-cases",
+      "title": "Pencil Cases",
+      "category": "seasonal",
+      "match_keywords": ["pencil case", "pencil bag"],
+      "exclude_keywords": ["phone", "tablet", "laptop", "pillow", "suitcase"]
     },
     {
       "slug": "school-lunchboxes",
       "title": "School Lunchboxes",
       "category": "seasonal",
-      "match_keywords": ["lunch box", "lunchbox", "bento box", "bento lunch", "breakfast pot"]
-    },
-    {
-      "slug": "peanut-butter",
-      "title": "Peanut Butter",
-      "category": "pantry",
-      "match_keywords": ["peanut butter"]
-    },
-    {
-      "slug": "lunchbox-juice-packs",
-      "title": "Lunchbox Juice Packs",
-      "category": "beverages",
-      "match_keywords": ["fruit juice", "liqui-fruit", "orange juice"]
-    },
-    {
-      "slug": "lunchbox-biscuits",
-      "title": "Lunchbox Biscuits",
-      "category": "pantry",
-      "match_keywords": ["marie biscuits", "tennis biscuits", "eet sum mor", "eet-sum-mor", "biscuits"]
-    },
-    {
-      "slug": "lunchbox-yoghurt",
-      "title": "Lunchbox Yoghurt",
-      "category": "dairy-eggs",
-      "match_keywords": ["yoghurt", "yogurt", "nutriday"]
-    },
-    {
-      "slug": "lunchbox-snacks",
-      "title": "Lunchbox Snacks",
-      "category": "pantry",
-      "match_keywords": ["oats", "simba", "doritos", "lays", "lay's", "chips", "maize snack", "puffs"]
+      "match_keywords": ["lunch box", "lunchbox", "bento box", "bento lunch"],
+      "exclude_keywords": ["adult", "cooler bag", "flask"]
     }
   ],
-  "updated_at": "2026-12-25T00:05:00+02:00"
+  "updated_at": "2026-12-25T00:35:00+02:00"
 }

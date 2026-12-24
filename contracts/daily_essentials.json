@@ -4,83 +4,164 @@
     "title": "Full Cream Milk",
     "category": "dairy-eggs",
     "queries": ["clover full cream milk 2l", "woolworths full cream milk 2l", "clover full cream milk 6 x 1l"],
-    "match_keywords": ["full cream milk", "full cream fresh milk", "uht full cream milk"]
+    "match_keywords": ["full cream milk", "full cream fresh milk", "uht full cream milk", "long life full cream milk"],
+    "exclude_keywords": ["chocolate", "flavoured", "chococcino", "peppermint", "strawberry", "banana", "condensed", "powder", "almond", "oat", "soy", "coconut", "milkshake", "slab", "kitkat", "bar", "dessert"],
+    "allowed_units": ["l", "ml"],
+    "min_qty_base": 500,
+    "max_qty_base": 6500
   },
   {
     "slug": "large-eggs",
     "title": "Large Eggs",
     "category": "dairy-eggs",
     "queries": ["nulaid large eggs 18", "woolworths free range large eggs 18", "large eggs 30"],
-    "match_keywords": ["large eggs", "large chilled eggs"]
+    "match_keywords": ["large eggs", "large chilled eggs"],
+    "exclude_keywords": ["chocolate", "easter", "speckled", "marshmallow", "noodle", "pasta", "mayonnaise"],
+    "allowed_units": ["each"],
+    "min_qty_base": 6,
+    "max_qty_base": 60
   },
   {
     "slug": "salted-butter",
     "title": "Salted Butter",
     "category": "dairy-eggs",
     "queries": ["clover salted butter 500g", "woolworths salted butter 500g"],
-    "match_keywords": ["salted butter"]
+    "match_keywords": ["salted butter"],
+    "exclude_keywords": ["peanut", "biscuit", "cookie", "popcorn", "shortbread", "croissant", "pastry", "spread"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 200,
+    "max_qty_base": 1000
   },
   {
     "slug": "chips",
     "title": "Chips",
     "category": "pantry",
     "queries": ["doritos 145g", "simba chips 120g", "lays chips 120g"],
-    "match_keywords": ["doritos", "simba", "lays", "lay's", "potato chips", "corn chips"]
+    "match_keywords": ["doritos", "simba", "lays", "lay's", "potato chips", "corn chips", "pringles"],
+    "exclude_keywords": ["frozen", "fries", "slap chips", "chocolate", "cookie", "baking", "oven"],
+    "allowed_units": ["g"],
+    "min_qty_base": 80,
+    "max_qty_base": 300
   },
   {
-    "slug": "sunflower-oil",
+    "slug": "cooking-oil",
     "title": "Cooking Oil",
     "category": "pantry",
-    "queries": ["sunfoil sunflower oil 2l", "canola oil 2l"],
-    "match_keywords": ["sunflower oil", "canola oil"]
+    "queries": ["sunfoil sunflower oil 2l", "excella sunflower oil 2l", "canola oil 2l"],
+    "match_keywords": ["sunflower oil", "canola oil"],
+    "exclude_keywords": ["olive", "avocado", "coconut", "spray", "hair", "body", "skincare", "massage", "cuticle", "essential oil"],
+    "allowed_units": ["l", "ml"],
+    "min_qty_base": 750,
+    "max_qty_base": 5000
   },
   {
     "slug": "parboiled-rice",
     "title": "Parboiled Rice",
     "category": "pantry",
-    "queries": ["tastic parboiled rice 2kg"],
-    "match_keywords": ["parboiled rice", "long grain rice", "tastic rice"]
+    "queries": ["tastic parboiled rice 2kg", "spekko rice 2kg"],
+    "match_keywords": ["parboiled rice", "long grain rice", "tastic rice", "spekko"],
+    "exclude_keywords": ["krispies", "cereal", "cake", "cakes", "cracker", "crackers", "pudding", "vinegar", "noodle", "milk"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 500,
+    "max_qty_base": 10000
   },
   {
     "slug": "peanut-butter",
     "title": "Peanut Butter",
     "category": "pantry",
-    "queries": ["black cat smooth peanut butter 400g"],
-    "match_keywords": ["peanut butter"]
+    "queries": ["black cat smooth peanut butter 400g", "yum yum peanut butter 400g", "woolworths peanut butter 400g"],
+    "match_keywords": ["peanut butter"],
+    "exclude_keywords": ["cup", "cups", "reese", "bar", "bars", "oat", "oats", "jungle", "biscuit", "cookie", "chocolate", "wafer", "shake", "protein", "cereal", "porridge", "ice cream", "pretzel", "popcorn", "dog", "treat"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 250,
+    "max_qty_base": 1200
   },
   {
     "slug": "baked-beans",
     "title": "Baked Beans",
     "category": "pantry",
-    "queries": ["koo baked beans 400g", "koo baked beans 410g"],
-    "match_keywords": ["baked beans"]
+    "queries": ["koo baked beans 400g", "koo baked beans 410g", "woolworths baked beans 400g"],
+    "match_keywords": ["baked beans"],
+    "exclude_keywords": ["coffee", "jelly", "green", "kidney", "butter beans", "sugar beans"],
+    "allowed_units": ["g"],
+    "min_qty_base": 350,
+    "max_qty_base": 500
   },
   {
     "slug": "instant-coffee",
     "title": "Instant Coffee",
     "category": "beverages",
-    "queries": ["jacobs kronung instant coffee 200g", "nescafe classic 200g"],
-    "match_keywords": ["instant coffee", "jacobs kronung", "nescafe classic"]
+    "queries": ["jacobs kronung instant coffee 200g", "nescafe classic 200g", "nescafe gold 200g"],
+    "match_keywords": ["instant coffee", "jacobs kronung", "jacobs krönung", "nescafe classic", "nescafe gold"],
+    "exclude_keywords": ["capsule", "pod", "pods", "bean", "beans", "ground", "filter", "ice", "iced", "sachet", "3-in-1", "cappuccino", "latte", "cake"],
+    "allowed_units": ["g"],
+    "min_qty_base": 100,
+    "max_qty_base": 500
   },
   {
     "slug": "orange-juice",
     "title": "100% Orange Juice",
     "category": "beverages",
-    "queries": ["liqui-fruit orange juice 1l", "woolworths orange juice 1l"],
-    "match_keywords": ["orange juice", "orange fruit juice", "orange  fruit juice", "orange and mango fruit juice", "mango orange"]
+    "queries": ["liqui-fruit orange juice 1l", "rhodes orange juice 1l", "woolworths orange juice 1l"],
+    "match_keywords": ["orange juice", "orange fruit juice", "orange  fruit juice", "orange and mango fruit juice", "mango orange"],
+    "exclude_keywords": ["squash", "oros", "fanta", "sparkling", "soda", "concentrate", "cordial", "200 ml", "200ml"],
+    "allowed_units": ["l", "ml"],
+    "min_qty_base": 1000,
+    "max_qty_base": 2500
+  },
+  {
+    "slug": "lunchbox-juice-packs",
+    "title": "Lunchbox Juice Packs",
+    "category": "lunchbox",
+    "queries": ["liqui-fruit juice 6 x 200ml", "rhodes fruit juice 6 x 200ml", "woolworths fruit juice 6 x 200ml"],
+    "match_keywords": ["fruit juice", "liqui-fruit", "rhodes"],
+    "exclude_keywords": ["squash", "oros", "sparkling", "soda", "concentrate", "1 l", "1l", "1.5 l", "2 l"],
+    "allowed_units": ["l", "ml"],
+    "min_qty_base": 180,
+    "max_qty_base": 1300
+  },
+  {
+    "slug": "lunchbox-biscuits",
+    "title": "Lunchbox Biscuits",
+    "category": "lunchbox",
+    "queries": ["bakers tennis biscuits 200g", "bakers marie biscuits 200g", "bakers eet sum mor 200g"],
+    "match_keywords": ["tennis biscuits", "marie biscuits", "eet sum mor", "eet-sum-mor", "romany creams", "choc-kits"],
+    "exclude_keywords": ["dog", "pet", "cat", "baby", "teething", "rusk"],
+    "allowed_units": ["g"],
+    "min_qty_base": 100,
+    "max_qty_base": 500
+  },
+  {
+    "slug": "lunchbox-yoghurt",
+    "title": "Lunchbox Yoghurt",
+    "category": "lunchbox",
+    "queries": ["danone nutriday yoghurt 6 x 100g", "clover yoghurt 6 x 100g", "woolworths yoghurt 6 x 100g"],
+    "match_keywords": ["yoghurt", "yogurt", "nutriday"],
+    "exclude_keywords": ["coated", "raisin", "bar", "biscuit", "muesli", "frozen", "ice cream", "1 kg", "1kg"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 400,
+    "max_qty_base": 700
   },
   {
     "slug": "washing-powder",
     "title": "Washing Powder",
     "category": "household",
-    "queries": ["sunlight 2in1 washing powder 2kg"],
-    "match_keywords": ["washing powder"]
+    "queries": ["omo washing powder 2kg", "ariel washing powder 2kg", "sunlight washing powder 2kg", "maq washing powder 2kg"],
+    "match_keywords": ["washing powder", "auto washing powder", "hand washing powder"],
+    "exclude_keywords": ["bar soap", "laundry bar", "liquid", "capsule", "pod", "softener", "bleach", "dish"],
+    "allowed_units": ["kg", "g"],
+    "min_qty_base": 1000,
+    "max_qty_base": 5000
   },
   {
     "slug": "toilet-paper",
     "title": "Toilet Paper",
     "category": "household",
-    "queries": ["baby soft 2-ply toilet paper 18"],
-    "match_keywords": ["toilet paper"]
+    "queries": ["baby soft 2-ply toilet paper 18", "baby soft toilet paper 9", "twinsaver 2-ply toilet paper 18", "woolworths 2 ply toilet paper 18"],
+    "match_keywords": ["toilet paper", "toilet tissue"],
+    "exclude_keywords": ["wipes", "wet", "kitchen", "towel", "facial", "serviette", "napkin", "cleaner", "duck", "bleach"],
+    "allowed_units": ["each"],
+    "min_qty_base": 9,
+    "max_qty_base": 24
   }
 ]

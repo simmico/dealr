@@ -5,6 +5,7 @@ import { resolveProductImage } from "../lib/productImages";
 const CATEGORY_LABELS: Record<string, string> = {
   "dairy-eggs": "Dairy & eggs",
   pantry: "Pantry",
+  lunchbox: "Lunchbox",
   beverages: "Beverages",
   household: "Household",
   bakery: "Bakery",
@@ -32,11 +33,7 @@ export function ProductCard({
   const sizeSummary =
     product.variant_count > 1
       ? product.variants.map((v) => v.pack_size_display).join(" · ")
-      : `${firstVariant.pack_size_display}${
-          firstVariant.offers[0]?.unit_price_label
-            ? ` · ${firstVariant.offers[0].unit_price_label}`
-            : ""
-        }`;
+      : firstVariant.pack_size_display;
 
   return (
     <button
@@ -63,12 +60,6 @@ export function ProductCard({
       <div className="product-card__body">
         <div className="product-card__kicker">
           <span>{CATEGORY_LABELS[product.category] ?? product.category}</span>
-          {product.has_verified_drop ? (
-            <span className="product-card__drop">
-              <span className="status-dot" aria-hidden="true" />
-              Verified drop
-            </span>
-          ) : null}
         </div>
 
         <h3 className="product-card__title">{product.title}</h3>

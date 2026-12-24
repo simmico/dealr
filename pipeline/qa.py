@@ -24,6 +24,7 @@ def generate_qa_report(
     products: Iterable[CanonicalProduct],
     excluded_snapshots: Iterable[PriceSnapshot],
     check_direct_urls: bool = False,
+    expected_slugs: Iterable[str] = (),
 ) -> QAReport:
     product_list = list(products)
     excluded_list = list(excluded_snapshots)
@@ -32,6 +33,11 @@ def generate_qa_report(
     verified_drops = 0
     total_variants = 0
     total_offers = 0
+
+    present_slugs = {p.slug for p in product_list}
+    for expected in expected_slugs:
+        if expected not in present_slugs:
+            anomalies.append(f"Missing expected staple with 0 offers: {expected}")
 
     for prod in product_list:
         for variant in prod.variants:

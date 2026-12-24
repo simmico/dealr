@@ -58,11 +58,39 @@ def _load_curated_staples(path: Path = Path("contracts/daily_essentials.json")) 
         return []
 
 
-def _match_curated_staple(snap: PriceSnapshot, curated: list[dict]) -> Optional[dict]:
-    haystack = f"{snap.raw_title} {snap.brand or ''}".lower()
+def _qty_in_base_units(qty: float, measure: UnitMeasure) -> float:
+    if measure == "kg":
+        return qty * 1000.0
+    if measure == "l":
+        return qty * 1000.0
+    return qty
+
+
+def _match_curated_staple(
+    snap: PriceSnapshot,
+    curated: list[dict],
+    qty: float,
+    measure: UnitMeasure,
+) -> Optional[dict]:
+    haystack = f"{snap.raw_title} {snap.brand or ''}".replace("’", "'").lower()
+    base_qty = _qty_in_base_units(qty, measure)
+
     for item in curated:
-        if any(kw.lower() in haystack for kw in item.get("match_keywords", [])):
-            return item
+        if not any(kw.lower() in haystack for kw in item.get("match_keywords", [])):
+            continue
+        excludes = item.get("exclude_keywords", [])
+        if any(ex.lower() in haystack for ex in excludes):
+            continue
+        allowed_units = item.get("allowed_units")
+        if allowed_units and measure not in allowed_units:
+            continue
+        min_qty = item.get("min_qty_base")
+        if min_qty is not None and base_qty < float(min_qty):
+            continue
+        max_qty = item.get("max_qty_base")
+        if max_qty is not None and base_qty > float(max_qty):
+            continue
+        return item
     return None
 
 
@@ -140,7 +168,7 @@ def build_canonical_products(
             continue
 
         qty, measure, display = parse_pack_size(snap.pack_size_raw or snap.raw_title)
-        curated = _match_curated_staple(snap, active_curated)
+        curated = _match_curated_staple(snap, active_curated, qty, measure)
         if curated_only and curated is None:
             continue
         stem = curated["slug"] if curated else normalize_staple_stem(snap.raw_title, snap.brand)

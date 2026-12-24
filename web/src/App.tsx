@@ -19,11 +19,11 @@ import { SeasonalSpotlight } from "./components/SeasonalSpotlight";
 const LIST_STORAGE_KEY = "dealr.shopping_list.v2";
 
 type ViewMode = "landing" | "groceries" | "spotlight";
-type SortMode = "savings" | "price" | "unit";
 
 const CATEGORY_LABELS: Record<CategoryId, string> = {
   "dairy-eggs": "Dairy & eggs",
   pantry: "Pantry",
+  lunchbox: "Lunchbox",
   beverages: "Beverages",
   household: "Household",
   bakery: "Bakery",
@@ -31,6 +31,36 @@ const CATEGORY_LABELS: Record<CategoryId, string> = {
   "personal-care": "Personal care",
   seasonal: "Seasonal",
 };
+
+interface ParsedRoute {
+  view: ViewMode;
+  slug: string | null;
+}
+
+function parseRouteFromLocation(): ParsedRoute {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/groceries") return { view: "groceries", slug: null };
+  if (path.startsWith("/groceries/")) {
+    return {
+      view: "groceries",
+      slug: decodeURIComponent(path.slice("/groceries/".length)),
+    };
+  }
+  if (path === "/spotlight") return { view: "spotlight", slug: null };
+  if (path.startsWith("/spotlight/")) {
+    return {
+      view: "spotlight",
+      slug: decodeURIComponent(path.slice("/spotlight/".length)),
+    };
+  }
+  return { view: "landing", slug: null };
+}
+
+function buildRoutePath(view: ViewMode, slug: string | null): string {
+  if (view === "landing") return "/";
+  if (!slug) return `/${view}`;
+  return `/${view}/${encodeURIComponent(slug)}`;
+}
 
 function loadSavedList(): ShoppingListItem[] {
   try {
@@ -61,18 +91,20 @@ function formatLastUpdated(isoString: string | undefined): string {
 }
 
 export function App() {
+  const initialRoute = useMemo(() => parseRouteFromLocation(), []);
   const [catalog, setCatalog] = useState<DealrCatalog | null>(null);
-  const [view, setView] = useState<ViewMode>("landing");
+  const [view, setView] = useState<ViewMode>(initialRoute.view);
   const [category, setCategory] = useState<"all" | CategoryId>("all");
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<SortMode>("savings");
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [pendingSlug, setPendingSlug] = useState<string | null>(
+    initialRoute.slug
+  );
 
   const [selectedProduct, setSelectedProduct] = useState<CanonicalProduct | null>(
     null
   );
   const [selectedOrigin, setSelectedOrigin] = useState<"groceries" | "spotlight">(
-    "groceries"
+    initialRoute.view === "spotlight" ? "spotlight" : "groceries"
   );
   const [initialBrand, setInitialBrand] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
@@ -96,6 +128,38 @@ export function App() {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => {
+    if (!catalog) return;
+    if (!pendingSlug) {
+      setSelectedProduct(null);
+      return;
+    }
+    const sourceList =
+      view === "spotlight" ? catalog.spotlight_products : catalog.products;
+    const found =
+      sourceList.find((p) => p.slug === pendingSlug) ??
+      catalog.products.find((p) => p.slug === pendingSlug) ??
+      catalog.spotlight_products.find((p) => p.slug === pendingSlug) ??
+      null;
+    setSelectedProduct(found);
+    setSelectedOrigin(view === "spotlight" ? "spotlight" : "groceries");
+  }, [catalog, pendingSlug, view]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseRouteFromLocation();
+      setView(next.view);
+      setPendingSlug(next.slug);
+      setInitialBrand(null);
+      if (!next.slug) {
+        setSelectedProduct(null);
+      }
+      scrollToTarget(0);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   useEffect(() => {
@@ -206,7 +270,6 @@ export function App() {
     const matched = catalog.products
       .map((prod) => {
         if (category !== "all" && prod.category !== category) return null;
-        if (verifiedOnly && !prod.has_verified_drop) return null;
         let matchedBrand: string | null = null;
         if (term) {
           const allBrands = Array.from(
@@ -237,21 +300,12 @@ export function App() {
           entry !== null
       );
 
-    return [...matched].sort((a, b) => {
-      if (sortBy === "price")
-        return a.product.best_price_zar - b.product.best_price_zar;
-      if (sortBy === "unit") {
-        const ua =
-          a.product.variants[0]?.offers[0]?.unit_price_zar ??
-          Number.MAX_SAFE_INTEGER;
-        const ub =
-          b.product.variants[0]?.offers[0]?.unit_price_zar ??
-          Number.MAX_SAFE_INTEGER;
-        return ua - ub;
-      }
-      return b.product.max_savings_zar - a.product.max_savings_zar;
-    });
-  }, [catalog, category, search, sortBy, verifiedOnly]);
+    return [...matched].sort(
+      (a, b) =>
+        b.product.store_count - a.product.store_count ||
+        a.product.title.localeCompare(b.product.title)
+    );
+  }, [catalog, category, search]);
 
   const totalListCount = listItems.reduce((sum, item) => sum + item.quantity, 0);
   const lastUpdatedLabel = formatLastUpdated(catalog?.meta.updated_at);
@@ -259,11 +313,20 @@ export function App() {
   const spotlightTitle = catalog?.spotlight?.title ?? "Seasonal";
   const spotlightNavLabel = `${spotlightKicker} ${spotlightTitle}`;
 
+  const navigateTo = (nextView: ViewMode, slug: string | null = null) => {
+    const nextPath = buildRoutePath(nextView, slug);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({ view: nextView, slug }, "", nextPath);
+    }
+    setView(nextView);
+    setPendingSlug(slug);
+    scrollToTarget(0);
+  };
+
   const switchView = (next: ViewMode) => {
     setSelectedProduct(null);
     setInitialBrand(null);
-    setView(next);
-    scrollToTarget(0);
+    navigateTo(next, null);
   };
 
   const openStaple = (
@@ -274,7 +337,7 @@ export function App() {
     setSelectedOrigin(origin);
     setInitialBrand(brandPreselect);
     setSelectedProduct(product);
-    scrollToTarget(0);
+    navigateTo(origin, product.slug);
   };
 
   return (
@@ -341,7 +404,7 @@ export function App() {
             onBack={() => {
               setSelectedProduct(null);
               setInitialBrand(null);
-              scrollToTarget(0);
+              navigateTo(selectedOrigin, null);
             }}
             onAddOffer={handleAddOffer}
             onViewList={() => setListOpen(true)}
@@ -413,57 +476,6 @@ export function App() {
                         {tab.label}
                       </button>
                     ))}
-                  </div>
-
-                  <div className="controls-right">
-                    <div
-                      className="segmented"
-                      role="group"
-                      aria-label="Sort products"
-                    >
-                      <button
-                        type="button"
-                        className={`segmented__btn${
-                          sortBy === "savings" ? " is-active" : ""
-                        }`}
-                        onClick={() => setSortBy("savings")}
-                      >
-                        Most savings
-                      </button>
-                      <button
-                        type="button"
-                        className={`segmented__btn${
-                          sortBy === "price" ? " is-active" : ""
-                        }`}
-                        onClick={() => setSortBy("price")}
-                      >
-                        Lowest price
-                      </button>
-                      <button
-                        type="button"
-                        className={`segmented__btn${
-                          sortBy === "unit" ? " is-active" : ""
-                        }`}
-                        onClick={() => setSortBy("unit")}
-                      >
-                        Unit price
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={verifiedOnly}
-                      className={`switch-control${
-                        verifiedOnly ? " is-active" : ""
-                      }`}
-                      onClick={() => setVerifiedOnly((v) => !v)}
-                    >
-                      <span className="switch-track" aria-hidden="true">
-                        <span className="switch-thumb" />
-                      </span>
-                      <span>Verified drops</span>
-                    </button>
                   </div>
                 </div>
               </div>

@@ -21,9 +21,13 @@ SINGLE_UNIT_RE = re.compile(
     re.IGNORECASE,
 )
 COUNT_PACK_RE = re.compile(
-    r"(\d+)\s*(?:pack|pk|pck|rolls?|s|ea|each|count)\b",
+    r"(\d+)\s*(?:pack|pk|pck|rolls?|['’]s|s|ea|each|count)\b",
     re.IGNORECASE,
 )
+POCKET_RE = re.compile(r"(\d+)\s*pockets?\b", re.IGNORECASE)
+QUIRE_RE = re.compile(r"(\d+)\s*quire\b", re.IGNORECASE)
+PAGES_RE = re.compile(r"(\d+)\s*(?:pages?|pg|sheets?|leaves?)\b", re.IGNORECASE)
+CM_RE = re.compile(r"(\d+)\s*cm\b", re.IGNORECASE)
 
 
 def clean_product_url(url: str) -> str:
@@ -124,6 +128,30 @@ def parse_pack_size(text: str | None) -> tuple[float, UnitMeasure, str]:
         qty_str = str(int(qty)) if qty.is_integer() else f"{qty:g}"
         unit_display = "L" if measure == "l" else measure
         return (qty, measure, f"{qty_str} {unit_display}")
+
+    pocket_match = POCKET_RE.search(text)
+    if pocket_match:
+        pockets = int(pocket_match.group(1))
+        return (float(pockets), "each", f"{pockets} pocket")
+
+    quire_match = QUIRE_RE.search(text)
+    if quire_match:
+        quires = int(quire_match.group(1))
+        pages = quires * 96
+        return (float(pages), "each", f"{quires} Quire ({pages} pg)")
+
+    pages_match = PAGES_RE.search(text)
+    if pages_match:
+        pages = int(pages_match.group(1))
+        if pages in (96, 192, 288, 384):
+            quires = pages // 96
+            return (float(pages), "each", f"{quires} Quire ({pages} pg)")
+        return (float(pages), "each", f"{pages} pages")
+
+    cm_match = CM_RE.search(text)
+    if cm_match:
+        cm = int(cm_match.group(1))
+        return (float(cm), "each", f"{cm} cm")
 
     count_match = COUNT_PACK_RE.search(text)
     if count_match:

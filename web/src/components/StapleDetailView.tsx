@@ -36,16 +36,26 @@ export function StapleDetailView({
   onViewList,
 }: StapleDetailViewProps) {
   const availableBrands = useMemo(() => {
-    const set = new Set<string>();
+    const brandStores = new Map<string, Set<string>>();
     for (const v of product.variants) {
       for (const o of v.offers) {
-        if (o.brand) set.add(o.brand);
+        const label = o.brand || "Other";
+        if (!brandStores.has(label)) {
+          brandStores.set(label, new Set<string>());
+        }
+        brandStores.get(label)!.add(o.store_id);
       }
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
+    return Array.from(brandStores.entries())
+      .sort((a, b) => {
+        if (a[0] === "Other") return 1;
+        if (b[0] === "Other") return -1;
+        return b[1].size - a[1].size || a[0].localeCompare(b[0]);
+      })
+      .map(([brand]) => brand);
   }, [product]);
 
-  const [selectedBrand, setSelectedBrand] = useState<string>("all");
+  const [selectedBrand, setSelectedBrand] = useState<string>("");
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
 
   useEffect(() => {
@@ -58,19 +68,19 @@ export function StapleDetailView({
       const exact = availableBrands.find(
         (b) => b.toLowerCase() === initialBrand.toLowerCase()
       );
-      setSelectedBrand(exact ?? "all");
+      setSelectedBrand(exact ?? availableBrands[0] ?? "");
     } else {
-      setSelectedBrand("all");
+      setSelectedBrand(availableBrands[0] ?? "");
     }
   }, [product.product_id, initialBrand, availableBrands]);
 
   const visibleVariants = useMemo(() => {
+    const activeBrand = selectedBrand || availableBrands[0] || "";
     return product.variants
       .map((variant) => {
-        const filteredOffers =
-          selectedBrand === "all"
-            ? variant.offers
-            : variant.offers.filter((o) => o.brand === selectedBrand);
+        const filteredOffers = activeBrand
+          ? variant.offers.filter((o) => (o.brand || "Other") === activeBrand)
+          : variant.offers;
         if (filteredOffers.length === 0) return null;
         const bestPrice = Math.min(
           ...filteredOffers.map((o) => o.effective_price_zar)
@@ -88,7 +98,7 @@ export function StapleDetailView({
         };
       })
       .filter((v): v is ProductVariant => v !== null);
-  }, [product.variants, selectedBrand]);
+  }, [product.variants, selectedBrand, availableBrands]);
 
   useEffect(() => {
     if (visibleVariants.length === 0) return;
@@ -127,16 +137,14 @@ export function StapleDetailView({
           >
             chevron_right
           </span>
-          <button
-            type="button"
+          <span
             className={`breadcrumb__crumb${
-              selectedBrand === "all" ? " is-current" : ""
+              !selectedBrand ? " is-current" : ""
             }`}
-            onClick={() => setSelectedBrand("all")}
           >
             {product.title}
-          </button>
-          {selectedBrand !== "all" ? (
+          </span>
+          {selectedBrand ? (
             <>
               <span
                 className="material-symbols-outlined breadcrumb__sep"
@@ -177,17 +185,6 @@ export function StapleDetailView({
           >
             <p className="modal-variants__label">Choose brand</p>
             <div className="brand-tabs" role="tablist" aria-label="Choose brand">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedBrand === "all"}
-                className={`category-tab${
-                  selectedBrand === "all" ? " is-active" : ""
-                }`}
-                onClick={() => setSelectedBrand("all")}
-              >
-                All brands
-              </button>
               {availableBrands.map((brand) => (
                 <button
                   key={brand}
@@ -261,9 +258,6 @@ export function StapleDetailView({
                       <span className="offer-row__store">
                         {offer.store_name}
                       </span>
-                      {selectedBrand === "all" && offer.brand ? (
-                        <span className="offer-row__tag">{offer.brand}</span>
-                      ) : null}
                       {idx === 0 && activeVariant.offers.length > 1 ? (
                         <span className="offer-row__tag offer-row__tag--lowest">
                           Lowest
@@ -274,13 +268,11 @@ export function StapleDetailView({
                           {formatLoyaltyLabel(offer.loyalty_program)}
                         </span>
                       ) : null}
-                      {offer.is_verified_drop ? (
-                        <span className="product-card__drop">
-                          <span className="status-dot" aria-hidden="true" />
-                          Verified drop
-                        </span>
-                      ) : null}
                     </div>
+
+                    <p className="offer-row__promo" style={{ marginBottom: 4 }}>
+                      {offer.raw_title}
+                    </p>
 
                     <div className="offer-row__price-line tabular">
                       <span className="offer-row__price">
@@ -290,11 +282,6 @@ export function StapleDetailView({
                       offer.regular_price_zar > offer.effective_price_zar ? (
                         <span className="offer-row__regular">
                           {formatZar(offer.regular_price_zar)}
-                        </span>
-                      ) : null}
-                      {offer.unit_price_label ? (
-                        <span className="offer-row__unit">
-                          {offer.unit_price_label}
                         </span>
                       ) : null}
                     </div>

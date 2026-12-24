@@ -92,10 +92,15 @@ def test_pipeline_size_variants_woolworths_exception_and_spotlight() -> None:
     chip_brands = {o.brand for v in chips.variants for o in v.offers if o.brand}
     assert {"Doritos", "Simba", "Lay's", "Woolworths"}.issubset(chip_brands)
 
-    # Dedicated spotlight filter matches configured seasonal queries
-    spot_snaps = filter_snapshots_for_spotlight(current, spotlight)
-    spot_products, _ = build_canonical_products(spot_snaps, history)
-    assert len(spot_products) >= 3
+    # Active spotlight config carries curated stationery families and queries
+    assert spotlight.slug == "back-to-school"
+    assert len(spotlight.queries) >= 10
+    assert len(spotlight.curated_families) >= 10
+
+    # Stationery size parser handles pockets and quire/pages cleanly
+    assert parse_pack_size("Croxley A4 20 Pocket Flip File")[2] == "20 pocket"
+    assert parse_pack_size("Croxley A4 192 Page Counter Book")[2] == "2 Quire (192 pg)"
+    assert parse_pack_size("A4 2 Quire Hard Cover Counter Book")[2] == "2 Quire (192 pg)"
 
     assert qa.total_products == 11
     assert qa.anomalies == []

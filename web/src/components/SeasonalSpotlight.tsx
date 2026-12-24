@@ -8,10 +8,11 @@ import type {
 import { ProductCard } from "./ProductCard";
 
 const SPOTLIGHT_CATEGORY_LABELS: Record<CategoryId, string> = {
-  seasonal: "Stationery & lunchboxes",
-  pantry: "Lunchbox & snacks",
-  beverages: "Drinks & juices",
-  "dairy-eggs": "Dairy & yoghurt",
+  seasonal: "Stationery & gear",
+  lunchbox: "Lunchbox",
+  pantry: "Pantry",
+  beverages: "Drinks",
+  "dairy-eggs": "Dairy",
   household: "Household",
   bakery: "Bakery",
   frozen: "Frozen",

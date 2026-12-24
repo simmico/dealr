@@ -22,6 +22,7 @@ export type UnitMeasure = "g" | "kg" | "ml" | "l" | "each";
 export type CategoryId =
   | "dairy-eggs"
   | "pantry"
+  | "lunchbox"
   | "beverages"
   | "household"
   | "bakery"

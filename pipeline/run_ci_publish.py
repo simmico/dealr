@@ -102,8 +102,16 @@ def main() -> int:
         prioritize_seasonal=True,
     )
 
-    qa = generate_qa_report(products, excluded, check_direct_urls=True)
-    spot_qa = generate_qa_report(spotlight_products, spot_excluded, check_direct_urls=True)
+    qa = generate_qa_report(
+        products,
+        excluded,
+        check_direct_urls=True,
+    )
+    spot_qa = generate_qa_report(
+        spotlight_products,
+        spot_excluded,
+        check_direct_urls=True,
+    )
 
     print(f"Daily essentials: {qa.total_products} staples ({qa.total_variants} sizes, {qa.total_offers} offers) | {qa.offers_per_store}")
     print(f"Spotlight '{spotlight_cfg.title}': {spot_qa.total_products} items ({spot_qa.total_variants} sizes, {spot_qa.total_offers} offers) | {spot_qa.offers_per_store}")

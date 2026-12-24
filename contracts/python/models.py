@@ -26,6 +26,7 @@ UnitMeasure = Literal["g", "kg", "ml", "l", "each"]
 CategoryId = Literal[
     "dairy-eggs",
     "pantry",
+    "lunchbox",
     "beverages",
     "household",
     "bakery",
