@@ -1,9 +1,6 @@
-name: Weekly SA Grocery Snapshot & Firestore Publish
+name: Weekly SA Grocery Snapshot & Firestore Publish (Manual Backup)
 
 on:
-  schedule:
-    # Mondays at 04:00 SAST (UTC+2) -> 02:00 UTC
-    - cron: "0 2 * * 1"
   workflow_dispatch:
     inputs:
       stores:
