@@ -36,7 +36,7 @@ jobs:
           pip install -e ".[browser,firebase]"
           python -m playwright install --with-deps chromium
 
-      - name: Run weekly store collectors (predefined staples + active spotlight)
+      - name: Run weekly store collectors (predefined staples, active spotlight & Walmart SA leaflet)
         env:
           TZ: Africa/Johannesburg
         run: |
@@ -45,10 +45,12 @@ jobs:
           STORES="${{ github.event.inputs.stores || 'woolworths,picknpay' }}"
           python -m scrapers.run_weekly --browser --essentials contracts/daily_essentials.json --stores "${STORES}" --out "data/snapshots/${RUN_ID}.jsonl"
           python -m scrapers.run_spotlight --browser --stores "${STORES}"
+          python -m scrapers.fetch_walmart_leaflet --out "data/snapshots/walmart_leaflet.jsonl" || echo "Walmart leaflet fetch skipped"
 
       - name: Clean, run QA, and publish to Cloud Firestore
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          MANUAL_SHEET_CSV_URL: ${{ secrets.MANUAL_SHEET_CSV_URL }}
           PUBLISH_FLAG: ${{ github.event.inputs.publish_to_firestore || 'true' }}
         run: |
           SA_PATH=""
@@ -59,6 +61,7 @@ jobs:
           python -m pipeline.run_ci_publish \
             --run-id "${RUN_ID}" \
             --daily "data/snapshots/${RUN_ID}.jsonl" \
+            --walmart "data/snapshots/walmart_leaflet.jsonl" \
             --service-account "${SA_PATH}"
 
       - name: Remove temporary credentials

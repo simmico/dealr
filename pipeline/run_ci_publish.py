@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import tempfile
 from pathlib import Path
+
+import httpx
 
 from pipeline.matching import build_canonical_products
 from pipeline.publish_firestore import publish_to_firestore
@@ -18,17 +21,33 @@ from scrapers.run_spotlight import (
 )
 
 
-def load_manual_csv_snapshots(manual_dir: Path, run_id: str) -> list:
-    """Import all non-template CSV files in data/manual/."""
-    if not manual_dir.exists():
-        return []
+def load_manual_csv_snapshots(manual_dir: Path, run_id: str, sheet_csv_url: str = "") -> list:
+    """Import all non-template CSV files in data/manual/ plus an optional Google Sheets CSV URL."""
     imported = []
-    for csv_path in sorted(manual_dir.glob("*.csv")):
-        if csv_path.stem.endswith("_template"):
-            continue
-        snaps = import_csv_to_snapshots(csv_path, run_id=run_id)
-        print(f"Imported {len(snaps)} manual snapshots from {csv_path}")
-        imported.extend(snaps)
+    if manual_dir.exists():
+        for csv_path in sorted(manual_dir.glob("*.csv")):
+            if csv_path.stem.endswith("_template"):
+                continue
+            snaps = import_csv_to_snapshots(csv_path, run_id=run_id)
+            print(f"Imported {len(snaps)} manual snapshots from {csv_path}")
+            imported.extend(snaps)
+
+    if sheet_csv_url.strip():
+        try:
+            resp = httpx.get(sheet_csv_url.strip(), follow_redirects=True, timeout=20.0)
+            resp.raise_for_status()
+            with tempfile.NamedTemporaryFile("wb", suffix=".csv", delete=False) as tmp:
+                tmp.write(resp.content)
+                tmp_path = Path(tmp.name)
+            try:
+                snaps = import_csv_to_snapshots(tmp_path, run_id=run_id)
+                print(f"Imported {len(snaps)} snapshots from remote CSV sheet")
+                imported.extend(snaps)
+            finally:
+                tmp_path.unlink(missing_ok=True)
+        except Exception as exc:
+            print(f"Warning: could not fetch MANUAL_SHEET_CSV_URL: {exc}")
+
     return imported
 
 
@@ -36,32 +55,40 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Clean, QA, and publish Dealr snapshots to Cloud Firestore.")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--daily", required=True, help="Path to weekly daily essentials JSONL.")
+    parser.add_argument("--walmart", default="data/snapshots/walmart_leaflet.jsonl", help="Optional Walmart SA leaflet JSONL.")
     parser.add_argument("--spotlight", default=None, help="Path to active spotlight JSONL.")
     parser.add_argument("--manual-dir", default="data/manual")
+    parser.add_argument("--sheet-csv-url", default=os.environ.get("MANUAL_SHEET_CSV_URL", ""))
     parser.add_argument("--spotlight-config", default="contracts/active_spotlight.json")
     parser.add_argument("--service-account", default=os.environ.get("FIREBASE_SERVICE_ACCOUNT_PATH", ""))
     args = parser.parse_args()
 
     spotlight_cfg = load_active_spotlight(Path(args.spotlight_config))
     daily_snaps = read_snapshots_jsonl(Path(args.daily))
-    manual_snaps = load_manual_csv_snapshots(Path(args.manual_dir), run_id=args.run_id)
+    walmart_path = Path(args.walmart)
+    walmart_snaps = read_snapshots_jsonl(walmart_path) if walmart_path.exists() else []
+    manual_snaps = load_manual_csv_snapshots(
+        Path(args.manual_dir),
+        run_id=args.run_id,
+        sheet_csv_url=args.sheet_csv_url,
+    )
 
     spotlight_path = Path(args.spotlight) if args.spotlight else Path(f"data/snapshots/spotlight_{spotlight_cfg.slug}.jsonl")
     raw_spot_snaps = read_snapshots_jsonl(spotlight_path) if spotlight_path.exists() else []
     spot_snaps = [s for s in raw_spot_snaps if not is_off_topic_snapshot(s)]
 
-    # Include matching manual CSV rows in spotlight when their category matches the active spotlight title
+    # Include matching manual CSV rows and Walmart SA leaflet items in spotlight
     spotlight_title_lower = spotlight_cfg.title.lower()
     manual_spot_snaps = [
         s for s in manual_snaps
         if spotlight_title_lower in (s.category_raw or "").lower()
     ]
     if spot_snaps or manual_spot_snaps:
-        combined_spot_snaps = spot_snaps + manual_spot_snaps
+        combined_spot_snaps = spot_snaps + manual_spot_snaps + walmart_snaps
     else:
-        combined_spot_snaps = filter_snapshots_for_spotlight(daily_snaps + manual_snaps, spotlight_cfg)
+        combined_spot_snaps = filter_snapshots_for_spotlight(daily_snaps + manual_snaps + walmart_snaps, spotlight_cfg)
 
-    all_daily_snaps = daily_snaps + manual_snaps + spot_snaps
+    all_daily_snaps = daily_snaps + walmart_snaps + manual_snaps + spot_snaps
     products, excluded = build_canonical_products(
         all_daily_snaps,
         curated_only=True,
