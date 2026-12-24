@@ -5,6 +5,10 @@ Use this document to bring any new chat or collaborator up to speed immediately.
 ## 1. Key Links & Workspace
 - **Local workspace:** `c:\Users\USER\Documents\Projects\dealr`
 - **GitHub repository:** https://github.com/simmico/dealr (default branch `main`)
+- **Live Firebase Hosting URL:** https://abe-beauty-sa.web.app (custom Cloudflare test domain to be attached next)
+- **Firebase Console (Dealr):** https://console.firebase.google.com/project/abe-beauty-sa/overview
+  - Project ID: `abe-beauty-sa` (100% isolated from the separate Abe Beauty project `abe-beauty-sa-6cc5a`)
+  - Web App ID: `1:554349817608:web:a72b0154767e6c0d30c6bd` (`web/.env.local` configured locally, gitignored)
 - **One-click Google Colab notebook:** https://colab.research.google.com/github/simmico/dealr/blob/main/colab/weekly_deal_pipeline.ipynb
 - **Google Stitch visual design canvas:** https://stitch.google.com/projects/18384962966403296030
 - **Locale & currency defaults:** South Africa (`ZAR`, `en-ZA`, weekly schedule in `SAST / UTC+2`)
@@ -92,10 +96,15 @@ cd web; npm run dev
 cd web; npm run build
 ```
 
-## 7. Next Steps (Firebase Blaze + Cloudflare Test Domain)
-1. Create Firebase project on Blaze plan (with Google Cloud Billing alerts at $5 / $15 / $50).
-2. Enable **Cloud Firestore**, **Firebase Hosting**, and **Firebase App Check** (reCAPTCHA v3 / Enterprise).
-3. Copy Firebase web config into `web/.env.local` (template in `web/.env.example`) and run `cd web; npm run build`.
-4. Deploy rules, indexes, and hosting: `npx -y firebase-tools@latest deploy --only firestore,hosting`.
-5. Add test domain in Firebase Hosting and create the 2 DNS records in **Cloudflare DNS** (DNS only / grey cloud for SSL verification). Next year, add final domain and 301-redirect the test domain.
-6. Upload Firebase Admin SDK service account JSON to Colab (`/content/firebase-service-account.json`) and set `PUBLISH_TO_FIRESTORE = True` in `weekly_deal_pipeline.ipynb` to publish live data.
+## 7. Firebase Blaze Status & Final Connection Steps
+- **Done:**
+  - `.firebaserc` linked to `abe-beauty-sa` (Dealr).
+  - Firebase Web App created (`1:554349817608:web:a72b0154767e6c0d30c6bd`) and `web/.env.local` written locally.
+  - Production frontend built and deployed live to https://abe-beauty-sa.web.app.
+- **Remaining (quick Console clicks):**
+  1. **Enable Cloud Firestore:** Open https://console.firebase.google.com/project/abe-beauty-sa/firestore -> Create database -> Location: **`africa-south1` (Johannesburg)** -> Production mode. Then run:
+     `npx -y firebase-tools@latest deploy --only firestore --project abe-beauty-sa --non-interactive`
+  2. **Link Blaze Billing & Budget Alerts:** Ensure `abe-beauty-sa` is linked to your Blaze billing account ($300 credit) with alerts at $5 / $15 / $50.
+  3. **Enable Firebase App Check:** In Firebase Console -> App Check -> register `Dealr Web` with reCAPTCHA v3, add site key to `VITE_FIREBASE_APPCHECK_SITE_KEY` in `web/.env.local`, rebuild, and redeploy Hosting.
+  4. **Connect Cloudflare Test Domain:** In Firebase Hosting -> Add custom domain -> enter your test domain -> add the 2 DNS records in Cloudflare DNS (set to **DNS only / grey cloud** so SSL verifies cleanly). Next year, add your final domain and 301-redirect the test domain.
+  5. **Publish Live Data from Colab:** Download a Firebase Admin SDK service account JSON from Project Settings -> Service Accounts, upload to Colab as `/content/firebase-service-account.json`, and run `weekly_deal_pipeline.ipynb` with `PUBLISH_TO_FIRESTORE = True`.
