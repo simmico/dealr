@@ -22,6 +22,7 @@ from contracts.python.models import (
 )
 from pipeline.history import build_history_index, compute_verified_drop
 from pipeline.normalize import (
+    canonicalize_brand,
     is_woolworths_house_brand,
     normalize_category,
     normalize_staple_stem,
@@ -227,6 +228,7 @@ def build_canonical_products(
                 )
                 median_30d, is_verified_drop = compute_verified_drop(snap, effective, history_index)
 
+                resolved_brand = canonicalize_brand(snap.raw_title, snap.brand, snap.store_id)
                 offer = StoreOffer(
                     offer_id=f"off-{snap.store_id}-{hashlib.sha1(snap.snapshot_id.encode('utf-8')).hexdigest()[:10]}",
                     store_id=snap.store_id,
@@ -234,7 +236,7 @@ def build_canonical_products(
                     product_url=clean_product_url(snap.source_url),
                     affiliate_url=None,
                     raw_title=snap.raw_title,
-                    brand=snap.brand,
+                    brand=resolved_brand,
                     is_woolworths_house_brand=is_woolworths_house_brand(snap),
                     regular_price_zar=round(snap.regular_price, 2),
                     promo_price_zar=round(active_promo, 2) if active_promo is not None else None,
@@ -251,7 +253,7 @@ def build_canonical_products(
                     last_verified_at=snap.fetched_at,
                 )
 
-                key = (snap.store_id, (snap.brand or "").strip().lower())
+                key = (snap.store_id, (resolved_brand or "").strip().lower())
                 existing = offers_by_store_brand.get(key)
                 if existing is None or offer.effective_price_zar < existing.effective_price_zar:
                     offers_by_store_brand[key] = offer

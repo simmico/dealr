@@ -24,13 +24,83 @@ NON_WOOLWORTHS_HOUSE_BRANDS = {
 
 WOOLWORTHS_BRANDS = {"woolworths", "woolies", "ww"}
 
+KNOWN_BRANDS: tuple[tuple[str, str], ...] = (
+    ("lay's", "Lay's"),
+    ("lays", "Lay's"),
+    ("doritos", "Doritos"),
+    ("simba", "Simba"),
+    ("pringles", "Pringles"),
+    ("willards", "Willards"),
+    ("nik naks", "Simba"),
+    ("niknaks", "Simba"),
+    ("clover", "Clover"),
+    ("parmalat", "Parmalat"),
+    ("danone", "Danone"),
+    ("nutriday", "Danone"),
+    ("nulaid", "Nulaid"),
+    ("top lay", "Top Lay"),
+    ("black cat", "Black Cat"),
+    ("yum yum", "Yum Yum"),
+    ("reese's", "Reese's"),
+    ("koo", "Koo"),
+    ("tastic", "Tastic"),
+    ("sunfoil", "Sunfoil"),
+    ("jacobs", "Jacobs Krönung"),
+    ("nescafe", "Nescafe"),
+    ("liqui-fruit", "Liqui-Fruit"),
+    ("rhodes", "Rhodes"),
+    ("bakers", "Bakers"),
+    ("jungle", "Jungle"),
+    ("sunlight", "Sunlight"),
+    ("baby soft", "Baby Soft"),
+    ("pritt", "Pritt"),
+    ("bostik", "Bostik"),
+    ("staedtler", "Staedtler"),
+    ("faber-castell", "Faber-Castell"),
+    ("croxley", "Croxley"),
+    ("bic", "BIC"),
+    ("maped", "Maped"),
+    ("butterfly", "Butterfly"),
+    ("treeline", "Treeline"),
+    ("freedom stat", "Freedom Stat"),
+    ("teddy", "Teddy"),
+    ("addis", "Addis"),
+    ("sistema", "Sistema"),
+    ("miss molly", "Miss Molly"),
+    ("lumoss", "Lumoss"),
+)
+
+
+def canonicalize_brand(raw_title: str, brand: Optional[str], store_id: str) -> Optional[str]:
+    """Infer and normalise canonical brand names (fixes Lay'S, missing PnP brands, and Woolworths national brands)."""
+    title_norm = raw_title.replace("’", "'").lower()
+    for token, canonical in KNOWN_BRANDS:
+        if re.search(rf"\b{re.escape(token)}\b", title_norm):
+            return canonical
+
+    if brand:
+        cleaned = brand.replace("’", "'").strip()
+        cleaned = re.sub(r"'S\b", "'s", cleaned)
+        lowered = cleaned.lower()
+        for token, canonical in KNOWN_BRANDS:
+            if lowered == token:
+                return canonical
+        return cleaned
+
+    if store_id == "woolworths":
+        return "Woolworths"
+    return None
+
 
 def is_woolworths_house_brand(snapshot: PriceSnapshot) -> bool:
-    brand = (snapshot.brand or "").strip().lower()
-    title_lower = snapshot.raw_title.lower()
     if snapshot.store_id != "woolworths":
         return False
-    return brand in WOOLWORTHS_BRANDS or title_lower.startswith("woolworths ")
+    inferred = canonicalize_brand(snapshot.raw_title, snapshot.brand, snapshot.store_id)
+    if inferred and inferred.lower() not in WOOLWORTHS_BRANDS:
+        return False
+    brand = (snapshot.brand or "").strip().lower()
+    title_lower = snapshot.raw_title.lower()
+    return brand in WOOLWORTHS_BRANDS or title_lower.startswith("woolworths ") or inferred == "Woolworths"
 
 
 def should_exclude_house_brand(snapshot: PriceSnapshot) -> bool:

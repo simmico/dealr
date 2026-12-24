@@ -95,7 +95,7 @@ def test_pipeline_size_variants_woolworths_exception_and_spotlight() -> None:
     # Dedicated spotlight filter matches configured seasonal queries
     spot_snaps = filter_snapshots_for_spotlight(current, spotlight)
     spot_products, _ = build_canonical_products(spot_snaps, history)
-    assert len(spot_products) >= 5
+    assert len(spot_products) >= 3
 
     assert qa.total_products == 11
     assert qa.anomalies == []

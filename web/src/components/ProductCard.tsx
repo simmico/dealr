@@ -1,5 +1,6 @@
 import type { CanonicalProduct } from "../types";
 import { formatZar } from "../lib/shoppingListExport";
+import { resolveProductImage } from "../lib/productImages";
 
 const CATEGORY_LABELS: Record<string, string> = {
   "dairy-eggs": "Dairy & eggs",
@@ -46,14 +47,17 @@ export function ProductCard({
       onClick={() => onSelect(product)}
     >
       <div className="product-card__media">
-        {product.image_url ? (
-          <img
-            src={product.image_url}
-            alt={product.title}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : null}
+        {(() => {
+          const imgSrc = resolveProductImage(product);
+          return imgSrc ? (
+            <img
+              src={imgSrc}
+              alt={product.title}
+              loading="lazy"
+              decoding="async"
+            />
+          ) : null;
+        })()}
       </div>
 
       <div className="product-card__body">

@@ -6,6 +6,7 @@ import type {
   StoreOffer,
 } from "../types";
 import { formatZar } from "../lib/shoppingListExport";
+import { resolveProductImage } from "../lib/productImages";
 
 interface StapleDetailViewProps {
   product: CanonicalProduct;
@@ -152,9 +153,10 @@ export function StapleDetailView({
 
         <header className="detail-header detail-glide" style={{ "--step": 0 } as React.CSSProperties}>
           <div className="detail-header__media">
-            {product.image_url ? (
-              <img src={product.image_url} alt={product.title} />
-            ) : null}
+            {(() => {
+              const imgSrc = resolveProductImage(product);
+              return imgSrc ? <img src={imgSrc} alt={product.title} /> : null;
+            })()}
           </div>
           <div className="detail-header__info">
             <h1 className="detail-title">{product.title}</h1>

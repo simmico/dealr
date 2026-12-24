@@ -145,7 +145,7 @@ def parse_walmart_leaflet_pdf(
             after_pack = chunk_text[pack_match.end() :].strip(" -()")
             brand: Optional[str] = None
             if after_pack and len(after_pack) <= 28 and after_pack.upper() == after_pack:
-                brand = after_pack.title()
+                brand = re.sub(r"(['’])S\b", r"\1s", after_pack.replace("’", "'").title())
 
             before_pack = chunk_text[: pack_match.start()].strip(" -();")
             before_pack = re.sub(r"^(?:each|pack|per\s+6-pack|per\s+kg|per\s+deal)\b\s*", "", before_pack, flags=re.IGNORECASE)
