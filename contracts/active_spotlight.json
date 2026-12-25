@@ -91,6 +91,15 @@
             "primeline"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -162,6 +171,15 @@
             "primeline"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -229,6 +247,15 @@
           "name": "Primeline",
           "aliases": [
             "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
           ],
           "partner_feed": null
         }
@@ -314,6 +341,15 @@
           "name": "Deli",
           "aliases": [
             "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
           ],
           "partner_feed": null
         }
@@ -413,6 +449,15 @@
             "miss molly"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -490,6 +535,15 @@
           "name": "Deli",
           "aliases": [
             "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
           ],
           "partner_feed": null
         }
@@ -580,6 +634,15 @@
             "deli"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -660,6 +723,15 @@
             "deli"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -729,6 +801,22 @@
           "name": "Marlin",
           "aliases": [
             "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
           ],
           "partner_feed": null
         }
@@ -823,6 +911,15 @@
             "deli"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -831,7 +928,8 @@
         "crystal black",
         "crystal red",
         "crystal blue",
-        "4 colours"
+        "4 colours",
+        "cristal"
       ],
       "exclude_keywords": [
         "cuticle",
@@ -920,6 +1018,15 @@
             "deli"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -996,6 +1103,22 @@
           "name": "Freedom Stat",
           "aliases": [
             "freedom stat"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
           ],
           "partner_feed": null
         }
@@ -1083,6 +1206,29 @@
             "teddy"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Treeline",
+          "aliases": [
+            "treeline"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -1154,6 +1300,36 @@
             "butterfly"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Oxford",
+          "aliases": [
+            "oxford"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Helix",
+          "aliases": [
+            "helix"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -1223,6 +1399,15 @@
           "name": "Primeline",
           "aliases": [
             "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
           ],
           "partner_feed": null
         }
@@ -1304,6 +1489,15 @@
             "primeline"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -1365,6 +1559,22 @@
           "name": "Marlin",
           "aliases": [
             "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
           ],
           "partner_feed": null
         }

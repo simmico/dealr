@@ -17,11 +17,11 @@ ZAR_PRICE_RE = re.compile(rf"R?\s*{_ZAR_NUM_PATTERN}", re.IGNORECASE)
 NEGATIVE_PRICE_RE = re.compile(r"(?:^|\bR)\s*-\s*[0-9]", re.IGNORECASE)
 
 MULTIPACK_RE = re.compile(
-    r"\b(\d+)\s*[xX×]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|lt|ltr|litre|litres)\b",
+    r"\b(\d+)\s*[xX×]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|gr|gm|grams?|ml|l|lt|ltr|litre|litres)\b",
     re.IGNORECASE,
 )
 SINGLE_UNIT_RE = re.compile(
-    r"\b(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|lt|ltr|litre|litres)\b",
+    r"\b(\d+(?:[.,]\d+)?)\s*(kg|g|gr|gm|grams?|ml|l|lt|ltr|litre|litres)\b",
     re.IGNORECASE,
 )
 PACK_OF_RE = re.compile(
@@ -105,7 +105,7 @@ def _normalize_measure(unit: str) -> UnitMeasure:
         return "ml"
     if u == "kg":
         return "kg"
-    if u == "g":
+    if u in ("g", "gr", "gm", "gram", "grams"):
         return "g"
     return "each"
 

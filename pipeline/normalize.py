@@ -231,6 +231,8 @@ KNOWN_BRANDS: tuple[tuple[str, str], ...] = (
     ("stabilo", "Stabilo"),
     ("marlin", "Marlin"),
     ("pentel", "Pentel"),
+    ("oxford", "Oxford"),
+    ("helix", "Helix"),
     ("artline", "Artline"),
     ("deli", "Deli"),
 )
@@ -302,10 +304,14 @@ def match_allowed_brand(
         if re.search(rf"\b{re.escape(alias)}\b", title_norm):
             return name
 
-    # 3. Fall back to Woolworths own-brand only when no other allowed brand matched in the title
+    # 3. Fall back to store brand only when explicitly listed in allowed_brands and no national brand matched
     if store_id == "woolworths" or is_ww_brand_tag:
         for name, _ in entries:
             if name.lower() == "woolworths":
+                return name
+    if store_id == "crazystore":
+        for name, _ in entries:
+            if name.lower() == "the crazy store":
                 return name
 
     return None
