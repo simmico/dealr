@@ -7,6 +7,7 @@ import type { CanonicalProduct } from "../types";
 
 const SLUG_IMAGE_MAP: Record<string, string> = {
   "full-cream-milk": "/images/products/full-cream-milk.jpg",
+  "long-life-milk": "/images/products/full-cream-milk.jpg",
   "large-eggs": "/images/products/large-eggs.jpg",
   "salted-butter": "/images/products/salted-butter.jpg",
   "cheddar-cheese": "/images/products/cheddar-cheese.jpg",
@@ -17,6 +18,8 @@ const SLUG_IMAGE_MAP: Record<string, string> = {
   "baked-beans": "/images/products/baked-beans.jpg",
   "cooking-oil": "/images/products/cooking-oil.jpg",
   "breakfast-cereal-oats": "/images/products/breakfast-cereal-oats.jpg",
+  "breakfast-cereal": "/images/products/breakfast-cereal-oats.jpg",
+  oats: "/images/products/breakfast-cereal-oats.jpg",
   "canned-tuna": "/images/products/canned-tuna.jpg",
   "toilet-paper": "/images/products/toilet-paper.jpg",
   "flip-files": "/images/products/flip-files.jpg",

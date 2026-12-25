@@ -27,11 +27,20 @@ export function ProductCard({
   matchHint,
   onSelect,
 }: ProductCardProps) {
-  const firstVariant = product.variants[0];
+  const uniqueSizes = Array.from(
+    new Set(
+      product.variants
+        .map((v) => v.pack_size_display.trim())
+        .filter((s) => s.length > 0)
+    )
+  );
+  const maxVisibleSizes = 3;
   const sizeSummary =
-    product.variant_count > 1
-      ? product.variants.map((v) => v.pack_size_display).join(" · ")
-      : firstVariant.pack_size_display;
+    uniqueSizes.length > maxVisibleSizes
+      ? `${uniqueSizes.slice(0, maxVisibleSizes).join(" · ")} · +${
+          uniqueSizes.length - maxVisibleSizes
+        } more`
+      : uniqueSizes.join(" · ");
 
   return (
     <button

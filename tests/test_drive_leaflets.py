@@ -105,7 +105,7 @@ def test_clicks_and_dischem_personal_care_strict_guardrails() -> None:
 
     products, _ = build_canonical_products(valid_snaps, curated_staples=essentials, curated_only=True)
     slugs = {p.slug for p in products}
-    assert slugs == {"shampoo-conditioner"}
+    assert slugs == {"shampoo"}
     assert "chips" not in slugs
 
     shampoo = products[0]

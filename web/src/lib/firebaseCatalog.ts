@@ -11,6 +11,8 @@ import {
   getDocs,
   doc,
   getDoc,
+  addDoc,
+  serverTimestamp,
   query,
   limit,
 } from "firebase/firestore";
@@ -146,4 +148,47 @@ export async function loadDealrCatalog(): Promise<DealrCatalog> {
   throw lastError instanceof Error
     ? lastError
     : new Error("Failed to load Dealr catalog.");
+}
+
+export type DealrRequestType = "store" | "product" | "theme";
+
+export interface DealrRequestPayload {
+  type: DealrRequestType;
+  name: string;
+  note: string;
+  email: string;
+  source_path: string;
+}
+
+export async function submitDealrRequest(
+  payload: DealrRequestPayload
+): Promise<void> {
+  if (!hasFirebaseConfig()) {
+    throw new Error("Firebase web configuration is missing.");
+  }
+
+  const app =
+    getApps().length > 0
+      ? getApps()[0]
+      : initializeApp({
+          apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+          authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+          projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+          storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+          messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+          appId: import.meta.env.VITE_FIREBASE_APP_ID,
+        });
+
+  const db = getFirestore(app);
+  await withTimeout(
+    addDoc(collection(db, "requests"), {
+      type: payload.type,
+      name: payload.name.trim().slice(0, 120),
+      note: payload.note.trim().slice(0, 500),
+      email: payload.email.trim().slice(0, 160),
+      source_path: payload.source_path.slice(0, 120),
+      created_at: serverTimestamp(),
+    }),
+    FIRESTORE_TIMEOUT_MS
+  );
 }

@@ -7,8 +7,8 @@ rules_version = '2';
 // Dealr is a public, no-account web application. Clients never sign in.
 // All catalog writes and private pipeline reads are performed server-side
 // via the Firebase Admin SDK (which bypasses Security Rules). The only
-// client write allowed is strictly validated, write-only anonymous export
-// intent telemetry to /intent_events (protected by App Check in production).
+// client writes allowed are strictly validated, write-only submissions to
+// /intent_events and /requests (protected by App Check in production).
 //
 // Public Read-Only Collections (no PII):
 //
@@ -73,6 +73,18 @@ rules_version = '2';
 //   - year_month: string (required, 7 chars, YYYY-MM) - SAST year-month bucket
 //   - hour_sast: int (required, 0..23) - SAST hour of day
 //   - day_of_week: string (required, Monday..Sunday) - SAST weekday name
+//
+// Write-Only Anonymous Request Collection (contains optional email PII, Admin SDK read-only):
+//
+// Collection: requests
+// Document ID: {requestId} (auto-generated Firestore ID, 1-128 chars)
+// Fields:
+//   - type: string (required, enum: 'store' | 'product' | 'theme')
+//   - name: string (required, 2..120 chars) - requested store, product/brand, or theme
+//   - note: string (required, 0..500 chars) - optional visitor note ("" if omitted)
+//   - email: string (required, 0..160 chars) - optional contact email ("" if omitted)
+//   - source_path: string (required, 0..120 chars) - page path where form was submitted
+//   - created_at: timestamp (required, == request.time) - serverTimestamp()
 //
 // Private Admin-Only Collections (Admin SDK only, zero client access):
 //   - price_snapshots/{snapshotId}: raw/historical scraped price snapshots
@@ -206,6 +218,33 @@ service cloud.firestore {
              ];
     }
 
+    // Domain validator for anonymous store, product/brand, and theme requests.
+    function isValidRequest(data) {
+      let allowedKeys = [
+        'type',
+        'name',
+        'note',
+        'email',
+        'source_path',
+        'created_at'
+      ];
+      return hasOnlyAllowedFields(allowedKeys) &&
+             hasRequiredFields(allowedKeys) &&
+             data.type is string &&
+             data.type in ['store', 'product', 'theme'] &&
+             data.name is string &&
+             data.name.size() >= 2 &&
+             data.name.size() <= 120 &&
+             data.note is string &&
+             data.note.size() <= 500 &&
+             data.email is string &&
+             data.email.size() <= 160 &&
+             data.source_path is string &&
+             data.source_path.size() <= 120 &&
+             data.created_at is timestamp &&
+             data.created_at == request.time;
+    }
+
     // ===============================================================
     // Public Read-Only Catalog Collections
     // ===============================================================
@@ -243,6 +282,20 @@ service cloud.firestore {
       allow create: if eventId.size() >= 1 &&
                        eventId.size() <= 128 &&
                        isValidIntentEvent(request.resource.data);
+    }
+
+    // ===============================================================
+    // Write-Only Anonymous Request Collection
+    // ===============================================================
+
+    // Anonymous store, product/brand, and seasonal theme requests.
+    // Strictly write-only so optional visitor emails are never readable by
+    // clients; only Admin SDK can read or manage requests.
+    match /requests/{requestId} {
+      allow read, update, delete: if false;
+      allow create: if requestId.size() >= 1 &&
+                       requestId.size() <= 128 &&
+                       isValidRequest(request.resource.data);
     }
 
     // ===============================================================

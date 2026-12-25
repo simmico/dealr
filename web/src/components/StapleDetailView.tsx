@@ -7,7 +7,6 @@ import type {
 } from "../types";
 import { formatZar } from "../lib/shoppingListExport";
 import { resolveProductImage } from "../lib/productImages";
-import { SUPPORT_EMAIL } from "../lib/config";
 
 interface StapleDetailViewProps {
   product: CanonicalProduct;
@@ -22,6 +21,7 @@ interface StapleDetailViewProps {
     mode?: "single" | "multibuy"
   ) => void;
   onViewList: () => void;
+  onOpenRequest: () => void;
 }
 
 interface BrandSummary {
@@ -42,6 +42,7 @@ export function StapleDetailView({
   onBack,
   onAddOffer,
   onViewList,
+  onOpenRequest,
 }: StapleDetailViewProps) {
   const brandSummaries = useMemo<BrandSummary[]>(() => {
     const map = new Map<string, { stores: Set<string>; bestPrice: number }>();
@@ -149,37 +150,14 @@ export function StapleDetailView({
     <div key={product.product_id} className="detail-stage">
       <div className="container detail-container">
         <div className="detail-topbar">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <button type="button" className="breadcrumb__link" onClick={onBack}>
-              {parentLabel}
-            </button>
-            <span
-              className="material-symbols-outlined breadcrumb__sep"
-              aria-hidden="true"
-            >
-              chevron_right
-            </span>
-            <span
-              className={`breadcrumb__crumb${
-                !selectedBrand ? " is-current" : ""
-              }`}
-            >
-              {product.title}
-            </span>
-            {selectedBrand ? (
-              <>
-                <span
-                  className="material-symbols-outlined breadcrumb__sep"
-                  aria-hidden="true"
-                >
-                  chevron_right
-                </span>
-                <span className="breadcrumb__crumb is-current">
-                  {selectedBrand}
-                </span>
-              </>
-            ) : null}
-          </nav>
+          <button
+            type="button"
+            className="btn-secondary detail-back-desktop"
+            onClick={onBack}
+          >
+            <span className="material-symbols-outlined">arrow_back</span>
+            <span>Back to {parentLabel}</span>
+          </button>
         </div>
 
         <header
@@ -204,17 +182,6 @@ export function StapleDetailView({
             </p>
           </div>
         </header>
-
-        <div className="detail-back-row">
-          <button
-            type="button"
-            className="btn-secondary detail-back-desktop"
-            onClick={onBack}
-          >
-            <span className="material-symbols-outlined">arrow_back</span>
-            <span>Back</span>
-          </button>
-        </div>
 
         {hasMultipleBrands ? (
           <section
@@ -301,6 +268,10 @@ export function StapleDetailView({
                 Boolean(offer.multibuy_qty) &&
                 Boolean(offer.multibuy_total_zar) &&
                 Boolean(offer.multibuy_unit_zar);
+              const isLowestPrice =
+                activeVariant.offers.length > 1 &&
+                Math.abs(offer.effective_price_zar - activeVariant.best_price_zar) <
+                  0.01;
               const singleId = `${baseId}:single`;
               const multibuyId = `${baseId}:multibuy`;
               const isSingleAdded = listItems.some(
@@ -319,7 +290,7 @@ export function StapleDetailView({
                       <span className="offer-row__store">
                         {offer.store_name}
                       </span>
-                      {idx === 0 && activeVariant.offers.length > 1 ? (
+                      {isLowestPrice ? (
                         <span className="offer-row__tag offer-row__tag--lowest">
                           Lowest
                         </span>
@@ -454,7 +425,11 @@ export function StapleDetailView({
                     ) : (
                       <button
                         type="button"
-                        className={idx === 0 ? "btn-primary" : "btn-secondary"}
+                        className={
+                          isLowestPrice || activeVariant.offers.length === 1
+                            ? "btn-primary"
+                            : "btn-secondary"
+                        }
                         onClick={() =>
                           onAddOffer(product, activeVariant, offer, "single")
                         }
@@ -468,15 +443,26 @@ export function StapleDetailView({
               );
             })}
           </div>
+          <div className="detail-back-bottom">
+            <button
+              type="button"
+              className="btn-secondary detail-back-desktop"
+              onClick={onBack}
+            >
+              <span className="material-symbols-outlined">arrow_back</span>
+              <span>Back to {parentLabel}</span>
+            </button>
+          </div>
           <p className="detail-stores-note">
             We are actively adding more South African stores and direct retailer
             feeds.{" "}
-            <a
-              href={`mailto:${SUPPORT_EMAIL}?subject=Dealr%20store%20or%20brand%20request`}
-              className="email-cta-link"
+            <button
+              type="button"
+              className="email-cta-link footer-link-btn"
+              onClick={onOpenRequest}
             >
               Request a store or brand
-            </a>
+            </button>
             .
           </p>
         </section>

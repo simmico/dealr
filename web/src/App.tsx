@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { loadDealrCatalog } from "./lib/firebaseCatalog";
+import { loadDealrCatalog, type DealrRequestType } from "./lib/firebaseCatalog";
 import { scrollToTarget, setModalScrollLock } from "./lib/scrollEngine";
-import { SUPPORT_EMAIL } from "./lib/config";
 import type {
   CanonicalProduct,
   CategoryId,
@@ -15,6 +14,7 @@ import { ProductCard } from "./components/ProductCard";
 import { StapleDetailView } from "./components/StapleDetailView";
 import { ShoppingListModal } from "./components/ShoppingListModal";
 import { SeasonalSpotlight } from "./components/SeasonalSpotlight";
+import { RequestModal } from "./components/RequestModal";
 
 const LIST_STORAGE_KEY = "dealr.shopping_list.v2";
 
@@ -114,6 +114,8 @@ export function App() {
   );
   const [initialBrand, setInitialBrand] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [requestType, setRequestType] = useState<DealrRequestType>("store");
   const [listItems, setListItems] = useState<ShoppingListItem[]>(loadSavedList);
   const savedScrollRef = useRef<Record<"groceries" | "spotlight", number>>({
     groceries: 0,
@@ -180,11 +182,12 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    setModalScrollLock(listOpen);
+    const anyModalOpen = listOpen || requestOpen;
+    setModalScrollLock(anyModalOpen);
     return () => {
-      if (listOpen) setModalScrollLock(false);
+      if (anyModalOpen) setModalScrollLock(false);
     };
-  }, [listOpen]);
+  }, [listOpen, requestOpen]);
 
   useEffect(() => {
     try {
@@ -288,44 +291,84 @@ export function App() {
   const filteredEntries = useMemo(() => {
     if (!catalog) return [];
     const term = search.trim().toLowerCase();
-    const matched = catalog.products
-      .map((prod) => {
-        if (category !== "all" && prod.category !== category) return null;
-        let matchedBrand: string | null = null;
-        if (term) {
-          const allBrands = Array.from(
-            new Set(
-              prod.variants
-                .flatMap((v) => v.offers.map((o) => o.brand))
-                .filter((b): b is string => Boolean(b))
-            )
-          );
-          const brandHit = allBrands.find((b) =>
-            b.toLowerCase().includes(term)
-          );
-          const sizes = prod.variants.map((v) => v.pack_size_display).join(" ");
-          const offerTitles = prod.variants
-            .flatMap((v) => v.offers.map((o) => o.raw_title))
-            .join(" ");
-          const hay =
-            `${prod.title} ${prod.brand ?? ""} ${sizes} ${offerTitles}`.toLowerCase();
-          if (!hay.includes(term)) return null;
-          if (brandHit && !prod.title.toLowerCase().includes(term)) {
-            matchedBrand = brandHit;
-          }
-        }
-        return { product: prod, matchedBrand };
-      })
-      .filter(
-        (entry): entry is { product: CanonicalProduct; matchedBrand: string | null } =>
-          entry !== null
-      );
 
-    return [...matched].sort(
-      (a, b) =>
-        b.product.store_count - a.product.store_count ||
-        a.product.title.localeCompare(b.product.title)
+    const pool = catalog.products.filter(
+      (prod) => category === "all" || prod.category === category
     );
+
+    if (!term) {
+      return pool
+        .map((product) => ({ product, matchedBrand: null as string | null }))
+        .sort(
+          (a, b) =>
+            b.product.store_count - a.product.store_count ||
+            a.product.title.localeCompare(b.product.title)
+        );
+    }
+
+    type RankedEntry = {
+      product: CanonicalProduct;
+      matchedBrand: string | null;
+      tier: number;
+    };
+
+    const primaryMatches: RankedEntry[] = [];
+    const fallbackMatches: RankedEntry[] = [];
+
+    for (const prod of pool) {
+      const titleLower = prod.title.toLowerCase();
+      const catLabel = (CATEGORY_LABELS[prod.category] ?? "").toLowerCase();
+      const allBrands = Array.from(
+        new Set(
+          prod.variants
+            .flatMap((v) => v.offers.map((o) => o.brand))
+            .filter((b): b is string => Boolean(b))
+        )
+      );
+      const brandHit = allBrands.find((b) => b.toLowerCase().includes(term));
+
+      if (titleLower.includes(term)) {
+        primaryMatches.push({
+          product: prod,
+          matchedBrand: null,
+          tier: titleLower.startsWith(term) ? 0 : 1,
+        });
+      } else if (brandHit) {
+        primaryMatches.push({
+          product: prod,
+          matchedBrand: brandHit,
+          tier: 2,
+        });
+      } else if (catLabel.includes(term)) {
+        primaryMatches.push({
+          product: prod,
+          matchedBrand: null,
+          tier: 3,
+        });
+      } else {
+        const sizes = prod.variants.map((v) => v.pack_size_display).join(" ");
+        const offerTitles = prod.variants
+          .flatMap((v) => v.offers.map((o) => o.raw_title))
+          .join(" ");
+        if (`${sizes} ${offerTitles}`.toLowerCase().includes(term)) {
+          fallbackMatches.push({
+            product: prod,
+            matchedBrand: null,
+            tier: 4,
+          });
+        }
+      }
+    }
+
+    const chosen = primaryMatches.length > 0 ? primaryMatches : fallbackMatches;
+    return chosen
+      .sort(
+        (a, b) =>
+          a.tier - b.tier ||
+          b.product.store_count - a.product.store_count ||
+          a.product.title.localeCompare(b.product.title)
+      )
+      .map(({ product, matchedBrand }) => ({ product, matchedBrand }));
   }, [catalog, category, search]);
 
   const totalListCount = listItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -333,7 +376,11 @@ export function App() {
   const spotlightKicker = catalog?.spotlight?.kicker ?? "This time it's...";
   const spotlightTitle = catalog?.spotlight?.title ?? "Seasonal";
   const spotlightNavLabel = `${spotlightKicker} ${spotlightTitle}`;
-  const spotlightCount = catalog?.spotlight_products.length ?? 0;
+
+  const openRequestModal = (defaultType: DealrRequestType = "store") => {
+    setRequestType(defaultType);
+    setRequestOpen(true);
+  };
 
   const navigateTo = (
     nextView: ViewMode,
@@ -392,13 +439,22 @@ export function App() {
             dealr
           </button>
 
-          <button
-            type="button"
-            className="header-about-mobile"
-            onClick={() => switchView("about")}
-          >
-            How it works
-          </button>
+          <div className="header-mobile-actions">
+            <button
+              type="button"
+              className="header-about-mobile"
+              onClick={() => openRequestModal("store")}
+            >
+              Request
+            </button>
+            <button
+              type="button"
+              className="header-about-mobile"
+              onClick={() => switchView("about")}
+            >
+              How it works
+            </button>
+          </div>
 
           <nav className="nav-tabs" aria-label="Primary navigation">
             <button
@@ -424,6 +480,13 @@ export function App() {
               >
                 arrow_forward
               </span>
+            </button>
+            <button
+              type="button"
+              className="nav-pill-btn"
+              onClick={() => openRequestModal("store")}
+            >
+              Request
             </button>
           </nav>
 
@@ -453,6 +516,7 @@ export function App() {
             onBack={handleBackFromDetail}
             onAddOffer={handleAddOffer}
             onViewList={() => setListOpen(true)}
+            onOpenRequest={() => openRequestModal("store")}
           />
         ) : view === "about" ? (
           <LandingPage
@@ -495,19 +559,19 @@ export function App() {
                       <h2 className="spotlight-banner__title">
                         {spotlightTitle}
                       </h2>
-                      <p className="spotlight-banner__meta tabular">
-                        {spotlightCount}{" "}
-                        {spotlightCount === 1 ? "item" : "items"} compared
-                        {catalog.spotlight.editorial_note
-                          ? ` · ${catalog.spotlight.editorial_note}`
-                          : ""}
+                      <p className="spotlight-banner__meta">
+                        {catalog.spotlight.editorial_note ||
+                          "Compare seasonal specials across South African retailers to find the best deal."}
                       </p>
                     </div>
-                    <span
-                      className="material-symbols-outlined spotlight-banner__arrow"
-                      aria-hidden="true"
-                    >
-                      arrow_forward
+                    <span className="spotlight-banner__cta">
+                      <span>Compare deals</span>
+                      <span
+                        className="material-symbols-outlined spotlight-banner__arrow"
+                        aria-hidden="true"
+                      >
+                        arrow_forward
+                      </span>
                     </span>
                   </button>
                 </div>
@@ -581,12 +645,13 @@ export function App() {
                   <p className="modal-subtitle">
                     No matching staples found. Try clearing your search or
                     category filter. Want to see something specific?{" "}
-                    <a
-                      href={`mailto:${SUPPORT_EMAIL}?subject=Dealr%20product%20request`}
-                      className="email-cta-link"
+                    <button
+                      type="button"
+                      className="email-cta-link footer-link-btn"
+                      onClick={() => openRequestModal("product")}
                     >
-                      Email us
-                    </a>
+                      Request it here
+                    </button>
                     .
                   </p>
                 ) : (
@@ -658,12 +723,13 @@ export function App() {
             >
               How dealr works
             </button>
-            <a
-              href={`mailto:${SUPPORT_EMAIL}?subject=Dealr%20product%20or%20brand%20request`}
-              className="email-cta-link"
+            <button
+              type="button"
+              className="email-cta-link footer-link-btn"
+              onClick={() => openRequestModal("store")}
             >
-              Request a product or brand
-            </a>
+              Request a store or brand
+            </button>
             <span>
               Store prices link directly to each retailer for confirmation.
             </span>
@@ -732,6 +798,12 @@ export function App() {
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onClearAll={handleClearAll}
+      />
+
+      <RequestModal
+        open={requestOpen}
+        defaultType={requestType}
+        onClose={() => setRequestOpen(false)}
       />
     </div>
   );

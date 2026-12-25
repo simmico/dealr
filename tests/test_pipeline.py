@@ -58,13 +58,12 @@ def test_pipeline_size_variants_woolworths_exception_and_spotlight() -> None:
     assert len(excluded) == 1
     assert excluded[0].brand == "No Name"
 
-    # Full Cream Milk should be ONE staple with 3 selectable size variants (1 L, 2 L, 6 x 1 L)
-    milk = next(p for p in products if "milk" in p.title.lower())
-    assert milk.variant_count == 3
+    # Full Cream Milk holds fresh milk variants (1 L, 2 L); 6 x 1 L UHT splits into Long-Life Milk
+    milk = next(p for p in products if p.slug == "full-cream-milk")
+    assert milk.variant_count == 2
     sizes = [v.pack_size_display for v in milk.variants]
     assert "1 L" in sizes
     assert "2 L" in sizes
-    assert any("6 x 1" in s for s in sizes)
 
     # 2 L variant matches Woolworths own-brand + Clover across stores
     milk_2l = next(v for v in milk.variants if v.pack_size_display == "2 L")
@@ -74,8 +73,9 @@ def test_pipeline_size_variants_woolworths_exception_and_spotlight() -> None:
     assert ww_offer.is_verified_drop is True
     assert ww_offer.median_30d_price_zar == 41.99
 
-    # 6 x 1 L variant includes Makro and Walmart SA, and excludes amazon_za (not in daily_essentials sources)
-    milk_6pk = next(v for v in milk.variants if "6 x 1" in v.pack_size_display)
+    # Long-Life Milk 6 x 1 L variant includes Makro and Walmart SA, and excludes amazon_za
+    uht_milk = next(p for p in products if p.slug == "long-life-milk")
+    milk_6pk = next(v for v in uht_milk.variants if "6 x 1" in v.pack_size_display)
     assert any(o.store_id == "makro" for o in milk_6pk.offers)
     assert any(o.store_id == "walmart_sa" for o in milk_6pk.offers)
     assert all(o.store_id != "amazon_za" for o in milk_6pk.offers)
@@ -104,5 +104,5 @@ def test_pipeline_size_variants_woolworths_exception_and_spotlight() -> None:
     assert parse_pack_size("Croxley A4 192 Page Counter Book")[2] == "2 Quire (192 pg)"
     assert parse_pack_size("A4 2 Quire Hard Cover Counter Book")[2] == "2 Quire (192 pg)"
 
-    assert qa.total_products == 11
+    assert qa.total_products == 12
     assert qa.anomalies == []
