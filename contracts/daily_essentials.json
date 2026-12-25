@@ -1227,7 +1227,8 @@
     ],
     "allowed_units": [
       "g",
-      "pack"
+      "kg",
+      "each"
     ],
     "min_qty_base": 5,
     "max_qty_base": 2500
@@ -3818,7 +3819,7 @@
       "shoulder"
     ],
     "allowed_units": [
-      "pack"
+      "each"
     ],
     "min_qty_base": 7,
     "max_qty_base": 60
@@ -3885,7 +3886,7 @@
       "swim"
     ],
     "allowed_units": [
-      "pack"
+      "each"
     ],
     "min_qty_base": 20,
     "max_qty_base": 160
