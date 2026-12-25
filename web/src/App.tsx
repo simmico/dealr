@@ -577,7 +577,9 @@ export function App() {
                       </p>
                     </div>
                     <span className="spotlight-banner__cta">
-                      <span>Compare deals</span>
+                      <span className="spotlight-banner__cta-label">
+                        Compare deals
+                      </span>
                       <span
                         className="material-symbols-outlined spotlight-banner__arrow"
                         aria-hidden="true"
@@ -601,7 +603,7 @@ export function App() {
                     <input
                       type="search"
                       className="search-field__input"
-                      placeholder="Search milk, eggs, doritos, coffee..."
+                      placeholder="Search items or brands..."
                       value={search}
                       onChange={(e) => {
                         setSearch(e.target.value);
