@@ -121,6 +121,17 @@ export function App() {
     groceries: 0,
     spotlight: 0,
   });
+  const controlsAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToCatalogStart = () => {
+    const anchor = controlsAnchorRef.current;
+    if (!anchor) return;
+    const headerHeight = window.innerWidth <= 767 ? 52 : 64;
+    const targetY = Math.max(0, anchor.offsetTop - headerHeight);
+    if (window.scrollY > targetY) {
+      window.scrollTo({ top: targetY, behavior: "auto" });
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -578,6 +589,7 @@ export function App() {
               </section>
             ) : null}
 
+            <div ref={controlsAnchorRef} />
             <section className="controls-band">
               <div className="container controls-band__inner">
                 <div className="controls-search-row">
@@ -590,7 +602,10 @@ export function App() {
                       className="search-field__input"
                       placeholder="Search milk, eggs, doritos, coffee..."
                       value={search}
-                      onChange={(e) => setSearch(e.target.value)}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        scrollToCatalogStart();
+                      }}
                       aria-label="Search groceries"
                     />
                   </div>
@@ -599,9 +614,10 @@ export function App() {
                     <select
                       className="category-select"
                       value={category}
-                      onChange={(e) =>
-                        setCategory(e.target.value as "all" | CategoryId)
-                      }
+                      onChange={(e) => {
+                        setCategory(e.target.value as "all" | CategoryId);
+                        scrollToCatalogStart();
+                      }}
                       aria-label="Filter by category"
                     >
                       {categoryTabs.map((tab) => (
@@ -634,7 +650,10 @@ export function App() {
                         className={`category-tab${
                           category === tab.id ? " is-active" : ""
                         }`}
-                        onClick={() => setCategory(tab.id)}
+                        onClick={() => {
+                          setCategory(tab.id);
+                          scrollToCatalogStart();
+                        }}
                       >
                         {tab.label}
                       </button>
