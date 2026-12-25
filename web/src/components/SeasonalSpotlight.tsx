@@ -117,7 +117,7 @@ export function SeasonalSpotlight({
             </p>
           ) : (
             <div className="product-grid">
-              {filteredProducts.map((product, idx) => {
+              {filteredProducts.map((product) => {
                 const inListCount = listItems
                   .filter((item) => item.product_id === product.product_id)
                   .reduce((sum, item) => sum + item.quantity, 0);
@@ -126,7 +126,6 @@ export function SeasonalSpotlight({
                   <ProductCard
                     key={product.product_id}
                     product={product}
-                    index={idx}
                     inListCount={inListCount}
                     onSelect={onSelectProduct}
                   />

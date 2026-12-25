@@ -13,7 +13,12 @@ import httpx
 from bs4 import BeautifulSoup
 
 from contracts.python.models import LoyaltyProgram, PriceSnapshot, StoreId
-from scrapers.core.compliance import DEFAULT_USER_AGENT, RobotsGuard
+from scrapers.core.compliance import (
+    DEFAULT_USER_AGENT,
+    RobotsGuard,
+    detect_anti_bot,
+    should_skip_http_status,
+)
 from scrapers.core.parsing import clean_product_url, parse_zar_price
 
 SAST = timezone(timedelta(hours=2))
@@ -32,6 +37,7 @@ class BaseStoreAdapter:
     base_url: str
     default_loyalty_program: Optional[LoyaltyProgram] = None
     seed_urls: list[str] = []
+    spotlight_seed_urls: list[str] = []
     requires_browser: bool = False
     wait_selector: Optional[str] = None
     card_selectors: list[str] = []
@@ -44,6 +50,9 @@ class BaseStoreAdapter:
     def __init__(self, guard: Optional[RobotsGuard] = None, timeout: float = 15.0) -> None:
         self.guard = guard or RobotsGuard()
         self.timeout = timeout
+        self.last_status: Optional[int] = None
+        self.last_final_url: Optional[str] = None
+        self.last_skip_reason: Optional[str] = None
 
     def detect_loyalty_program(self, text: str) -> Optional[LoyaltyProgram]:
         lowered = text.lower()
@@ -58,7 +67,12 @@ class BaseStoreAdapter:
         return None
 
     def fetch_html(self, url: str) -> Optional[str]:
+        self.last_status = None
+        self.last_final_url = None
+        self.last_skip_reason = None
+
         if not self.guard.can_fetch(url):
+            self.last_skip_reason = "robots_disallowed"
             logger.info("[%s] Skipped by robots.txt: %s", self.store_id, url)
             return None
 
@@ -73,12 +87,39 @@ class BaseStoreAdapter:
                 timeout=self.timeout,
                 follow_redirects=True,
             )
-            if response.status_code in (403, 429, 503):
+            self.last_status = response.status_code
+            self.last_final_url = str(response.url)
+
+            if should_skip_http_status(response.status_code):
+                self.last_skip_reason = f"http_{response.status_code}"
                 logger.warning("[%s] Access limited (HTTP %s) on %s", self.store_id, response.status_code, url)
                 return None
+
+            if self.last_final_url and not self.guard.can_fetch_final(self.last_final_url):
+                self.last_skip_reason = "robots_disallowed_after_redirect"
+                logger.warning(
+                    "[%s] Redirect target disallowed by robots.txt: %s -> %s",
+                    self.store_id,
+                    url,
+                    self.last_final_url,
+                )
+                return None
+
+            marker = detect_anti_bot(response.text, response.headers)
+            if marker:
+                self.last_skip_reason = f"anti_bot:{marker}"
+                logger.warning(
+                    "[%s] Anti-bot/challenge (%s) detected on %s, skipping.",
+                    self.store_id,
+                    marker,
+                    self.last_final_url or url,
+                )
+                return None
+
             response.raise_for_status()
             return response.text
         except httpx.HTTPError as exc:
+            self.last_skip_reason = f"error:{type(exc).__name__}"
             logger.warning("[%s] Fetch error on %s: %s", self.store_id, url, exc)
             return None
 
@@ -291,10 +332,17 @@ class BaseStoreAdapter:
             )
         return snapshots
 
-    def collect(self, run_id: str, browser_fetcher: Any = None) -> list[PriceSnapshot]:
+    def collect(
+        self,
+        run_id: str,
+        browser_fetcher: Any = None,
+        seed_urls: Optional[list[str]] = None,
+        category_raw: str = "Groceries",
+    ) -> list[PriceSnapshot]:
         """Collect snapshots from configured seed URLs (HTTP or Playwright when enabled)."""
         collected: list[PriceSnapshot] = []
-        for url in self.seed_urls:
+        urls = seed_urls if seed_urls is not None else self.seed_urls
+        for url in urls:
             if browser_fetcher is not None and self.requires_browser:
                 html = browser_fetcher.fetch_rendered_html(url, wait_selector=self.wait_selector)
             else:
@@ -302,8 +350,8 @@ class BaseStoreAdapter:
             if not html:
                 continue
 
-            found = self.parse_json_ld_products(html, url, run_id)
+            found = self.parse_json_ld_products(html, url, run_id, category_raw=category_raw)
             if not found:
-                found = self.parse_dom_products(html, url, run_id)
+                found = self.parse_dom_products(html, url, run_id, category_raw=category_raw)
             collected.extend(found)
         return collected

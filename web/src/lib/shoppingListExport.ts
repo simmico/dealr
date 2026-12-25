@@ -2,6 +2,7 @@
 
 import { jsPDF } from "jspdf";
 import type { ShoppingListItem } from "../types";
+import { SITE_URL } from "./config";
 
 export interface StoreGroup {
   store_id: string;
@@ -46,17 +47,19 @@ export function buildPlainTextList(items: ShoppingListItem[]): string {
   for (const group of groups) {
     lines.push(`${group.store_name.toUpperCase()} (${formatZar(group.subtotal_zar)})`);
     for (const item of group.items) {
-      const box = item.checked ? "[x]" : "[ ]";
       const loyalty = item.loyalty_program ? ` [${item.loyalty_program}]` : "";
+      const dealNote = item.multibuy_qty
+        ? ` - Deal: ${item.multibuy_qty} for ${formatZar(item.unit_price_zar)}`
+        : "";
       const lineTotal = formatZar(item.unit_price_zar * item.quantity);
       lines.push(
-        `${box} ${item.quantity}x ${item.product_title} (${item.pack_size_display}) - ${lineTotal}${loyalty}`
+        `- ${item.quantity}x ${item.product_title} (${item.pack_size_display})${dealNote} - ${lineTotal}${loyalty}`
       );
     }
     lines.push("");
   }
 
-  lines.push("Organised by store with dealr.");
+  lines.push(`Organised by store with dealr (${SITE_URL}).`);
   return lines.join("\n");
 }
 
@@ -83,7 +86,11 @@ export function downloadShoppingListPdf(items: ShoppingListItem[]): void {
     month: "short",
     year: "numeric",
   });
-  pdf.text(`Prepared ${dateLabel} (ZAR)   |   Estimated total: ${formatZar(grandTotal)}`, left, y);
+  pdf.text(
+    `Prepared ${dateLabel} (ZAR)   |   Estimated total: ${formatZar(grandTotal)}   |   ${SITE_URL}`,
+    left,
+    y
+  );
 
   y += 4;
   pdf.setDrawColor(234, 220, 217);
@@ -129,6 +136,9 @@ export function downloadShoppingListPdf(items: ShoppingListItem[]): void {
       y += 4.5;
 
       const metaParts = [item.pack_size_display];
+      if (item.multibuy_qty) {
+        metaParts.push(`Deal: ${item.multibuy_qty} for ${formatZar(item.unit_price_zar)}`);
+      }
       if (item.loyalty_program) {
         metaParts.push(
           item.loyalty_program.toLowerCase().includes("card")

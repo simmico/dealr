@@ -13,9 +13,16 @@ from typing import Optional
 
 import httpx
 from pypdf import PdfReader
+from pypdf.errors import PdfReadError, PdfStreamError
 
 from contracts.python.models import PriceSnapshot
 from scrapers.core.base import now_sast_iso
+from scrapers.core.compliance import (
+    DEFAULT_USER_AGENT,
+    RobotsGuard,
+    detect_anti_bot,
+    should_skip_http_status,
+)
 from scrapers.core.storage import write_snapshots_jsonl
 from scrapers.run_weekly import current_sast_run_id
 
@@ -92,8 +99,15 @@ def parse_walmart_leaflet_pdf(
     source_url: str = WALMART_LEAFLET_URL,
 ) -> list[PriceSnapshot]:
     """Parse grocery and household specials from Walmart SA's weekly leaflet PDF."""
-    reader = PdfReader(io.BytesIO(pdf_bytes))
-    full_text = "\n".join((p.extract_text() or "") for p in reader.pages)
+    if not pdf_bytes or not pdf_bytes.lstrip()[:5].startswith(b"%PDF-"):
+        logger.warning("[walmart_sa] Invalid PDF payload (missing %%PDF- header) from %s, skipping.", source_url)
+        return []
+    try:
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        full_text = "\n".join((p.extract_text() or "") for p in reader.pages)
+    except (PdfStreamError, PdfReadError) as exc:
+        logger.warning("[walmart_sa] Unreadable PDF stream from %s (%s), skipping.", source_url, exc)
+        return []
     valid_until = parse_valid_until(full_text)
     fetched_at = now_sast_iso()
 
@@ -190,11 +204,47 @@ def parse_walmart_leaflet_pdf(
 def fetch_and_parse_walmart_leaflet(
     run_id: str,
     url: str = WALMART_LEAFLET_URL,
+    guard: Optional[RobotsGuard] = None,
 ) -> list[PriceSnapshot]:
-    """Download Walmart SA's official weekly leaflet.pdf and parse PriceSnapshot records."""
-    resp = httpx.get(url, follow_redirects=True, timeout=30.0)
+    """Download Walmart SA's official weekly leaflet.pdf compliantly and parse PriceSnapshot records."""
+    active_guard = guard or RobotsGuard()
+    if not active_guard.can_fetch(url):
+        logger.info("[walmart_sa] Brochure skipped by robots.txt: %s", url)
+        return []
+
+    active_guard.wait_for_slot(url)
+    try:
+        resp = httpx.get(
+            url,
+            headers={"User-Agent": DEFAULT_USER_AGENT},
+            follow_redirects=True,
+            timeout=30.0,
+        )
+    except httpx.HTTPError as exc:
+        logger.warning("[walmart_sa] Brochure fetch error on %s: %s", url, exc)
+        return []
+
+    if should_skip_http_status(resp.status_code):
+        logger.warning("[walmart_sa] Brochure HTTP %s on %s, skipping.", resp.status_code, url)
+        return []
+
+    final_url = str(resp.url) if resp.url else url
+    if not active_guard.can_fetch_final(final_url):
+        logger.warning("[walmart_sa] Brochure redirect disallowed by robots.txt: %s -> %s", url, final_url)
+        return []
+
     resp.raise_for_status()
-    return parse_walmart_leaflet_pdf(resp.content, run_id=run_id, source_url=url)
+    content_type = (resp.headers.get("content-type") or "").lower()
+    if ("pdf" not in content_type and not resp.content.lstrip()[:5].startswith(b"%PDF-")) or not resp.content.lstrip()[:5].startswith(b"%PDF-"):
+        marker = detect_anti_bot(resp.text[:8000], resp.headers)
+        logger.warning(
+            "[walmart_sa] Leaflet response is not a valid PDF (%s, anti_bot=%s) on %s, skipping.",
+            content_type or "unknown",
+            marker,
+            final_url,
+        )
+        return []
+    return parse_walmart_leaflet_pdf(resp.content, run_id=run_id, source_url=final_url)
 
 
 def main() -> int:

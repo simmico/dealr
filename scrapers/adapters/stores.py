@@ -1,8 +1,18 @@
-"""v1 South African grocery store adapters with Playwright DOM selectors where allowed."""
+"""South African grocery and stationery store adapters (robots.txt-compliant)."""
 
 from __future__ import annotations
 
-from scrapers.core.base import BaseStoreAdapter
+import hashlib
+import json
+import re
+from typing import Optional
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+from contracts.python.models import PriceSnapshot
+from scrapers.core.base import BaseStoreAdapter, now_sast_iso
+from scrapers.core.parsing import clean_product_url, parse_zar_price
 
 
 class WoolworthsAdapter(BaseStoreAdapter):
@@ -14,9 +24,29 @@ class WoolworthsAdapter(BaseStoreAdapter):
     wait_selector = "article[data-testid='product-card']"
     seed_urls = [
         "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs",
+        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/milk/fresh-milk",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/long-life-milk-dairy-alternatives/long-life-milk/full-cream",
+        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/butter-margarine/butter-spreads",
+        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/yoghurt/kids-yoghurts-drinking-yoghurts",
         "https://www.woolworths.co.za/browse/food-south-africa/pantry",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/jams-honey-spreads/nut-butters",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/cans-jars-packaged-foods/vegetables-beans-and-legumes",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/oils-vinegars",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/coffee-tea-hot-drinks/coffee",
         "https://www.woolworths.co.za/browse/food-south-africa/beverages-juices",
+        "https://www.woolworths.co.za/browse/food-south-africa/beverages-juices/fruit-vegetable-juices",
+        "https://www.woolworths.co.za/browse/food-south-africa/beverages-juices/fruit-vegetable-juices/boxed-juices",
+        "https://www.woolworths.co.za/browse/food-south-africa/chocolates-sweets-snacks/chips-dips/potato-chips",
+        "https://www.woolworths.co.za/browse/food-south-africa/bakery/biscuits-rusks-and-crackers",
         "https://www.woolworths.co.za/browse/food-south-africa/household",
+        "https://www.woolworths.co.za/browse/food-south-africa/cleaning/washing-powder-detergents/washing-powder-detergent",
+        "https://www.woolworths.co.za/browse/food-south-africa/toiletries-health/toilet-paper-tissues-wipes",
+    ]
+    spotlight_seed_urls = [
+        "https://www.woolworths.co.za/browse/online-feature-south-africa/kids/school-uniforms/stationery",
+        "https://www.woolworths.co.za/browse/online-feature-south-africa/kids/school-uniforms/lunchboxes-bottles",
+        "https://www.woolworths.co.za/browse/food-south-africa/kids/kids-lunchboxes-bottles",
+        "https://www.woolworths.co.za/browse/online-feature-south-africa/homeware/home-gifting/stationery",
     ]
     card_selectors = ["article[data-testid='product-card']"]
     title_selectors = [
@@ -41,8 +71,6 @@ class CheckersAdapter(BaseStoreAdapter):
     store_name = "Checkers"
     base_url = "https://www.checkers.co.za"
     default_loyalty_program = "Xtra Savings"
-    # Note: checkers.co.za disallows automated category crawling in robots.txt;
-    # RobotsGuard automatically respects this. Use scrapers/import_csv.py for Checkers specials.
     seed_urls = [
         "https://www.checkers.co.za/c-2256/All-Departments/Food/Milk-Butter-and-Eggs",
     ]
@@ -113,6 +141,398 @@ class WalmartSAAdapter(BaseStoreAdapter):
     image_selectors = ["img[src]"]
 
 
+class SparAdapter(BaseStoreAdapter):
+    store_id = "spar"
+    store_name = "SPAR"
+    base_url = "https://www.spar.co.za"
+    default_loyalty_program = None
+    requires_browser = False
+    seed_urls = [
+        "https://www.spar.co.za/national-specials",
+        "https://www.spar.co.za/regional-specials/NR",
+    ]
+
+    def parse_dom_products(
+        self,
+        html: str,
+        page_url: str,
+        run_id: str,
+        category_raw: str = "Groceries",
+    ) -> list[PriceSnapshot]:
+        soup = BeautifulSoup(html, "html.parser")
+        cards = soup.select("a[class*='_card_']")
+        if not cards:
+            return []
+
+        fetched_at = now_sast_iso()
+        snapshots: list[PriceSnapshot] = []
+        seen: set[tuple[str, str]] = set()
+        canonical_page_url = clean_product_url(page_url)
+
+        for card in cards:
+            title_el = card.select_one("span[class*='_title_']")
+            title_part = title_el.get_text(" ", strip=True) if title_el else ""
+            if not title_part:
+                continue
+
+            pack_el = card.select_one("div[class*='_bodyCopy_']")
+            pack_part = pack_el.get_text(" ", strip=True) if pack_el else ""
+            raw_title = (
+                f"{title_part} {pack_part}".strip()
+                if pack_part and pack_part.lower() not in title_part.lower()
+                else title_part
+            )
+
+            price_el = card.select_one("span[class*='_price_']")
+            price_val = parse_zar_price(price_el.get_text(" ", strip=True) if price_el else "")
+            if not price_val or price_val <= 0:
+                continue
+
+            label_el = card.select_one("span[class*='_label_']")
+            label_text = label_el.get_text(" ", strip=True) if label_el else ""
+            has_rewards_icon = any(
+                "rewards" in str(img.get("src") or "").lower()
+                for img in card.select("img[src]")
+            )
+
+            regular_price = price_val
+            promo_price: Optional[float] = None
+            promo_label: Optional[str] = None
+            save_match = re.search(r"save\s+r\s*([0-9]+(?:[.,][0-9]{1,2})?)", label_text, re.IGNORECASE)
+            if save_match:
+                savings = parse_zar_price(save_match.group(1))
+                if savings and savings > 0:
+                    regular_price = round(price_val + savings, 2)
+                    promo_price = price_val
+                    promo_label = f"SPAR Rewards {label_text}".strip() if has_rewards_icon else label_text
+            elif label_text:
+                promo_label = f"SPAR Rewards {label_text}".strip() if has_rewards_icon else label_text
+
+            href = str(card.get("href") or "").strip()
+            if href and href != "/spar2u-app":
+                url = clean_product_url(urljoin(self.base_url, href))
+            else:
+                url = canonical_page_url
+
+            img_el = card.select_one("figure img[src], img[src]")
+            img_src = None
+            if img_el and img_el.get("src"):
+                img_src = urljoin(self.base_url, str(img_el["src"]))
+
+            dedupe_key = (url, raw_title.lower())
+            if dedupe_key in seen:
+                continue
+            seen.add(dedupe_key)
+
+            digest = hashlib.sha1(f"{run_id}:spar:{url}:{raw_title}".encode("utf-8")).hexdigest()[:12]
+            snapshots.append(
+                PriceSnapshot(
+                    snapshot_id=f"snap-spar-{digest}",
+                    run_id=run_id,
+                    store_id="spar",
+                    source_url=url,
+                    sku_or_gtin=None,
+                    raw_title=raw_title,
+                    brand=None,
+                    category_raw=category_raw,
+                    pack_size_raw=pack_part or raw_title,
+                    currency="ZAR",
+                    regular_price=regular_price,
+                    promo_price=promo_price,
+                    promo_label=promo_label,
+                    loyalty_program=None,
+                    in_stock=True,
+                    image_url=img_src,
+                    fetched_at=fetched_at,
+                )
+            )
+        return snapshots
+
+
+class WaltonsAdapter(BaseStoreAdapter):
+    store_id = "waltons"
+    store_name = "Waltons"
+    base_url = "https://www.waltons.co.za"
+    default_loyalty_program = None
+    requires_browser = False
+    seed_urls = [
+        "https://www.waltons.co.za/specials",
+        "https://www.waltons.co.za/specials?page=2",
+    ]
+    spotlight_seed_urls = [
+        "https://www.waltons.co.za/specials",
+        "https://www.waltons.co.za/specials?page=2",
+        "https://www.waltons.co.za/shop/office-supplies/filing-systems-accessories/folders-pocket-files",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/diaries-books-notepads/hard-cover-exercise-books",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/diaries-books-notepads/exam-pads",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/writing-instruments/colouring-pencils-for-kids-adults",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/writing-instruments/wax-crayons-for-school",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/writing-instruments/pencils-mechanical-pencils-leads",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/stationery-essentials/erasers",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/stationery-essentials/sharpeners",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/adhesives/glue-glue-sticks",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/writing-instruments/ballpoint-gel-pens-refills",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/writing-instruments/highlighters",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/stationery-essentials/rulers-stencils",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/stationery-essentials/scissors",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/learning-scholastic-tools/maths-sets",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/stationery-essentials/book-covers-plastic-wraps",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/stationery-essentials/pencil-bags-cases",
+        "https://www.waltons.co.za/shop/stationery-school-crafts/school-bags-lunchware/lunch-boxes-cooler-bags",
+    ]
+
+    def _extract_inertia_products(self, soup: BeautifulSoup) -> list[dict]:
+        app_el = soup.select_one("#app[data-page]")
+        if app_el and app_el.get("data-page"):
+            try:
+                payload = json.loads(str(app_el["data-page"]))
+                products = payload.get("props", {}).get("products", {})
+                if isinstance(products, dict) and isinstance(products.get("data"), list):
+                    return products["data"]
+            except json.JSONDecodeError:
+                pass
+
+        for script in soup.find_all("script"):
+            raw = (script.string or "").strip()
+            if '"component":"Products"' not in raw and '"products":' not in raw:
+                continue
+            try:
+                payload = json.loads(raw)
+                products = payload.get("props", {}).get("products", {})
+                if isinstance(products, dict) and isinstance(products.get("data"), list):
+                    return products["data"]
+            except json.JSONDecodeError:
+                continue
+        return []
+
+    def parse_dom_products(
+        self,
+        html: str,
+        page_url: str,
+        run_id: str,
+        category_raw: str = "Stationery",
+    ) -> list[PriceSnapshot]:
+        soup = BeautifulSoup(html, "html.parser")
+        items = self._extract_inertia_products(soup)
+        if not items:
+            return []
+
+        fetched_at = now_sast_iso()
+        snapshots: list[PriceSnapshot] = []
+        seen: set[tuple[str, str]] = set()
+
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            title = str(item.get("title") or "").strip()
+            slug = str(item.get("slug") or "").strip()
+            if not title or not slug:
+                continue
+
+            price_obj = item.get("price") or {}
+            if not isinstance(price_obj, dict):
+                continue
+            min_price = parse_zar_price(price_obj.get("min"))
+            if min_price is None or min_price <= 0:
+                continue
+
+            was_price = parse_zar_price(price_obj.get("was"))
+            regular_price = was_price if (was_price and was_price > min_price) else min_price
+            promo_price = min_price if (was_price and was_price > min_price) else None
+            off_pct = price_obj.get("off")
+            promo_label = f"Save {off_pct}%" if (promo_price and off_pct) else None
+
+            url = clean_product_url(urljoin(self.base_url, f"/buy/{slug.lstrip('/')}"))
+            dedupe_key = (url, title.lower())
+            if dedupe_key in seen:
+                continue
+            seen.add(dedupe_key)
+
+            sku = item.get("sku")
+            brand = item.get("brand")
+            image_url = item.get("image")
+            in_stock = bool(item.get("in_stock", True))
+
+            digest = hashlib.sha1(f"{run_id}:waltons:{url}:{title}".encode("utf-8")).hexdigest()[:12]
+            snapshots.append(
+                PriceSnapshot(
+                    snapshot_id=f"snap-waltons-{digest}",
+                    run_id=run_id,
+                    store_id="waltons",
+                    source_url=url,
+                    sku_or_gtin=str(sku).strip() if sku else None,
+                    raw_title=title,
+                    brand=str(brand).strip() if brand else None,
+                    category_raw=category_raw,
+                    pack_size_raw=title,
+                    currency="ZAR",
+                    regular_price=regular_price,
+                    promo_price=promo_price,
+                    promo_label=promo_label,
+                    loyalty_program=None,
+                    in_stock=in_stock,
+                    image_url=str(image_url) if image_url else None,
+                    fetched_at=fetched_at,
+                )
+            )
+        return snapshots
+
+
+class StationeryOnlineAdapter(BaseStoreAdapter):
+    store_id = "stationeryonline"
+    store_name = "Stationery Online"
+    base_url = "https://www.stationeryonline.co.za"
+    default_loyalty_program = None
+    requires_browser = False
+    seed_urls = [
+        "https://www.stationeryonline.co.za/back-to-school",
+        "https://www.stationeryonline.co.za/products?page=1",
+    ]
+    spotlight_seed_urls = [
+        "https://www.stationeryonline.co.za/back-to-school",
+        "https://www.stationeryonline.co.za/products?page=1",
+        "https://www.stationeryonline.co.za/products?page=2",
+        "https://www.stationeryonline.co.za/products?page=3",
+    ]
+    card_selectors = ["article[class*='_card']", "article"]
+    title_selectors = ["h3", "h2", "a[href*='/products/']"]
+    price_selectors = ["[class*='_price']", "[class*='price']"]
+    promo_selectors = ["[class*='_badge']", "[class*='sale']"]
+    link_selectors = ["a[href^='/products/']", "a[href]"]
+    image_selectors = ["img[src]"]
+
+
+class CrazyStoreAdapter(BaseStoreAdapter):
+    store_id = "crazystore"
+    store_name = "The Crazy Store"
+    base_url = "https://www.crazystore.co.za"
+    default_loyalty_program = None
+    requires_browser = False
+    seed_urls = [
+        "https://www.crazystore.co.za/promotions/",
+    ]
+    spotlight_seed_urls = [
+        "https://www.crazystore.co.za/products/stationery-arts-and-crafts/stationery/",
+        "https://www.crazystore.co.za/products/stationery-arts-and-crafts/stationery/?page=2",
+        "https://www.crazystore.co.za/products/stationery-arts-and-crafts/stationery/?page=3",
+        "https://www.crazystore.co.za/products/stationery-arts-and-crafts/stationery/?page=4",
+        "https://www.crazystore.co.za/products/stationery-arts-and-crafts/stationery/?page=5",
+        "https://www.crazystore.co.za/products/stationery-arts-and-crafts/stationery/?page=6",
+        "https://www.crazystore.co.za/products/stationery-arts-and-crafts/stationery/ballpens/",
+        "https://www.crazystore.co.za/products/stationery-arts-and-crafts/stationery/office-school-accessories/",
+        "https://www.crazystore.co.za/products/stationery-arts-and-crafts/arts-crafts/arts-crafts/",
+        "https://www.crazystore.co.za/promotions/",
+    ]
+
+    def parse_dom_products(
+        self,
+        html: str,
+        page_url: str,
+        run_id: str,
+        category_raw: str = "Stationery",
+    ) -> list[PriceSnapshot]:
+        soup = BeautifulSoup(html, "html.parser")
+        cards = [
+            el for el in soup.select("div.bg-white")
+            if el.find("a", href=re.compile(r"^/products/")) and el.select_one("p.font-bold")
+        ]
+        if not cards:
+            return []
+
+        fetched_at = now_sast_iso()
+        snapshots: list[PriceSnapshot] = []
+        seen: set[tuple[str, str]] = set()
+
+        for card in cards:
+            link_el = card.select_one("a[href^='/products/']")
+            if not link_el or not link_el.get("href"):
+                continue
+            url = clean_product_url(urljoin(self.base_url, str(link_el["href"])))
+
+            title_el = card.select_one("p.line-clamp-2") or card.select_one("p")
+            img_el = card.select_one("img")
+            title = (
+                title_el.get_text(" ", strip=True)
+                if title_el
+                else str(img_el.get("alt") or "").strip() if img_el else ""
+            )
+            if not title:
+                continue
+
+            price_texts = [p.get_text(" ", strip=True) for p in card.select("p.font-bold, span[class*='line-through']")]
+            parsed_prices = [p for p in (parse_zar_price(t) for t in price_texts) if p and p > 0]
+            if not parsed_prices:
+                continue
+
+            regular_price = max(parsed_prices)
+            min_price = min(parsed_prices)
+            promo_price = min_price if min_price < regular_price else None
+
+            img_src = None
+            if img_el and img_el.get("src"):
+                raw_src = str(img_el["src"])
+                if "placeholder" not in raw_src.lower():
+                    img_src = urljoin(self.base_url, raw_src)
+
+            dedupe_key = (url, title.lower())
+            if dedupe_key in seen:
+                continue
+            seen.add(dedupe_key)
+
+            digest = hashlib.sha1(f"{run_id}:crazystore:{url}:{title}".encode("utf-8")).hexdigest()[:12]
+            snapshots.append(
+                PriceSnapshot(
+                    snapshot_id=f"snap-crazystore-{digest}",
+                    run_id=run_id,
+                    store_id="crazystore",
+                    source_url=url,
+                    sku_or_gtin=None,
+                    raw_title=title,
+                    brand=None,
+                    category_raw=category_raw,
+                    pack_size_raw=title,
+                    currency="ZAR",
+                    regular_price=regular_price,
+                    promo_price=promo_price,
+                    promo_label="Promotion" if ("promotions" in page_url or promo_price) else None,
+                    loyalty_program=None,
+                    in_stock=True,
+                    image_url=img_src,
+                    fetched_at=fetched_at,
+                )
+            )
+        return snapshots
+
+
+class WestPackAdapter(BaseStoreAdapter):
+    store_id = "westpack"
+    store_name = "West Pack Lifestyle"
+    base_url = "https://www.westpacklifestyle.co.za"
+    default_loyalty_program = None
+    requires_browser = True
+    wait_selector = "vogi-portal-article-card"
+    seed_urls = [
+        "https://www.westpacklifestyle.co.za/",
+    ]
+    spotlight_seed_urls = [
+        "https://www.westpacklifestyle.co.za/brands/bic--219",
+        "https://www.westpacklifestyle.co.za/brands/butterfly--181",
+        "https://www.westpacklifestyle.co.za/brands/croxley--222",
+        "https://www.westpacklifestyle.co.za/brands/pritt--185",
+        "https://www.westpacklifestyle.co.za/brands/addis--109",
+        "https://www.westpacklifestyle.co.za/brands/sistema--15",
+        "https://www.westpacklifestyle.co.za/brands/treeline--149",
+        "https://www.westpacklifestyle.co.za/brands/stabilo--23",
+        "https://www.westpacklifestyle.co.za/",
+    ]
+    card_selectors = ["vogi-portal-article-card"]
+    title_selectors = ["a.article-name", "mat-card-title"]
+    price_selectors = ["div.normal", "div.promo", ".price-container"]
+    promo_selectors = ["div.promo"]
+    link_selectors = ["a.article-name[href]", "a[href^='/product/']"]
+    image_selectors = ["img[src]"]
+
+
 ADAPTER_REGISTRY: dict[str, type[BaseStoreAdapter]] = {
     "woolworths": WoolworthsAdapter,
     "checkers": CheckersAdapter,
@@ -120,4 +540,9 @@ ADAPTER_REGISTRY: dict[str, type[BaseStoreAdapter]] = {
     "makro": MakroAdapter,
     "amazon_za": AmazonZAAdapter,
     "walmart_sa": WalmartSAAdapter,
+    "spar": SparAdapter,
+    "waltons": WaltonsAdapter,
+    "stationeryonline": StationeryOnlineAdapter,
+    "crazystore": CrazyStoreAdapter,
+    "westpack": WestPackAdapter,
 }

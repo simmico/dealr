@@ -117,7 +117,7 @@ export function CompareModal({
           </div>
         ) : null}
 
-        <div className="modal-body" data-lenis-prevent="">
+        <div className="modal-body">
           <div className="offer-list">
             {activeVariant.offers.map((offer, idx) => {
               const itemId = `${product.product_id}:${activeVariant.variant_id}:${offer.store_id}`;

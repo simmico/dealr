@@ -23,6 +23,7 @@ SEARCH_URL_TEMPLATES: dict[str, str] = {
     "makro": "https://www.makro.co.za/search/?text={q}",
     "amazon_za": "https://www.amazon.co.za/s?k={q}",
     "walmart_sa": "https://www.walmart.co.za/search?q={q}",
+    "stationeryonline": "https://www.stationeryonline.co.za/products?search={q}",
 }
 
 
@@ -56,6 +57,10 @@ OFF_TOPIC_TITLE_TOKENS: tuple[str, ...] = (
     "good times album",
     "firelighter",
     "mega lighter",
+    "fruity ruler",
+    "fruit ruler",
+    "fruit rulers",
+    "dried fruit",
 )
 
 
@@ -86,7 +91,7 @@ def main() -> int:
         description="Run dedicated seasonal spotlight scraper from contracts/active_spotlight.json."
     )
     parser.add_argument("--config", default="contracts/active_spotlight.json")
-    parser.add_argument("--stores", default="woolworths,picknpay")
+    parser.add_argument("--stores", default="woolworths,waltons,stationeryonline,crazystore,westpack")
     parser.add_argument("--browser", action="store_true", help="Use Playwright Chromium for JS-rendered search pages.")
     parser.add_argument("--fixture", default=None, help="Optional snapshot JSONL for offline dry-run.")
     parser.add_argument("--out", default=None)
@@ -109,24 +114,51 @@ def main() -> int:
         total = 0
         for store_id in selected:
             adapter_cls = ADAPTER_REGISTRY.get(store_id)
-            template = SEARCH_URL_TEMPLATES.get(store_id)
-            if not adapter_cls or not template:
+            if not adapter_cls:
+                logger.warning("Unknown store_id '%s', skipping.", store_id)
                 continue
             adapter = adapter_cls()
+            template = SEARCH_URL_TEMPLATES.get(store_id)
+            spotlight_seeds = getattr(adapter, "spotlight_seed_urls", []) or ([] if template else adapter.seed_urls)
+            if not template and not spotlight_seeds:
+                continue
+
             collected: list[PriceSnapshot] = []
-            for q in spotlight.queries:
-                url = template.format(q=quote_plus(q), q_path=quote(q))
-                if browser_fetcher is not None and adapter.requires_browser:
-                    html = browser_fetcher.fetch_rendered_html(url, wait_selector=adapter.wait_selector)
-                else:
-                    html = adapter.fetch_html(url)
-                if not html:
-                    continue
-                found = adapter.parse_json_ld_products(html, url, run_id, category_raw=spotlight.title)
-                if not found:
-                    found = adapter.parse_dom_products(html, url, run_id, category_raw=spotlight.title)
-                found = [s for s in found if not is_off_topic_snapshot(s)]
-                collected.extend(found[:8])
+            seen_keys: set[tuple[str, str]] = set()
+
+            def _add_snaps(items: list[PriceSnapshot]) -> None:
+                for s in items:
+                    if is_off_topic_snapshot(s):
+                        continue
+                    key = (s.source_url, s.raw_title.lower())
+                    if key not in seen_keys:
+                        seen_keys.add(key)
+                        collected.append(s)
+
+            if spotlight_seeds:
+                _add_snaps(
+                    adapter.collect(
+                        run_id=run_id,
+                        browser_fetcher=browser_fetcher,
+                        seed_urls=spotlight_seeds,
+                        category_raw=spotlight.title,
+                    )
+                )
+
+            if template:
+                for q in spotlight.queries:
+                    url = template.format(q=quote_plus(q), q_path=quote(q))
+                    if browser_fetcher is not None and adapter.requires_browser:
+                        html = browser_fetcher.fetch_rendered_html(url, wait_selector=adapter.wait_selector)
+                    else:
+                        html = adapter.fetch_html(url)
+                    if not html:
+                        continue
+                    found = adapter.parse_json_ld_products(html, url, run_id, category_raw=spotlight.title)
+                    if not found:
+                        found = adapter.parse_dom_products(html, url, run_id, category_raw=spotlight.title)
+                    _add_snaps(found[:8])
+
             written = write_snapshots_jsonl(collected, out_path)
             total += written
             logger.info("[%s] Spotlight '%s' collected %d snapshots", store_id, spotlight.title, written)

@@ -4,6 +4,7 @@
   "title": "Back to School",
   "subtitle": "South African school-list stationery compared across stores: flip files, A4 counter books, exam pads, colour pencils, wax crayons, erasers, glue sticks, pens, rulers, scissors, and lunchboxes.",
   "editorial_note": "School-list stationery and gear compared across South African retailers, with one clear card per item type.",
+  "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
   "queries": [
     "flip file 20 pocket",
     "flip file 30 pocket",
@@ -30,6 +31,16 @@
       "slug": "flip-files",
       "title": "Flip Files",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Butterfly", "aliases": ["butterfly"], "partner_feed": null },
+        { "name": "Treeline", "aliases": ["treeline"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Freedom Stat", "aliases": ["freedom stat"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null },
+        { "name": "Primeline", "aliases": ["primeline"], "partner_feed": null }
+      ],
       "match_keywords": ["flip file", "display file", "display book", "pocket file"],
       "exclude_keywords": ["nail", "emery", "foot", "lever arch", "ring binder"],
       "allowed_units": ["each"]
@@ -38,6 +49,15 @@
       "slug": "a4-counter-books",
       "title": "A4 Counter Books",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Treeline", "aliases": ["treeline"], "partner_feed": null },
+        { "name": "Butterfly", "aliases": ["butterfly"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Freedom Stat", "aliases": ["freedom stat"], "partner_feed": null },
+        { "name": "Primeline", "aliases": ["primeline"], "partner_feed": null }
+      ],
       "match_keywords": ["counter book"],
       "exclude_keywords": ["a5", "cook book", "cookbook", "colouring book", "activity book", "sticker"],
       "allowed_units": ["each"]
@@ -46,6 +66,15 @@
       "slug": "a4-exam-pads",
       "title": "A4 Exam Pads",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Treeline", "aliases": ["treeline"], "partner_feed": null },
+        { "name": "Butterfly", "aliases": ["butterfly"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Freedom Stat", "aliases": ["freedom stat"], "partner_feed": null },
+        { "name": "Primeline", "aliases": ["primeline"], "partner_feed": null }
+      ],
       "match_keywords": ["exam pad", "punched pad"],
       "exclude_keywords": ["a5", "sanitary", "maternity", "scouring", "knee", "mouse"],
       "allowed_units": ["each"]
@@ -54,6 +83,17 @@
       "slug": "colour-pencils",
       "title": "Colour Pencils",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Faber-Castell", "aliases": ["faber-castell", "faber castell"], "partner_feed": null },
+        { "name": "Maped", "aliases": ["maped"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Teddy", "aliases": ["teddy"], "partner_feed": null },
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null }
+      ],
       "match_keywords": ["colour pencil", "colouring pencil", "tropicolor", "noris colour"],
       "exclude_keywords": ["crayon", "skirt", "eyeliner", "brow", "lip", "kohl", "case", "bag", "sharpener"],
       "allowed_units": ["each"]
@@ -62,6 +102,18 @@
       "slug": "wax-crayons",
       "title": "Wax Crayons",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Faber-Castell", "aliases": ["faber-castell", "faber castell"], "partner_feed": null },
+        { "name": "Maped", "aliases": ["maped"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Teddy", "aliases": ["teddy"], "partner_feed": null },
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null },
+        { "name": "Miss Molly", "aliases": ["miss molly"], "partner_feed": null }
+      ],
       "match_keywords": ["wax crayon", "twistable crayon", "retractable crayon", "turn & colour", "crayons"],
       "exclude_keywords": ["lip", "eye", "makeup", "pencil"],
       "allowed_units": ["each"]
@@ -70,6 +122,16 @@
       "slug": "hb-pencils",
       "title": "HB Pencils",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Faber-Castell", "aliases": ["faber-castell", "faber castell"], "partner_feed": null },
+        { "name": "Maped", "aliases": ["maped"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null }
+      ],
       "match_keywords": ["hb pencil", "graphite pencil", "hb lead pencil"],
       "exclude_keywords": ["colour", "crayon", "skirt", "eyeliner", "brow", "lip", "sharpener", "case"],
       "allowed_units": ["each"]
@@ -78,14 +140,35 @@
       "slug": "erasers",
       "title": "Erasers",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Faber-Castell", "aliases": ["faber-castell", "faber castell"], "partner_feed": null },
+        { "name": "Maped", "aliases": ["maped"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Pentel", "aliases": ["pentel"], "partner_feed": null },
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null }
+      ],
       "match_keywords": ["eraser", "pencil rubber"],
-      "exclude_keywords": ["magic eraser", "sponge", "cleaner", "makeup", "blemish"],
+      "exclude_keywords": ["magic eraser", "sponge", "cleaner", "makeup", "blemish", "whiteboard", "white board", "dry erase"],
       "allowed_units": ["each"]
     },
     {
       "slug": "sharpeners",
       "title": "Sharpeners",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Faber-Castell", "aliases": ["faber-castell", "faber castell"], "partner_feed": null },
+        { "name": "Maped", "aliases": ["maped"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null }
+      ],
       "match_keywords": ["pencil sharpener", "duo sharpener", "barrel sharpener", "sharpener"],
       "exclude_keywords": ["knife", "kitchen", "cosmetic", "eye", "lip"],
       "allowed_units": ["each"]
@@ -94,14 +177,34 @@
       "slug": "glue-sticks",
       "title": "Glue Sticks",
       "category": "seasonal",
-      "match_keywords": ["glue stick", "pritt stick"],
-      "exclude_keywords": ["face glue", "primer", "setting spray", "brow", "lash", "wood", "super glue", "hot glue", "gun"],
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "Pritt", "aliases": ["pritt"], "partner_feed": null },
+        { "name": "Bostik", "aliases": ["bostik"], "partner_feed": null },
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null }
+      ],
+      "match_keywords": ["glue stick", "pritt stick", "pritt"],
+      "exclude_keywords": ["face glue", "primer", "setting spray", "brow", "lash", "wood", "super glue", "hot glue", "gun", "tape", "roller", "correction", "liquid"],
       "allowed_units": ["g"]
     },
     {
       "slug": "ballpoint-pens",
       "title": "Ballpoint Pens",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Pilot", "aliases": ["pilot"], "partner_feed": null },
+        { "name": "Pentel", "aliases": ["pentel"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Penflex", "aliases": ["penflex"], "partner_feed": null },
+        { "name": "Artline", "aliases": ["artline"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null }
+      ],
       "match_keywords": ["ballpoint pen", "clic ballpoint", "crystal black", "crystal red", "crystal blue", "4 colours"],
       "exclude_keywords": ["cuticle", "face-lift", "microcurrent", "highlighter", "marker", "lighter", "vape"],
       "allowed_units": ["each"]
@@ -110,6 +213,18 @@
       "slug": "highlighters",
       "title": "Highlighters",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "Stabilo", "aliases": ["stabilo"], "partner_feed": null },
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Faber-Castell", "aliases": ["faber-castell", "faber castell"], "partner_feed": null },
+        { "name": "Artline", "aliases": ["artline"], "partner_feed": null },
+        { "name": "Penflex", "aliases": ["penflex"], "partner_feed": null },
+        { "name": "Lumoss", "aliases": ["lumoss"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null }
+      ],
       "match_keywords": ["highlighter"],
       "exclude_keywords": ["makeup", "palette", "glow", "shimmer", "illuminator", "blush", "liquid", "powder"],
       "allowed_units": ["each"]
@@ -118,14 +233,34 @@
       "slug": "rulers",
       "title": "30 cm Rulers",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Maped", "aliases": ["maped"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null },
+        { "name": "Freedom Stat", "aliases": ["freedom stat"], "partner_feed": null }
+      ],
       "match_keywords": ["ruler"],
-      "exclude_keywords": ["tape measure", "sewing"],
+      "exclude_keywords": ["tape measure", "sewing", "fruit", "fruity", "dried", "flavoured", "apple", "pineapple", "mango", "guava", "berry", "candy", "sweet", "snack", "gummy"],
       "allowed_units": ["each"]
     },
     {
       "slug": "scissors",
       "title": "School Scissors",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "BIC", "aliases": ["bic"], "partner_feed": null },
+        { "name": "Maped", "aliases": ["maped"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null },
+        { "name": "Teddy", "aliases": ["teddy"], "partner_feed": null }
+      ],
       "match_keywords": ["scissors"],
       "exclude_keywords": ["kitchen", "poultry", "hair", "nail", "cuticle", "garden", "pruning", "braai"],
       "allowed_units": ["each"]
@@ -134,6 +269,15 @@
       "slug": "maths-sets",
       "title": "Maths Geometry Sets",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "Maped", "aliases": ["maped"], "partner_feed": null },
+        { "name": "Staedtler", "aliases": ["staedtler"], "partner_feed": null },
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null },
+        { "name": "Butterfly", "aliases": ["butterfly"], "partner_feed": null }
+      ],
       "match_keywords": ["maths set", "math set", "geometry set"],
       "exclude_keywords": [],
       "allowed_units": ["each"]
@@ -142,6 +286,16 @@
       "slug": "book-covers",
       "title": "Book Covers",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "Butterfly", "aliases": ["butterfly"], "partner_feed": null },
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Treeline", "aliases": ["treeline"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Freedom Stat", "aliases": ["freedom stat"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null },
+        { "name": "Primeline", "aliases": ["primeline"], "partner_feed": null }
+      ],
       "match_keywords": ["book cover", "plastic cover", "slip-on cover"],
       "exclude_keywords": ["duvet", "pillow", "cushion", "table", "chair", "car", "phone"],
       "allowed_units": ["each"]
@@ -150,6 +304,16 @@
       "slug": "pencil-cases",
       "title": "Pencil Cases",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "Croxley", "aliases": ["croxley"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null },
+        { "name": "Deli", "aliases": ["deli"], "partner_feed": null },
+        { "name": "Freedom Stat", "aliases": ["freedom stat"], "partner_feed": null },
+        { "name": "Teddy", "aliases": ["teddy"], "partner_feed": null },
+        { "name": "Miss Molly", "aliases": ["miss molly"], "partner_feed": null },
+        { "name": "Primeline", "aliases": ["primeline"], "partner_feed": null }
+      ],
       "match_keywords": ["pencil case", "pencil bag"],
       "exclude_keywords": ["phone", "tablet", "laptop", "pillow", "suitcase"],
       "allowed_units": ["each"]
@@ -158,9 +322,18 @@
       "slug": "school-lunchboxes",
       "title": "School Lunchboxes",
       "category": "seasonal",
+      "sources": ["waltons", "westpack", "crazystore", "stationeryonline"],
+      "allowed_brands": [
+        { "name": "Addis", "aliases": ["addis"], "partner_feed": null },
+        { "name": "Sistema", "aliases": ["sistema"], "partner_feed": null },
+        { "name": "West Pack", "aliases": ["west pack", "westpack"], "partner_feed": null },
+        { "name": "Butterfly", "aliases": ["butterfly"], "partner_feed": null },
+        { "name": "Marlin", "aliases": ["marlin"], "partner_feed": null }
+      ],
       "match_keywords": ["lunch box", "lunchbox", "bento box", "bento lunch"],
-      "exclude_keywords": ["adult", "cooler bag", "flask"]
+      "exclude_keywords": ["adult", "cooler bag", "flask", "biscuit", "yoghurt", "yogurt", "juice", "chips", "snack", "cheese", "treat", "bar"],
+      "allowed_units": ["each", "l", "ml"]
     }
   ],
-  "updated_at": "2026-12-25T00:35:00+02:00"
+  "updated_at": "2026-12-25T14:40:00+02:00"
 }

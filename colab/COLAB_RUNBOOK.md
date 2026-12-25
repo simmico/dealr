@@ -65,9 +65,12 @@ Because Checkers (`robots.txt`), Makro (anti-bot gate), Walmart SA (weekly `leaf
 ---
 
 ## 6. How to Launch a New `"This time it's..."` Seasonal Spotlight
+Follow **`contracts/SEASONAL_PLAYBOOK.md`** for the full checklist (including per-season store selection, strict `allowed_brands` allowlists, future `partner_feed` hooks, and multi-buy deal rules).
+
 When you want to switch from **Back to School** to a new seasonal theme (for example **Januworry**, **Valentine's Day**, **Easter**, **Winter Warmers**, **Heritage Day / Braai**, or **Black Friday**):
 
-1. **Edit `contracts/active_spotlight.json`** in your repo (or directly on GitHub):
+1. **Choose the stores and edit `contracts/active_spotlight.json`** in your repo (or directly on GitHub):
+   - **`sources`**: Exact retailer IDs to scrape for this season (e.g. Back to School uses `["waltons", "westpack", "crazystore", "stationeryonline"]` with `woolworths` intentionally excluded).
    - **`slug`**: URL-safe identifier, e.g. `"easter"` or `"valentines-day"` (this also names the snapshot file `spotlight_<slug>.jsonl`).
    - **`kicker`**: Always `"This time it's..."` (shown in the top nav and hero).
    - **`title`**: Short display title, e.g. `"Easter"` or `"Valentine's Day"`.
@@ -123,6 +126,6 @@ When you want to switch from **Back to School** to a new seasonal theme (for exa
 ---
 
 ## 7. Quick QA Checklist Before Publishing (Cell 4 & Cell 5)
-- **Zero anomalies:** Check that Cell 4 prints `Zero anomalies detected.` (no >75% fake discounts, no R0/R1 glitches, and no non-direct search URLs).
+- **Zero anomalies & strict brands:** Check that Cell 4 prints `Zero anomalies detected.` (no >75% fake discounts, no R0/R1 glitches, no missing or `"Other"` brands, and no non-direct search URLs).
 - **Both stores represented:** Confirm `Pick n Pay` and `Woolworths` both show offers in Cell 4. (If a store returned `0` offers due to a temporary Colab cloud-IP block, re-run Cell 3 once or run via GitHub Actions.)
 - **Top spotlight cards look right:** Confirm Cell 5 shows your main seasonal items first and cross-store matches look accurate before running Cell 6.

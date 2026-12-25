@@ -22,7 +22,19 @@
     "run_id": { "type": "string", "minLength": 1 },
     "store_id": {
       "type": "string",
-      "enum": ["woolworths", "checkers", "picknpay", "makro", "amazon_za", "walmart_sa"]
+      "enum": [
+        "woolworths",
+        "checkers",
+        "picknpay",
+        "makro",
+        "amazon_za",
+        "walmart_sa",
+        "spar",
+        "waltons",
+        "stationeryonline",
+        "crazystore",
+        "westpack"
+      ]
     },
     "source_url": { "type": "string", "format": "uri" },
     "sku_or_gtin": { "type": ["string", "null"] },
@@ -34,6 +46,7 @@
     "regular_price": { "type": "number", "minimum": 0 },
     "promo_price": { "type": ["number", "null"], "minimum": 0 },
     "promo_label": { "type": ["string", "null"] },
+    "promo_valid_until": { "type": ["string", "null"] },
     "loyalty_program": {
       "type": ["string", "null"],
       "enum": ["WRewards", "Xtra Savings", "Smart Shopper", "mCard", null]

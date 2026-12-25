@@ -51,7 +51,7 @@ def test_pipeline_size_variants_woolworths_exception_and_spotlight() -> None:
     history = read_snapshots_jsonl(Path("data/fixtures/history_snapshots_sample.jsonl"))
     spotlight = load_active_spotlight(Path("contracts/active_spotlight.json"))
 
-    products, excluded = build_canonical_products(current, history)
+    products, excluded = build_canonical_products(current, history, curated_only=True)
     qa = generate_qa_report(products, excluded)
 
     # Non-Woolworths house brand ("No Name Full Cream Milk 2L") must be excluded
@@ -74,9 +74,11 @@ def test_pipeline_size_variants_woolworths_exception_and_spotlight() -> None:
     assert ww_offer.is_verified_drop is True
     assert ww_offer.median_30d_price_zar == 41.99
 
-    # 6 x 1 L variant includes Amazon.co.za
+    # 6 x 1 L variant includes Makro and Walmart SA, and excludes amazon_za (not in daily_essentials sources)
     milk_6pk = next(v for v in milk.variants if "6 x 1" in v.pack_size_display)
-    assert any(o.store_id == "amazon_za" for o in milk_6pk.offers)
+    assert any(o.store_id == "makro" for o in milk_6pk.offers)
+    assert any(o.store_id == "walmart_sa" for o in milk_6pk.offers)
+    assert all(o.store_id != "amazon_za" for o in milk_6pk.offers)
 
     # Large Eggs should have 3 sizes: 6 pack, 18 pack, 30 pack
     eggs = next(p for p in products if "eggs" in p.title.lower())

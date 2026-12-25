@@ -3,7 +3,15 @@
     "slug": "full-cream-milk",
     "title": "Full Cream Milk",
     "category": "dairy-eggs",
-    "queries": ["clover full cream milk 2l", "woolworths full cream milk 2l", "clover full cream milk 6 x 1l"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Clover", "aliases": ["clover"], "partner_feed": null },
+      { "name": "Parmalat", "aliases": ["parmalat"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null },
+      { "name": "First Choice", "aliases": ["first choice"], "partner_feed": null },
+      { "name": "Douglasdale", "aliases": ["douglasdale"], "partner_feed": null }
+    ],
+    "queries": ["clover full cream milk 2l", "woolworths full cream milk 2l", "clover full cream milk 6 x 1l", "parmalat full cream milk 6 x 1l"],
     "match_keywords": ["full cream milk", "full cream fresh milk", "uht full cream milk", "long life full cream milk"],
     "exclude_keywords": ["chocolate", "flavoured", "chococcino", "peppermint", "strawberry", "banana", "condensed", "powder", "almond", "oat", "soy", "coconut", "milkshake", "slab", "kitkat", "bar", "dessert"],
     "allowed_units": ["l", "ml"],
@@ -14,7 +22,13 @@
     "slug": "large-eggs",
     "title": "Large Eggs",
     "category": "dairy-eggs",
-    "queries": ["nulaid large eggs 18", "woolworths free range large eggs 18", "large eggs 30"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Nulaid", "aliases": ["nulaid"], "partner_feed": null },
+      { "name": "Top Lay", "aliases": ["top lay", "toplay"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["nulaid large eggs 18", "top lay large eggs 30", "woolworths free range large eggs 18"],
     "match_keywords": ["large eggs", "large chilled eggs"],
     "exclude_keywords": ["chocolate", "easter", "speckled", "marshmallow", "noodle", "pasta", "mayonnaise"],
     "allowed_units": ["each"],
@@ -25,7 +39,15 @@
     "slug": "salted-butter",
     "title": "Salted Butter",
     "category": "dairy-eggs",
-    "queries": ["clover salted butter 500g", "woolworths salted butter 500g"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Clover", "aliases": ["clover"], "partner_feed": null },
+      { "name": "Parmalat", "aliases": ["parmalat"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null },
+      { "name": "Lurpak", "aliases": ["lurpak"], "partner_feed": null },
+      { "name": "Kerrygold", "aliases": ["kerrygold"], "partner_feed": null }
+    ],
+    "queries": ["clover salted butter 500g", "woolworths salted butter 500g", "lurpak salted butter 250g"],
     "match_keywords": ["salted butter"],
     "exclude_keywords": ["peanut", "biscuit", "cookie", "popcorn", "shortbread", "croissant", "pastry", "spread"],
     "allowed_units": ["g", "kg"],
@@ -33,43 +55,92 @@
     "max_qty_base": 1000
   },
   {
+    "slug": "cheddar-cheese",
+    "title": "Cheddar Cheese",
+    "category": "dairy-eggs",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Clover", "aliases": ["clover"], "partner_feed": null },
+      { "name": "Parmalat", "aliases": ["parmalat"], "partner_feed": null },
+      { "name": "Lancewood", "aliases": ["lancewood"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["clover cheddar cheese 800g", "parmalat cheddar cheese 800g", "lancewood cheddar 400g", "woolworths cheddar 400g"],
+    "match_keywords": ["cheddar cheese", "mature cheddar", "mild cheddar", "white cheddar"],
+    "exclude_keywords": ["mini", "biscuit", "cracker", "chips", "popcorn", "sauce", "spread", "slice", "slices", "dip", "soup", "grated", "macaroni"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 350,
+    "max_qty_base": 1200
+  },
+  {
+    "slug": "margarine-spread",
+    "title": "Margarine & Spread",
+    "category": "dairy-eggs",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Rama", "aliases": ["rama"], "partner_feed": null },
+      { "name": "Stork", "aliases": ["stork"], "partner_feed": null },
+      { "name": "Flora", "aliases": ["flora"], "partner_feed": null },
+      { "name": "Blossom", "aliases": ["blossom"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["rama margarine 500g", "stork country spread 1kg", "flora margarine 500g", "blossom margarine 1kg"],
+    "match_keywords": ["margarine", "fat spread", "country spread"],
+    "exclude_keywords": ["peanut", "chocolate", "hazelnut", "cheese", "jam", "marmite", "bovril", "fish"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 400,
+    "max_qty_base": 1200
+  },
+  {
+    "slug": "bread",
+    "title": "Bread",
+    "category": "bakery",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Albany", "aliases": ["albany"], "partner_feed": null },
+      { "name": "Sasko", "aliases": ["sasko"], "partner_feed": null },
+      { "name": "Blue Ribbon", "aliases": ["blue ribbon"], "partner_feed": null },
+      { "name": "Sunbake", "aliases": ["sunbake"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["albany superior white bread 700g", "sasko brown bread 700g", "blue ribbon white bread 700g", "woolworths bread 700g"],
+    "match_keywords": ["white bread", "brown bread", "wholewheat bread", "sliced bread", "low gi bread"],
+    "exclude_keywords": ["crumbs", "crumb", "roll", "rolls", "bun", "buns", "flour", "garlic", "knife", "board", "bin", "box", "banana"],
+    "allowed_units": ["g"],
+    "min_qty_base": 600,
+    "max_qty_base": 900
+  },
+  {
     "slug": "chips",
     "title": "Chips",
     "category": "pantry",
-    "queries": ["doritos 145g", "simba chips 120g", "lays chips 120g"],
-    "match_keywords": ["doritos", "simba", "lays", "lay's", "potato chips", "corn chips", "pringles"],
-    "exclude_keywords": ["frozen", "fries", "slap chips", "chocolate", "cookie", "baking", "oven"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Simba", "aliases": ["simba", "nik naks", "niknaks"], "partner_feed": null },
+      { "name": "Doritos", "aliases": ["doritos"], "partner_feed": null },
+      { "name": "Lay's", "aliases": ["lay's", "lays"], "partner_feed": null },
+      { "name": "Pringles", "aliases": ["pringles"], "partner_feed": null },
+      { "name": "Willards", "aliases": ["willards"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["simba chips 120g", "doritos 145g", "lays chips 120g", "pringles 100g", "willards chips 125g"],
+    "match_keywords": ["doritos", "simba", "nik naks", "niknaks", "lays", "lay's", "potato chips", "corn chips", "pringles", "willards", "crisps"],
+    "exclude_keywords": ["frozen", "fries", "slap chips", "chocolate", "cookie", "baking", "oven", "dip", "salsa"],
     "allowed_units": ["g"],
     "min_qty_base": 80,
     "max_qty_base": 300
   },
   {
-    "slug": "cooking-oil",
-    "title": "Cooking Oil",
-    "category": "pantry",
-    "queries": ["sunfoil sunflower oil 2l", "excella sunflower oil 2l", "canola oil 2l"],
-    "match_keywords": ["sunflower oil", "canola oil"],
-    "exclude_keywords": ["olive", "avocado", "coconut", "spray", "hair", "body", "skincare", "massage", "cuticle", "essential oil"],
-    "allowed_units": ["l", "ml"],
-    "min_qty_base": 750,
-    "max_qty_base": 5000
-  },
-  {
-    "slug": "parboiled-rice",
-    "title": "Parboiled Rice",
-    "category": "pantry",
-    "queries": ["tastic parboiled rice 2kg", "spekko rice 2kg"],
-    "match_keywords": ["parboiled rice", "long grain rice", "tastic rice", "spekko"],
-    "exclude_keywords": ["krispies", "cereal", "cake", "cakes", "cracker", "crackers", "pudding", "vinegar", "noodle", "milk"],
-    "allowed_units": ["g", "kg"],
-    "min_qty_base": 500,
-    "max_qty_base": 10000
-  },
-  {
     "slug": "peanut-butter",
     "title": "Peanut Butter",
     "category": "pantry",
-    "queries": ["black cat smooth peanut butter 400g", "yum yum peanut butter 400g", "woolworths peanut butter 400g"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Black Cat", "aliases": ["black cat"], "partner_feed": null },
+      { "name": "Yum Yum", "aliases": ["yum yum"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["black cat smooth peanut butter 400g", "yum yum peanut butter 400g", "black cat peanut butter 800g", "woolworths peanut butter 400g"],
     "match_keywords": ["peanut butter"],
     "exclude_keywords": ["cup", "cups", "reese", "bar", "bars", "oat", "oats", "jungle", "biscuit", "cookie", "chocolate", "wafer", "shake", "protein", "cereal", "porridge", "ice cream", "pretzel", "popcorn", "dog", "treat"],
     "allowed_units": ["g", "kg"],
@@ -77,10 +148,52 @@
     "max_qty_base": 1200
   },
   {
+    "slug": "cooking-oil",
+    "title": "Cooking Oil",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Sunfoil", "aliases": ["sunfoil"], "partner_feed": null },
+      { "name": "Excella", "aliases": ["excella"], "partner_feed": null },
+      { "name": "B-Well", "aliases": ["b-well", "bwell"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["sunfoil sunflower oil 2l", "excella sunflower oil 2l", "b-well canola oil 2l", "woolworths sunflower oil 2l"],
+    "match_keywords": ["sunflower oil", "canola oil"],
+    "exclude_keywords": ["olive", "avocado", "coconut", "spray", "hair", "body", "skincare", "massage", "cuticle", "essential oil"],
+    "allowed_units": ["l", "ml"],
+    "min_qty_base": 700,
+    "max_qty_base": 5000
+  },
+  {
+    "slug": "parboiled-rice",
+    "title": "Parboiled Rice",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Tastic", "aliases": ["tastic"], "partner_feed": null },
+      { "name": "Spekko", "aliases": ["spekko"], "partner_feed": null },
+      { "name": "Aunt Caroline", "aliases": ["aunt caroline"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["tastic parboiled rice 2kg", "spekko rice 2kg", "aunt caroline rice 2kg", "tastic rice 5kg"],
+    "match_keywords": ["parboiled rice", "long grain rice", "tastic rice", "spekko", "aunt caroline"],
+    "exclude_keywords": ["krispies", "cereal", "cake", "cakes", "cracker", "crackers", "pudding", "vinegar", "noodle", "milk"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 500,
+    "max_qty_base": 10000
+  },
+  {
     "slug": "baked-beans",
     "title": "Baked Beans",
     "category": "pantry",
-    "queries": ["koo baked beans 400g", "koo baked beans 410g", "woolworths baked beans 400g"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Koo", "aliases": ["koo"], "partner_feed": null },
+      { "name": "Rhodes", "aliases": ["rhodes"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["koo baked beans 400g", "koo baked beans 410g", "rhodes baked beans 410g", "woolworths baked beans 400g"],
     "match_keywords": ["baked beans"],
     "exclude_keywords": ["coffee", "jelly", "green", "kidney", "butter beans", "sugar beans"],
     "allowed_units": ["g"],
@@ -88,33 +201,290 @@
     "max_qty_base": 500
   },
   {
+    "slug": "maize-meal",
+    "title": "Maize Meal",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "White Star", "aliases": ["white star"], "partner_feed": null },
+      { "name": "Iwisa", "aliases": ["iwisa"], "partner_feed": null },
+      { "name": "Ace", "aliases": ["ace"], "partner_feed": null },
+      { "name": "Nyala", "aliases": ["nyala"], "partner_feed": null }
+    ],
+    "queries": ["white star super maize meal 5kg", "iwisa maize meal 5kg", "ace maize meal 2.5kg", "nyala maize meal 5kg"],
+    "match_keywords": ["maize meal", "super maize"],
+    "exclude_keywords": ["porridge", "instant", "samp", "flour", "muffin", "bread"],
+    "allowed_units": ["kg", "g"],
+    "min_qty_base": 2000,
+    "max_qty_base": 12500
+  },
+  {
+    "slug": "white-sugar",
+    "title": "White Sugar",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Selati", "aliases": ["selati"], "partner_feed": null },
+      { "name": "Huletts", "aliases": ["huletts"], "partner_feed": null },
+      { "name": "Illovo", "aliases": ["illovo"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["selati white sugar 2.5kg", "huletts white sugar 2.5kg", "illovo white sugar 2.5kg", "woolworths white sugar 2kg"],
+    "match_keywords": ["white sugar"],
+    "exclude_keywords": ["icing", "castor", "brown", "treacle", "demerara", "cube", "cubes", "sachet", "sachets", "sweetener", "stevia", "scrub", "free"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 900,
+    "max_qty_base": 5000
+  },
+  {
+    "slug": "pasta",
+    "title": "Pasta",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Fatti's & Moni's", "aliases": ["fatti's & moni's", "fattis & monis", "fattis and monis", "fatti's"], "partner_feed": null },
+      { "name": "Polana", "aliases": ["polana"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["fattis and monis spaghetti 500g", "fattis and monis macaroni 500g", "polana macaroni 500g", "woolworths spaghetti 500g"],
+    "match_keywords": ["spaghetti", "macaroni", "penne", "fusilli", "pasta"],
+    "exclude_keywords": ["sauce", "bake", "seasoning", "soup", "salad", "noodle", "lasagne", "can", "canned", "frozen", "ready meal", "fresh"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 400,
+    "max_qty_base": 1500
+  },
+  {
+    "slug": "breakfast-cereal-oats",
+    "title": "Breakfast Cereal & Oats",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Kellogg's", "aliases": ["kellogg's", "kelloggs", "coco pops", "rice krispies", "corn flakes"], "partner_feed": null },
+      { "name": "Weet-Bix", "aliases": ["weet-bix", "weetbix"], "partner_feed": null },
+      { "name": "Jungle Oats", "aliases": ["jungle oats", "jungle"], "partner_feed": null },
+      { "name": "Bokomo", "aliases": ["bokomo", "pronutro"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["kelloggs coco pops 350g", "kelloggs rice krispies 400g", "kelloggs corn flakes 500g", "weet-bix 450g", "jungle oats 1kg", "bokomo cereal"],
+    "match_keywords": ["coco pops", "rice krispies", "corn flakes", "weet-bix", "weetbix", "jungle oats", "rolled oats", "cereal", "pronutro"],
+    "exclude_keywords": ["bar", "bars", "biscuit", "cookie", "shake", "drink", "milk", "treat", "treats", "yoghurt", "baby"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 300,
+    "max_qty_base": 1500
+  },
+  {
+    "slug": "mayonnaise",
+    "title": "Mayonnaise",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Crosse & Blackwell", "aliases": ["crosse & blackwell", "crosse and blackwell"], "partner_feed": null },
+      { "name": "Nola", "aliases": ["nola"], "partner_feed": null },
+      { "name": "Hellmann's", "aliases": ["hellmann's", "hellmanns"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["crosse and blackwell mayonnaise 750g", "nola mayonnaise 750g", "hellmanns mayonnaise 400g"],
+    "match_keywords": ["mayonnaise", "mayo"],
+    "exclude_keywords": ["sachet", "tuna", "chicken", "potato", "salad", "chips", "dip", "sauce", "sandwich"],
+    "allowed_units": ["g", "kg", "ml", "l"],
+    "min_qty_base": 350,
+    "max_qty_base": 1500
+  },
+  {
+    "slug": "tomato-sauce",
+    "title": "Tomato Sauce",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "All Gold", "aliases": ["all gold"], "partner_feed": null },
+      { "name": "Wellington's", "aliases": ["wellington's", "wellingtons"], "partner_feed": null },
+      { "name": "Heinz", "aliases": ["heinz"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["all gold tomato sauce 700ml", "wellingtons tomato sauce 700ml", "heinz tomato ketchup 570g"],
+    "match_keywords": ["tomato sauce", "tomato ketchup"],
+    "exclude_keywords": ["pasta", "pilchard", "baked beans", "chips", "sachet", "paste", "puree", "soup"],
+    "allowed_units": ["ml", "l", "g"],
+    "min_qty_base": 350,
+    "max_qty_base": 1200
+  },
+  {
+    "slug": "flour",
+    "title": "Cake & Bread Flour",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Sasko", "aliases": ["sasko"], "partner_feed": null },
+      { "name": "Snowflake", "aliases": ["snowflake"], "partner_feed": null },
+      { "name": "Golden Cloud", "aliases": ["golden cloud"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["sasko cake flour 2.5kg", "snowflake cake flour 2.5kg", "golden cloud cake flour 2.5kg", "sasko white bread flour 2.5kg"],
+    "match_keywords": ["cake flour", "bread flour", "wheat flour"],
+    "exclude_keywords": ["mix", "muffin", "pancake", "scone", "premix", "almond", "coconut", "rice flour", "corn flour"],
+    "allowed_units": ["kg", "g"],
+    "min_qty_base": 900,
+    "max_qty_base": 5000
+  },
+  {
+    "slug": "canned-pilchards",
+    "title": "Canned Pilchards",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Lucky Star", "aliases": ["lucky star"], "partner_feed": null },
+      { "name": "Glenryck", "aliases": ["glenryck"], "partner_feed": null },
+      { "name": "Saldanha", "aliases": ["saldanha"], "partner_feed": null }
+    ],
+    "queries": ["lucky star pilchards 400g", "glenryck pilchards 400g", "saldanha pilchards 400g"],
+    "match_keywords": ["pilchard", "pilchards"],
+    "exclude_keywords": ["cat", "dog", "pet", "tuna", "sardine"],
+    "allowed_units": ["g"],
+    "min_qty_base": 150,
+    "max_qty_base": 500
+  },
+  {
+    "slug": "canned-tuna",
+    "title": "Canned Tuna",
+    "category": "pantry",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "John West", "aliases": ["john west"], "partner_feed": null },
+      { "name": "Lucky Star", "aliases": ["lucky star"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["john west tuna 170g", "lucky star shredded tuna 170g", "woolworths tuna 170g"],
+    "match_keywords": ["tuna"],
+    "exclude_keywords": ["cat", "dog", "pet", "salad", "sandwich", "mayo", "pasta", "steak", "sushi", "melt"],
+    "allowed_units": ["g"],
+    "min_qty_base": 120,
+    "max_qty_base": 250
+  },
+  {
+    "slug": "soft-drinks",
+    "title": "Soft Drinks",
+    "category": "beverages",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Coca-Cola", "aliases": ["coca-cola", "coca cola", "coke"], "partner_feed": null },
+      { "name": "Pepsi", "aliases": ["pepsi"], "partner_feed": null },
+      { "name": "Fanta", "aliases": ["fanta"], "partner_feed": null },
+      { "name": "Sprite", "aliases": ["sprite"], "partner_feed": null },
+      { "name": "Stoney", "aliases": ["stoney"], "partner_feed": null },
+      { "name": "Sparletta", "aliases": ["sparletta", "creme soda", "crème soda"], "partner_feed": null },
+      { "name": "Schweppes", "aliases": ["schweppes"], "partner_feed": null }
+    ],
+    "queries": ["coca-cola 2l", "coca-cola 6 x 300ml", "pepsi 2l", "fanta orange 2l", "sprite 2l", "stoney 2l", "sparletta 2l", "schweppes 1l"],
+    "match_keywords": ["coca-cola", "coca cola", "coke", "pepsi", "fanta", "sprite", "stoney", "sparletta", "schweppes"],
+    "exclude_keywords": ["ice cream", "sweet", "candy", "gummy", "lip", "balm", "glass", "shirt", "cup", "ice"],
+    "allowed_units": ["l", "ml"],
+    "min_qty_base": 1000,
+    "max_qty_base": 4000
+  },
+  {
     "slug": "instant-coffee",
     "title": "Instant Coffee",
     "category": "beverages",
-    "queries": ["jacobs kronung instant coffee 200g", "nescafe classic 200g", "nescafe gold 200g"],
-    "match_keywords": ["instant coffee", "jacobs kronung", "jacobs krönung", "nescafe classic", "nescafe gold"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Jacobs Krönung", "aliases": ["jacobs", "jacobs kronung", "jacobs krönung"], "partner_feed": null },
+      { "name": "Nescafe", "aliases": ["nescafe", "nescafé"], "partner_feed": null },
+      { "name": "Douwe Egberts", "aliases": ["douwe egberts"], "partner_feed": null },
+      { "name": "Ricoffy", "aliases": ["ricoffy"], "partner_feed": null },
+      { "name": "Frisco", "aliases": ["frisco"], "partner_feed": null }
+    ],
+    "queries": ["jacobs kronung instant coffee 200g", "nescafe classic 200g", "ricoffy 750g", "ricoffy 500g", "frisco 500g", "douwe egberts 200g"],
+    "match_keywords": ["instant coffee", "jacobs kronung", "jacobs krönung", "nescafe classic", "nescafe gold", "douwe egberts", "ricoffy", "frisco"],
     "exclude_keywords": ["capsule", "pod", "pods", "bean", "beans", "ground", "filter", "ice", "iced", "sachet", "3-in-1", "cappuccino", "latte", "cake"],
-    "allowed_units": ["g"],
+    "allowed_units": ["g", "kg"],
     "min_qty_base": 100,
-    "max_qty_base": 500
+    "max_qty_base": 1000
   },
   {
     "slug": "100-orange-juice",
     "title": "100% Orange Juice",
     "category": "beverages",
-    "queries": ["liqui-fruit orange juice 1l", "rhodes orange juice 1l", "woolworths orange juice 1l"],
-    "match_keywords": ["orange juice", "orange fruit juice", "orange  fruit juice", "orange and mango fruit juice", "mango orange"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Liqui-Fruit", "aliases": ["liqui-fruit", "liquifruit"], "partner_feed": null },
+      { "name": "Rhodes", "aliases": ["rhodes"], "partner_feed": null },
+      { "name": "Ceres", "aliases": ["ceres"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["liqui-fruit orange juice 1l", "rhodes orange juice 1l", "ceres orange juice 1l", "woolworths orange juice 1l"],
+    "match_keywords": ["orange juice", "orange fruit juice", "orange and mango fruit juice", "mango orange"],
     "exclude_keywords": ["squash", "oros", "fanta", "sparkling", "soda", "concentrate", "cordial", "200 ml", "200ml"],
     "allowed_units": ["l", "ml"],
     "min_qty_base": 1000,
     "max_qty_base": 2500
   },
   {
+    "slug": "rooibos-tea",
+    "title": "Rooibos Tea",
+    "category": "beverages",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Freshpak", "aliases": ["freshpak"], "partner_feed": null },
+      { "name": "Laager", "aliases": ["laager"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["freshpak rooibos tea 80", "laager rooibos tea 80", "woolworths rooibos tea 40"],
+    "match_keywords": ["rooibos"],
+    "exclude_keywords": ["ice tea", "iced tea", "hand", "cream", "lotion", "soap", "shampoo", "body", "cappuccino", "latte", "espresso", "baby"],
+    "allowed_units": ["each", "g"],
+    "min_qty_base": 20,
+    "max_qty_base": 250
+  },
+  {
+    "slug": "black-tea",
+    "title": "Black Tea",
+    "category": "beverages",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Five Roses", "aliases": ["five roses"], "partner_feed": null },
+      { "name": "Joko", "aliases": ["joko"], "partner_feed": null },
+      { "name": "Glen", "aliases": ["glen"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["five roses ceylon tea 102", "joko tea 100", "glen tea 100", "woolworths ceylon tea 100"],
+    "match_keywords": ["five roses", "joko tea", "glen tea", "ceylon tea", "black tea", "tagless teabags", "tea bags"],
+    "exclude_keywords": ["rooibos", "green tea", "herbal", "chamomile", "ice tea", "iced tea", "biscuit", "cup"],
+    "allowed_units": ["each", "g"],
+    "min_qty_base": 20,
+    "max_qty_base": 300
+  },
+  {
+    "slug": "bottled-water",
+    "title": "Bottled Water",
+    "category": "beverages",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Valpré", "aliases": ["valpré", "valpre"], "partner_feed": null },
+      { "name": "Bonaqua", "aliases": ["bonaqua"], "partner_feed": null },
+      { "name": "aQuellé", "aliases": ["aquellé", "aquelle"], "partner_feed": null },
+      { "name": "Thirsti", "aliases": ["thirsti", "thirsty"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["valpre still water 6 x 500ml", "bonaqua water 6 x 500ml", "aquelle still water 6 x 1.5l", "thirsti still water 5l", "woolworths still water 6 x 1.5l"],
+    "match_keywords": ["still water", "spring water", "mineral water", "sparkling water", "water"],
+    "exclude_keywords": ["flavoured", "vitamin", "coconut", "micellar", "tonic", "soda water", "bottle", "flask", "filter", "jug", "dispenser", "wiper", "bath"],
+    "allowed_units": ["l", "ml"],
+    "min_qty_base": 1500,
+    "max_qty_base": 12000
+  },
+  {
     "slug": "lunchbox-juice-packs",
     "title": "Lunchbox Juice Packs",
     "category": "lunchbox",
-    "queries": ["liqui-fruit juice 6 x 200ml", "rhodes fruit juice 6 x 200ml", "woolworths fruit juice 6 x 200ml"],
-    "match_keywords": ["fruit juice", "liqui-fruit", "rhodes"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Liqui-Fruit", "aliases": ["liqui-fruit", "liquifruit"], "partner_feed": null },
+      { "name": "Rhodes", "aliases": ["rhodes"], "partner_feed": null },
+      { "name": "Ceres", "aliases": ["ceres"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["liqui-fruit juice 6 x 200ml", "rhodes fruit juice 6 x 200ml", "ceres fruit juice 6 x 200ml", "woolworths fruit juice 6 x 200ml"],
+    "match_keywords": ["fruit juice", "liqui-fruit", "rhodes", "ceres"],
     "exclude_keywords": ["squash", "oros", "sparkling", "soda", "concentrate", "1 l", "1l", "1.5 l", "2 l"],
     "allowed_units": ["l", "ml"],
     "min_qty_base": 180,
@@ -124,9 +494,14 @@
     "slug": "lunchbox-biscuits",
     "title": "Lunchbox Biscuits",
     "category": "lunchbox",
-    "queries": ["bakers tennis biscuits 200g", "bakers marie biscuits 200g", "bakers eet sum mor 200g"],
-    "match_keywords": ["tennis biscuits", "marie biscuits", "eet sum mor", "eet-sum-mor", "romany creams", "choc-kits"],
-    "exclude_keywords": ["dog", "pet", "cat", "baby", "teething", "rusk"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Bakers", "aliases": ["bakers", "mini cheddars", "mini tennis", "mini marie", "blue label marie", "eet sum mor", "eet-sum-mor", "romany creams", "choc-kits", "tennis biscuits"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["bakers mini cheddars", "bakers mini tennis biscuits", "bakers mini marie", "bakers blue label marie 200g", "bakers tennis biscuits 200g", "bakers eet sum mor 200g", "bakers romany creams 200g"],
+    "match_keywords": ["mini cheddars", "mini tennis", "mini marie", "blue label marie", "tennis biscuits", "marie biscuits", "eet sum mor", "eet-sum-mor", "romany creams", "choc-kits", "cheddar biscuits"],
+    "exclude_keywords": ["dog", "pet", "cat", "baby", "teething", "rusk", "cake"],
     "allowed_units": ["g"],
     "min_qty_base": 100,
     "max_qty_base": 500
@@ -135,7 +510,14 @@
     "slug": "lunchbox-yoghurt",
     "title": "Lunchbox Yoghurt",
     "category": "lunchbox",
-    "queries": ["danone nutriday yoghurt 6 x 100g", "clover yoghurt 6 x 100g", "woolworths yoghurt 6 x 100g"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Danone", "aliases": ["danone", "nutriday"], "partner_feed": null },
+      { "name": "Clover", "aliases": ["clover"], "partner_feed": null },
+      { "name": "Parmalat", "aliases": ["parmalat"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["danone nutriday yoghurt 6 x 100g", "clover yoghurt 6 x 100g", "parmalat yoghurt 6 x 100g", "woolworths yoghurt 6 x 100g"],
     "match_keywords": ["yoghurt", "yogurt", "nutriday"],
     "exclude_keywords": ["coated", "raisin", "bar", "biscuit", "muesli", "frozen", "ice cream", "1 kg", "1kg"],
     "allowed_units": ["g", "kg"],
@@ -143,10 +525,70 @@
     "max_qty_base": 700
   },
   {
+    "slug": "frozen-chicken-portions",
+    "title": "Frozen Chicken Portions",
+    "category": "frozen",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Rainbow", "aliases": ["rainbow"], "partner_feed": null },
+      { "name": "Country Fair", "aliases": ["country fair"], "partner_feed": null },
+      { "name": "Goldi", "aliases": ["goldi"], "partner_feed": null },
+      { "name": "Farmer Brown", "aliases": ["farmer brown"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["rainbow iqf chicken portions 2kg", "country fair frozen chicken 2kg", "goldi frozen chicken 2kg", "farmer brown iqf chicken 2kg"],
+    "match_keywords": ["iqf chicken", "chicken portions", "mixed portions", "individually quick frozen chicken"],
+    "exclude_keywords": ["pie", "pies", "nugget", "nuggets", "burger", "strip", "strips", "popcorn", "soup", "stock", "dog", "cat", "pet", "polony", "viennas"],
+    "allowed_units": ["kg", "g"],
+    "min_qty_base": 1200,
+    "max_qty_base": 6000
+  },
+  {
+    "slug": "frozen-oven-chips",
+    "title": "Frozen Oven Chips",
+    "category": "frozen",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "McCain", "aliases": ["mccain"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["mccain oven chips 1kg", "mccain slaps chips 1kg", "woolworths frozen oven chips 1kg"],
+    "match_keywords": ["oven chips", "slap chips", "straight cut chips", "crinkle cut chips", "crispy oven chips", "french fries"],
+    "exclude_keywords": ["potato chips", "corn chips", "simba", "lays", "doritos", "chocolate", "baking"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 700,
+    "max_qty_base": 2500
+  },
+  {
+    "slug": "frozen-mixed-veg",
+    "title": "Frozen Mixed Veg",
+    "category": "frozen",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "McCain", "aliases": ["mccain"], "partner_feed": null },
+      { "name": "Nature's Garden", "aliases": ["nature's garden", "natures garden"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["mccain mixed vegetables 1kg", "natures garden mixed veg 1kg", "woolworths mixed vegetables 1kg"],
+    "match_keywords": ["mixed veg", "mixed vegetables", "garden mix", "stir fry", "country mix"],
+    "exclude_keywords": ["soup", "pie", "sauce", "seasoning", "canned", "fresh", "salad"],
+    "allowed_units": ["g", "kg"],
+    "min_qty_base": 400,
+    "max_qty_base": 1500
+  },
+  {
     "slug": "washing-powder",
     "title": "Washing Powder",
     "category": "household",
-    "queries": ["omo washing powder 2kg", "ariel washing powder 2kg", "sunlight washing powder 2kg", "maq washing powder 2kg"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "OMO", "aliases": ["omo"], "partner_feed": null },
+      { "name": "Ariel", "aliases": ["ariel"], "partner_feed": null },
+      { "name": "Sunlight", "aliases": ["sunlight"], "partner_feed": null },
+      { "name": "MAQ", "aliases": ["maq"], "partner_feed": null },
+      { "name": "Surf", "aliases": ["surf"], "partner_feed": null }
+    ],
+    "queries": ["omo washing powder 2kg", "ariel washing powder 2kg", "sunlight washing powder 2kg", "maq washing powder 2kg", "surf washing powder 2kg"],
     "match_keywords": ["washing powder", "auto washing powder", "hand washing powder"],
     "exclude_keywords": ["bar soap", "laundry bar", "liquid", "capsule", "pod", "softener", "bleach", "dish"],
     "allowed_units": ["kg", "g"],
@@ -157,11 +599,142 @@
     "slug": "toilet-paper",
     "title": "Toilet Paper",
     "category": "household",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Baby Soft", "aliases": ["baby soft"], "partner_feed": null },
+      { "name": "Twinsaver", "aliases": ["twinsaver"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
     "queries": ["baby soft 2-ply toilet paper 18", "baby soft toilet paper 9", "twinsaver 2-ply toilet paper 18", "woolworths 2 ply toilet paper 18"],
     "match_keywords": ["toilet paper", "toilet tissue"],
     "exclude_keywords": ["wipes", "wet", "kitchen", "towel", "facial", "serviette", "napkin", "cleaner", "duck", "bleach"],
     "allowed_units": ["each"],
     "min_qty_base": 9,
     "max_qty_base": 24
+  },
+  {
+    "slug": "dishwashing-liquid",
+    "title": "Dishwashing Liquid",
+    "category": "household",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Sunlight", "aliases": ["sunlight"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["sunlight dishwashing liquid 750ml", "sunlight dishwashing liquid 1.5l", "woolworths dishwashing liquid 750ml"],
+    "match_keywords": ["dishwashing liquid", "dish liquid"],
+    "exclude_keywords": ["tablet", "tablets", "dishwasher", "auto", "rinse aid", "sponge", "cloth", "powder"],
+    "allowed_units": ["ml", "l"],
+    "min_qty_base": 400,
+    "max_qty_base": 2000
+  },
+  {
+    "slug": "bleach-toilet-cleaners",
+    "title": "Bleach & Toilet Cleaners",
+    "category": "household",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Domestos", "aliases": ["domestos"], "partner_feed": null },
+      { "name": "Jik", "aliases": ["jik"], "partner_feed": null },
+      { "name": "Harpic", "aliases": ["harpic"], "partner_feed": null },
+      { "name": "Duck", "aliases": ["duck"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["domestos bleach 750ml", "domestos 1.5l", "jik bleach 750ml", "harpic toilet cleaner 750ml", "duck toilet cleaner 750ml"],
+    "match_keywords": ["bleach", "toilet cleaner", "domestos", "jik", "harpic", "thick bleach"],
+    "exclude_keywords": ["rim block", "blocks", "fresh disc", "hair", "laundry powder", "wipes", "brush", "paper"],
+    "allowed_units": ["ml", "l"],
+    "min_qty_base": 500,
+    "max_qty_base": 3500
+  },
+  {
+    "slug": "fabric-softener",
+    "title": "Fabric Softener",
+    "category": "household",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Sta-Soft", "aliases": ["sta-soft", "stasoft"], "partner_feed": null },
+      { "name": "Comfort", "aliases": ["comfort"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["sta-soft fabric softener 2l", "sta-soft refill 500ml", "comfort fabric softener 2l", "woolworths fabric softener 2l"],
+    "match_keywords": ["fabric softener", "sta-soft", "stasoft"],
+    "exclude_keywords": ["sheets", "washing powder", "dish", "spray", "bleach"],
+    "allowed_units": ["ml", "l"],
+    "min_qty_base": 400,
+    "max_qty_base": 3500
+  },
+  {
+    "slug": "refuse-bags",
+    "title": "Refuse Bags",
+    "category": "household",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Tuffy", "aliases": ["tuffy"], "partner_feed": null },
+      { "name": "Glad", "aliases": ["glad"], "partner_feed": null },
+      { "name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": null }
+    ],
+    "queries": ["tuffy refuse bags 20", "glad refuse bags 20", "woolworths refuse bags 20"],
+    "match_keywords": ["refuse bag", "refuse bags", "bin bag", "bin bags", "trash bag"],
+    "exclude_keywords": ["bin", "pedal", "freezer", "zip", "sandwich", "dog", "poop", "nappy"],
+    "allowed_units": ["each"],
+    "min_qty_base": 10,
+    "max_qty_base": 60
+  },
+  {
+    "slug": "toothpaste",
+    "title": "Toothpaste",
+    "category": "personal-care",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Colgate", "aliases": ["colgate"], "partner_feed": null },
+      { "name": "Aquafresh", "aliases": ["aquafresh"], "partner_feed": null },
+      { "name": "Sensodyne", "aliases": ["sensodyne"], "partner_feed": null },
+      { "name": "Close-Up", "aliases": ["close-up", "closeup", "close up"], "partner_feed": null }
+    ],
+    "queries": ["colgate toothpaste 100ml", "aquafresh toothpaste 100ml", "sensodyne toothpaste 75ml", "close-up toothpaste 100ml"],
+    "match_keywords": ["toothpaste"],
+    "exclude_keywords": ["toothbrush", "mouthwash", "floss", "kids", "junior", "baby", "whitening strip"],
+    "allowed_units": ["ml", "g"],
+    "min_qty_base": 60,
+    "max_qty_base": 250
+  },
+  {
+    "slug": "bath-soap-body-wash",
+    "title": "Bath Soap & Body Wash",
+    "category": "personal-care",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Dettol", "aliases": ["dettol"], "partner_feed": null },
+      { "name": "Protex", "aliases": ["protex"], "partner_feed": null },
+      { "name": "Lifebuoy", "aliases": ["lifebuoy"], "partner_feed": null },
+      { "name": "Dove", "aliases": ["dove"], "partner_feed": null },
+      { "name": "Lux", "aliases": ["lux"], "partner_feed": null },
+      { "name": "Nivea", "aliases": ["nivea"], "partner_feed": null }
+    ],
+    "queries": ["dettol soap 175g", "protex soap 4 x 175g", "lifebuoy soap 175g", "dove body wash 500ml", "lux soap 175g", "nivea shower gel 500ml"],
+    "match_keywords": ["soap", "body wash", "shower gel", "shower cream"],
+    "exclude_keywords": ["dish", "laundry", "washing", "hand wash", "liquid hand", "antiseptic liquid", "deodorant", "roll-on", "lotion", "cream", "shampoo"],
+    "allowed_units": ["g", "kg", "ml", "l"],
+    "min_qty_base": 150,
+    "max_qty_base": 1000
+  },
+  {
+    "slug": "deodorant-roll-on",
+    "title": "Deodorant & Roll-On",
+    "category": "personal-care",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "allowed_brands": [
+      { "name": "Nivea", "aliases": ["nivea"], "partner_feed": null },
+      { "name": "Shield", "aliases": ["shield"], "partner_feed": null },
+      { "name": "Dove", "aliases": ["dove"], "partner_feed": null },
+      { "name": "Rexona", "aliases": ["rexona"], "partner_feed": null }
+    ],
+    "queries": ["nivea roll on 50ml", "shield roll on 50ml", "dove deodorant 150ml", "rexona deodorant 150ml"],
+    "match_keywords": ["roll on", "roll-on", "deodorant", "antiperspirant"],
+    "exclude_keywords": ["soap", "shower", "body wash", "lotion", "cream", "lip", "face", "shave", "gift set"],
+    "allowed_units": ["ml"],
+    "min_qty_base": 40,
+    "max_qty_base": 250
   }
 ]

@@ -9,102 +9,72 @@ Use this document to bring any new chat or collaborator up to speed immediately.
 - **Firebase Console (Dealr):** https://console.firebase.google.com/project/abe-beauty-sa/overview
   - Project ID: `abe-beauty-sa` (100% isolated from the separate Abe Beauty project `abe-beauty-sa-6cc5a`)
   - Web App ID: `1:554349817608:web:a72b0154767e6c0d30c6bd` (`web/.env.local` configured locally, gitignored)
-- **One-click Google Colab notebook:** https://colab.research.google.com/github/simmico/dealr/blob/main/colab/weekly_deal_pipeline.ipynb
+  - Cloud Firestore: **LIVE** in `africa-south1` (Johannesburg), Production mode, with `firestore.rules` and `firestore.indexes.json` deployed.
+  - Firebase Admin SDK key: stored locally outside the repo at `C:\Key\Dealr\abe-beauty-sa-firebase-adminsdk-fbsvc-8bebf1c566.json` (NEVER print, log, or commit) and encrypted in GitHub Actions secret `FIREBASE_SERVICE_ACCOUNT_JSON`.
+- **Google Colab & Colab MCP:**
+  - Notebook: https://colab.research.google.com/github/simmico/dealr/blob/main/colab/weekly_deal_pipeline.ipynb
+  - Runbook: `colab/COLAB_RUNBOOK.md`
+  - `colab-mcp` (`googlecolab/colab-mcp`) is installed globally in `C:\Users\USER\.gemini\config\mcp_config.json` via `uvx` so Antigravity can connect directly to the user's Google Colab account (~400 Compute Units).
 - **Google Stitch visual design canvas:** https://stitch.google.com/projects/18384962966403296030
-- **Locale & currency defaults:** South Africa (`ZAR`, `en-ZA`, weekly schedule in `SAST / UTC+2`)
+- **Locale & currency defaults:** South Africa (`ZAR`, `en-ZA`, `SAST / UTC+2`)
 
-## 2. Product Concept & Business Model
-- **Free, ad-free, no-account South African grocery comparison and shopping list web app.**
-- **Browsing flow:**
-  1. **3-Beat Scrolltide Landing Page (`/`)**: Unfolding *Full Cream Milk · 2 L* comparison -> scroll-drawn 3-step hairline path -> `Start saving` CTA (plus one-click `Daily essentials` and `This time it's... Back to School` buttons always visible in the top nav).
-  2. **Daily Essentials**: Pre-defined South African staples (`contracts/daily_essentials.json`) with prominent search bar (supports brand search like `doritos` -> auto-selects `Doritos` on the `Chips` page), dynamic categories, sort controls, and a `Verified drops` toggle switch.
-  3. **Gliding Staple Detail Page (`StapleDetailView.tsx`)**: Live breadcrumb (`Daily essentials > Chips > Doritos`), brand tabs (`All brands`, `Doritos`, `Lay's`, `Simba`, `Woolworths`), option/size tiles (`1 L`, `2 L`, `6 x 1 L`), and store comparison rows right on the page (no compare popup).
-  4. **Seasonal Spotlight (`This time it's... <Title>`)**: Admin-controlled via `contracts/active_spotlight.json` (currently `Back to School`, later `Januworry`, `Valentine's Day`, `Easter`, etc.) and populated by its own dedicated scraper (`scrapers/run_spotlight.py`). No public campaign switcher tabs.
-  5. **Store-Grouped Shopping List (`ShoppingListModal.tsx`)**: The **only** popup in the app. Saved in `localStorage` (no accounts), automatically grouped by retailer with per-store subtotals, tick-off boxes, quantity steppers, delete, `+ Add more items` in the header, and `Clear list` + `Copy` + `Share` + `Download PDF` in the footer.
+## 2. Product Concept, UX & Business Model
+- **Free, ad-free, no-account South African grocery & seasonal stationery comparison + shopping list web app.**
+- **Current Browsing Flow & UX Decisions (Locked In):**
+  1. **3-Beat Scrolltide Landing Page (`/`):** Unfolding *Full Cream Milk · 2 L* comparison -> scroll-drawn 3-step hairline path -> `Start saving` CTA (plus `Daily essentials` and `This time it's... Back to School` buttons always visible in the top nav).
+  2. **Real Browser URL Routing (`web/src/App.tsx`):** Synced via `history.pushState` / `popstate` (`/`, `/groceries`, `/groceries/:slug`, `/spotlight`, `/spotlight/:slug`) so PC and mobile browser Back/Forward buttons work natively and links are shareable.
+  3. **Daily Essentials (`/groceries`):** 15 curated South African staples across 5 categories (`Dairy & eggs`, `Pantry`, `Lunchbox`, `Beverages`, `Household`). Prominent search bar (supports brand search like `doritos` -> auto-selects `Doritos` on `Chips`) + clean Category tabs only (`Verified drops` toggle, sort buttons, and `R/kg` unit prices were intentionally removed to keep the UI calm and uncluttered).
+  4. **Gliding Staple Detail Page (`StapleDetailView.tsx`):** Live breadcrumb (`Daily essentials > Chips > Doritos`), **brand-first tabs** (no `"All brands"` tab; defaults straight to the top brand so every comparison is 100% apples-to-apples with zero duplicate store rows), option/size tiles (`1 L`, `2 L`, `6 x 1 L`, `20 pocket`, `2 Quire (192 pg)`), and store comparison rows showing each store's exact `raw_title` + direct product URL.
+  5. **Seasonal Spotlight (`/spotlight` -> `This time it's... Back to School`):** Admin-controlled via `contracts/active_spotlight.json`. **100% school stationery & school gear** (lunchbox foods moved to Daily Essentials -> `Lunchbox`). Strictly **1 card = 1 exact product type** (17 standalone cards: Flip Files, A4 Counter Books, A4 Exam Pads, Colour Pencils, Wax Crayons, HB Pencils, Erasers, Sharpeners, Glue Sticks, Ballpoint Pens, Highlighters, 30 cm Rulers, School Scissors, Maths Geometry Sets, Book Covers, Pencil Cases, School Lunchboxes).
+  6. **Cohesive Studio Product Imagery (`web/src/lib/productImages.ts`):** 13 unbranded Ink & Warm Paper (`#F6F4EF`) studio product photos live in `web/public/images/products/` (with fallback to retailer image for the remaining 9 items until generated: Instant Coffee, Cooking Oil, Parboiled Rice, Toilet Paper, A4 Counter Books, Erasers, Sharpeners, Glue Sticks, Lunchbox Biscuits, Lunchbox Yoghurt).
+  7. **Store-Grouped Shopping List (`ShoppingListModal.tsx`):** The **only** popup in the app. Saved in `localStorage` (no accounts), grouped by retailer with per-store subtotals, tick-off boxes, quantity steppers, delete, `+ Add more items`, `Clear list`, `Copy`, `Share`, and `Download PDF`.
 - **Monetisation & Purchase-Intent Tracker (`web/src/lib/intentTracker.ts`):**
   - Strictly privacy-safe and anonymous (zero user accounts, zero PII).
-  - Fires **only** when a shopper clicks **Download PDF**, **Copy**, or **Share** in `My list` (high-intent signal, zero casual-browsing noise).
-  - Writes a validated anonymous intent document to Cloud Firestore `/intent_events`:
-    - `action` (`download_pdf` | `copy` | `share`), `stores`, `items[]` (product, size, store, quantity, ZAR price), `estimated_total_zar`, `created_at`
-    - **Separate SAST time-slicing fields:** `date_sast` (`YYYY-MM-DD`), `year_month` (`YYYY-MM`), `hour_sast` (`0..23`), `day_of_week` (`Monday..Sunday`).
-  - Public clients can only `create` (schema-validated); only Firebase Admin SDK (in Colab) can `read` `/intent_events`.
-  - **Why we track separate date, month, and hour fields (B2B Monetisation Strategy):**
-    1. **Brand onboarding & listing packages:** FMCG brands (e.g. Clover, Doritos, Simba, Nulaid, Sunlight) can pay to have their product ranges tracked and benchmarked across SA retailers.
-    2. **Intent vs. actual till sales:** Brands can compare how many shoppers explicitly exported their product onto a shopping list against actual retail sales for that month (`year_month`).
-    3. **Shopping-planning time & ad attribution:** Sorting by `hour_sast` and `day_of_week` reveals when South Africans actually plan their baskets (e.g. 20:00 / 8pm or Thursday payday evenings), letting brands correlate a TV/social ad aired at 8pm with a spike in price-checks and list-adds right afterwards.
-    4. **Retailer share per brand:** Shows which store won the basket for a brand that week (e.g. 62% Pick n Pay vs 28% Woolworths) alongside the exact price difference.
-    5. **Reporting:** Can be generated on demand in Google Colab (reading `/intent_events` via Admin SDK filtered by `year_month` or brand, exporting CSV/PDF/charts).
+  - Fires **only** when a shopper clicks **Download PDF**, **Copy**, or **Share** in `My list`.
+  - Writes validated anonymous intent documents to Cloud Firestore `/intent_events` with separate SAST time-slicing fields (`date_sast`, `year_month`, `hour_sast`, `day_of_week`) for B2B brand reporting in Colab.
 
 ## 3. Strict Design System (`DESIGN_RULES.md`)
-- **Ink & Warm Paper editorial palette** (built from Stitch Option 1 layout + Aesop/Monocle restraint):
+- **Ink & Warm Paper editorial palette:**
   - Canvas `#F6F4EF`, Card `#FFFFFF`, Primary Ink & CTAs `#1A1918` (hover `#33302E`), Muted Ink `#5E5B55`, Hairline `#E4E0D8`.
-  - Semantic accents only: `Lowest` / `Verified drop` in muted green (`#2E5E4E` / `#EBF2EE`), Loyalty cards (`WRewards`, `Xtra Savings`, `Smart Shopper`, `mCard`) in warm amber (`#8A5A19` / `#F7F0E3`).
+  - Semantic accents only: `Lowest` in muted green (`#2E5E4E` / `#EBF2EE`), Loyalty cards (`WRewards`, `Xtra Savings`, `Smart Shopper`, `mCard`) in warm amber (`#8A5A19` / `#F7F0E3`).
 - **Typography:** `Playfair Display` (editorial headings) + `Plus Jakarta Sans` (UI) + `tabular-nums` on all ZAR prices and counters.
 - **Icons:** Google Material Symbols Outlined (weight `250-300`) exclusively.
 - **Rules:** Flat `1px` hairlines, zero drop shadows, zero AI gradients or glassmorphism, UK/SA English (`organise`, `colour`, `centre`), zero em-dashes in UI copy or code comments.
 
-## 4. Architecture & Repo Map
-- `contracts/`:
-  - `daily_essentials.json`: Curated SA staples & search queries (prevents niche deli clutter).
-  - `active_spotlight.json`: Single active seasonal spotlight config (`kicker`, `title`, `queries`).
-  - `python/models.py` & `ts/index.ts`: Single source of truth Pydantic v2 + TypeScript contracts.
-- `scrapers/`:
-  - `core/compliance.py`: `RobotsGuard` (`robots.txt` enforcement + polite delays).
-  - `core/browser.py`: Playwright headless Chromium fetcher (`en-ZA`, SAST, automatic anti-bot/CAPTCHA skip).
-  - `core/base.py` & `adapters/stores.py`: Store adapters + JSON-LD & DOM/attribute extractors.
-  - `run_weekly.py`: Weekly CLI (`--browser --essentials contracts/daily_essentials.json`).
-  - `run_spotlight.py`: Dedicated seasonal spotlight CLI (`--browser`).
-  - `import_csv.py`: Manual/partner CSV specials importer into the exact `PriceSnapshot` contract.
-  - `check_stores.py`: Diagnostic tool for `robots.txt` and HTTP reachability.
-- `pipeline/`:
-  - `matching.py`: Groups staple families, size variants, and multi-brand offers; excludes non-Woolworths house brands while keeping the **Woolworths house-brand exception**; strips expired promos (`promo_valid_until`).
-  - `history.py`, `qa.py`, `publish_firestore.py`, `run_local.py`.
-- `colab/weekly_deal_pipeline.ipynb`: One-click free-CPU Colab runner (pull from GitHub -> clean/match/QA -> publish to Cloud Firestore via Admin SDK).
-- `firestore.rules`, `firestore.indexes.json`, `firebase.json`: Locked-down Firebase configuration.
-- `.github/workflows/weekly-scrape.yml`: Automated Mondays `04:00 SAST` (`02:00 UTC`) Playwright run for predefined staples + active spotlight.
-- `web/`: Vite + React + TypeScript + Lenis (`Scrolltide` engine) + Firebase SDK + `jsPDF`.
+## 4. Data Guardrails & Pipeline Architecture
+- `contracts/daily_essentials.json` & `contracts/active_spotlight.json`: Strict rulebook schema enforcing `sources`, `allowed_brands` (canonical `name`, `aliases`, and `partner_feed` hook for future direct brand APIs/CSVs), `match_keywords`, `exclude_keywords`, `allowed_units`, and `min_qty_base` / `max_qty_base`. Any snapshot that cannot match an approved brand is rejected (eliminating `"Other"`).
+- `contracts/SEASONAL_PLAYBOOK.md`: Repeatable checklist for launching any new `"This time it's..."` campaign (per-season store selection, proposed products/brands/sizes, partner brand requests, QA checks, and multi-buy rules).
+- `scrapers/core/parsing.py`: Parses ZAR prices, weight/volume multipacks, multi-buy deals (`3 for R46`, `2 @ R50.00` via `parse_multibuy_deal`), and stationery sizes (`10/20/30/50 pocket`, `1-4 Quire (96-384 pg)`, `30 cm`, `12/24 pack`).
+- `pipeline/normalize.py`: `canonicalize_brand` + `match_allowed_brand` (strict allowlist resolution with longest-alias-first matching), Woolworths house-brand exception, non-Woolworths house-brand exclusion.
+- `pipeline/matching.py`: Enforces `in_stock`, `R3-R1500` bounds, 3x median outlier rejection, strict URL-to-store domain validation, per-product `sources` and `allowed_brands`, multi-buy extraction (`multibuy_qty`, `multibuy_total_zar`, `multibuy_unit_zar`), `curated_only`, and `prioritize_seasonal`.
+- `pipeline/qa.py`: Flags price/URL anomalies and optional `check_strict_brands=True` checks rejecting missing or `"Other"` brands.
+- Back to School sources intentionally exclude `woolworths`: `["waltons", "westpack", "crazystore", "stationeryonline"]`.
+- `pipeline/publish_firestore.py`: Batch writes `/products`, `/campaigns/active`, `/meta/latest`, and automatically deletes stale `/products` documents.
+- `pipeline/run_ci_publish.py`: Includes outage guard (`--min-products`), non-template `data/manual/*.csv` auto-import (`data/manual/specials.csv`), and optional `MANUAL_SHEET_CSV_URL` remote Google Sheet sync.
+- `.github/workflows/weekly-scrape.yml`: Switched to manual-backup-only (`workflow_dispatch`) per user preference for Colab-first review before publishing.
+- `tests/`: **44 unit & regression tests passing** (`pytest -v`).
 
-## 5. Live Store Scraping Status (Verified)
-- **Woolworths (`woolworths.co.za`):** Working live via Playwright (`article[data-testid='product-card']` with `data-cnstrc-item-id` GTIN, title, price, direct `/prod/_/A-...` URL, studio photos). Collected 96 daily items + 48 Back to School items cleanly.
-- **Pick n Pay (`pnp.co.za`):** Working live via Playwright (`ui-product-grid-item`, direct `/p/...` URLs, multi-buy promos, studio photos). Collected 144 daily items + 42 Back to School items cleanly.
-- **Walmart SA (`walmart.co.za`):** App-first landing page (no web store yet); publishes official weekly specials PDF (`https://www.massmart.co.za/content/dam/massmart/documents/walmart-sa-stores/walmart-catalogue/leaflet.pdf`). Use `import_csv.py` after extracting specials.
-- **Makro (`makro.co.za`):** Presents `"Are you a human?"` anti-bot check. Respected automatically; use `import_csv.py` or partner feed.
-- **Checkers (`checkers.co.za`):** Disallows category crawling in `robots.txt`. Respected automatically; use `import_csv.py` or partner feed.
-- **Amazon.co.za:** Returns HTTP `503` to non-API crawlers. Use official Amazon PA-API / Creators API or `import_csv.py`.
+## 5. Compliant Retailer Coverage (Verified in Colab, `data/discovery/SOURCE_DISCOVERY.md`)
+- **Live in Colab (7 compliant retailers, 0 `robots.txt` violations, 0 CAPTCHA bypasses):**
+  - **Grocery (3):** `woolworths` (323 snaps), `walmart_sa` (`fetch_walmart_leaflet.py` parsing official Massmart `leaflet.pdf`, 94 snaps), `spar` (22 snaps).
+  - **Stationery (4 + Woolworths):** `waltons` (664 snaps), `westpack` (128 snaps), `crazystore` (108 snaps), `stationeryonline` (104 snaps), `woolworths` (20 snaps).
+- **Local SA IP only:** `picknpay` (`pnp.co.za` returns HTTP `503` from Colab US/EU IPs, but works `200 OK` from South Africa).
+- **Skipped compliantly (use CSV/leaflet/partner feeds):** `checkers` (`403`), `shoprite` (`403`), `makro` (anti-bot), `game` (anti-bot), `pna` (`403`), `cna` (redirect loop), `amazon_za` (`503`).
+- **Live Cloud Firestore (`abe-beauty-sa`) currently holds:** 15/15 Daily Essentials (30 sizes, 49 offers) + 17/17 Back to School stationery cards (69 sizes, 148 offers), `Zero QA anomalies detected`.
 
-## 6. Common Local Commands (PowerShell)
+## 6. Common Commands (PowerShell)
 ```powershell
-# Run Python unit tests
+# Run Python unit & regression tests (44 tests)
 pytest -v
-
-# Regenerate local frontend seed catalog from fixtures
-python -m pipeline.run_local
-
-# Run live Playwright scrape for predefined staples
-python -m scrapers.run_weekly --browser --essentials contracts/daily_essentials.json --stores woolworths,picknpay
-
-# Run live Playwright scrape for active seasonal spotlight (Back to School)
-python -m scrapers.run_spotlight --browser --stores woolworths,picknpay
-
-# Import manual/partner CSV specials
-python -m scrapers.import_csv path\to\specials.csv
 
 # Run web app locally (http://localhost:5173/)
 cd web; npm run dev
 
-# Build web app for production
-cd web; npm run build
+# Build web app & deploy Firebase Hosting
+cd web; npm run build; cd ..; npx -y firebase-tools@latest deploy --only hosting --project abe-beauty-sa --non-interactive
 ```
 
-## 7. Firebase Blaze Status & Final Connection Steps
-- **Done:**
-  - `.firebaserc` linked to `abe-beauty-sa` (Dealr).
-  - Firebase Web App created (`1:554349817608:web:a72b0154767e6c0d30c6bd`) and `web/.env.local` written locally.
-  - Production frontend built and deployed live to https://abe-beauty-sa.web.app.
-- **Remaining (quick Console clicks):**
-  1. **Enable Cloud Firestore:** Open https://console.firebase.google.com/project/abe-beauty-sa/firestore -> Create database -> Location: **`africa-south1` (Johannesburg)** -> Production mode. Then run:
-     `npx -y firebase-tools@latest deploy --only firestore --project abe-beauty-sa --non-interactive`
-  2. **Link Blaze Billing & Budget Alerts:** Ensure `abe-beauty-sa` is linked to your Blaze billing account ($300 credit) with alerts at $5 / $15 / $50.
-  3. **Enable Firebase App Check:** In Firebase Console -> App Check -> register `Dealr Web` with reCAPTCHA v3, add site key to `VITE_FIREBASE_APPCHECK_SITE_KEY` in `web/.env.local`, rebuild, and redeploy Hosting.
-  4. **Connect Cloudflare Test Domain:** In Firebase Hosting -> Add custom domain -> enter your test domain -> add the 2 DNS records in Cloudflare DNS (set to **DNS only / grey cloud** so SSL verifies cleanly). Next year, add your final domain and 301-redirect the test domain.
-  5. **Publish Live Data from Colab:** Download a Firebase Admin SDK service account JSON from Project Settings -> Service Accounts, upload to Colab as `/content/firebase-service-account.json`, and run `weekly_deal_pipeline.ipynb` with `PUBLISH_TO_FIRESTORE = True`.
+## 7. Remaining Optional Polish
+1. Commit & push the latest Teamwork parsers/adapters/tests on `main` to `simmico/dealr`.
+2. Generate the remaining 9 matching `#F6F4EF` studio product images (`instant-coffee`, `cooking-oil`, `parboiled-rice`, `toilet-paper`, `a4-counter-books`, `erasers`, `sharpeners`, `glue-sticks`, `lunchbox-biscuits`, `lunchbox-yoghurt`) and add them to `web/src/lib/productImages.ts`.
+3. Firebase Console optional items: Blaze budget alerts (`$5 / $15 / $50`), Firebase App Check (`reCAPTCHA v3`), and Cloudflare custom test domain (`DNS only / grey cloud`).

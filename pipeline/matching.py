@@ -21,6 +21,11 @@ ALLOWED_STORE_DOMAINS: dict[str, tuple[str, ...]] = {
     "checkers": ("checkers.co.za", "sixty60.co.za"),
     "makro": ("makro.co.za",),
     "amazon_za": ("amazon.co.za",),
+    "spar": ("spar.co.za",),
+    "waltons": ("waltons.co.za",),
+    "stationeryonline": ("stationeryonline.co.za",),
+    "crazystore": ("crazystore.co.za",),
+    "westpack": ("westpacklifestyle.co.za",),
 }
 
 
@@ -41,12 +46,18 @@ from pipeline.history import build_history_index, compute_verified_drop
 from pipeline.normalize import (
     canonicalize_brand,
     is_woolworths_house_brand,
+    match_allowed_brand,
     normalize_category,
     normalize_staple_stem,
     should_exclude_house_brand,
     slugify,
 )
-from scrapers.core.parsing import clean_product_url, compute_unit_price, parse_pack_size
+from scrapers.core.parsing import (
+    clean_product_url,
+    compute_unit_price,
+    parse_multibuy_deal,
+    parse_pack_size,
+)
 
 
 @dataclass
@@ -63,6 +74,7 @@ class _FamilyCluster:
     staple_stem: str
     curated_title: Optional[str] = None
     curated_category: Optional[str] = None
+    allowed_brands: list[dict | str] = field(default_factory=list)
     variants: list[_VariantBucket] = field(default_factory=list)
 
 
@@ -91,22 +103,35 @@ def _match_curated_staple(
 ) -> Optional[dict]:
     haystack = f"{snap.raw_title} {snap.brand or ''}".replace("’", "'").lower()
     base_qty = _qty_in_base_units(qty, measure)
+    title_qty, title_measure, _ = parse_pack_size(snap.raw_title)
 
     for item in curated:
+        sources = item.get("sources")
+        if sources and snap.store_id not in sources:
+            continue
         if not any(kw.lower() in haystack for kw in item.get("match_keywords", [])):
             continue
         excludes = item.get("exclude_keywords", [])
         if any(ex.lower() in haystack for ex in excludes):
             continue
         allowed_units = item.get("allowed_units")
-        if allowed_units and measure not in allowed_units:
-            continue
+        if allowed_units:
+            if measure not in allowed_units:
+                continue
+            # Guard against food/weight items when pack_size_raw omitted weight (e.g. "each" stationery)
+            if "each" in allowed_units and title_measure in ("g", "kg", "ml", "l") and title_measure not in allowed_units and title_qty > 0:
+                continue
         min_qty = item.get("min_qty_base")
         if min_qty is not None and base_qty < float(min_qty):
             continue
         max_qty = item.get("max_qty_base")
         if max_qty is not None and base_qty > float(max_qty):
             continue
+        allowed_brands = item.get("allowed_brands")
+        if allowed_brands:
+            resolved = match_allowed_brand(snap.raw_title, snap.brand, snap.store_id, allowed_brands)
+            if resolved is None:
+                continue
         return item
     return None
 
@@ -214,6 +239,7 @@ def build_canonical_products(
                 staple_stem=stem or slugify(snap.raw_title),
                 curated_title=curated["title"] if curated else None,
                 curated_category=curated["category"] if curated else None,
+                allowed_brands=list(curated.get("allowed_brands", [])) if curated else [],
             )
             families.append(matched_family)
 
@@ -279,7 +305,27 @@ def build_canonical_products(
                 )
                 median_30d, is_verified_drop = compute_verified_drop(snap, effective, history_index)
 
-                resolved_brand = canonicalize_brand(snap.raw_title, snap.brand, snap.store_id)
+                if fam.allowed_brands:
+                    resolved_brand = match_allowed_brand(
+                        snap.raw_title, snap.brand, snap.store_id, fam.allowed_brands
+                    )
+                    if resolved_brand is None:
+                        continue
+                else:
+                    resolved_brand = canonicalize_brand(snap.raw_title, snap.brand, snap.store_id)
+
+                mb_qty = None if promo_expired else snap.multibuy_qty
+                mb_total = None if promo_expired else snap.multibuy_total_zar
+                mb_unit = None if promo_expired else snap.multibuy_unit_zar
+                if mb_qty is None and not promo_expired:
+                    parsed_qty, parsed_total, parsed_unit = parse_multibuy_deal(
+                        active_promo_label or snap.raw_title
+                    )
+                    if parsed_qty and parsed_total and parsed_unit and parsed_unit < effective:
+                        mb_qty, mb_total, mb_unit = parsed_qty, parsed_total, parsed_unit
+                elif mb_qty is not None and (mb_total is None or mb_unit is None or mb_unit >= effective):
+                    mb_qty, mb_total, mb_unit = None, None, None
+
                 offer = StoreOffer(
                     offer_id=f"off-{snap.store_id}-{hashlib.sha1(snap.snapshot_id.encode('utf-8')).hexdigest()[:10]}",
                     store_id=snap.store_id,
@@ -299,6 +345,9 @@ def build_canonical_products(
                     is_verified_drop=is_verified_drop,
                     promo_label=active_promo_label,
                     promo_valid_until=None if promo_expired else snap.promo_valid_until,
+                    multibuy_qty=mb_qty,
+                    multibuy_total_zar=round(mb_total, 2) if mb_total is not None else None,
+                    multibuy_unit_zar=round(mb_unit, 2) if mb_unit is not None else None,
                     loyalty_program=active_loyalty,
                     in_stock=snap.in_stock,
                     last_verified_at=snap.fetched_at,

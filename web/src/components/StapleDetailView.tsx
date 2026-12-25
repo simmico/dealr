@@ -7,6 +7,7 @@ import type {
 } from "../types";
 import { formatZar } from "../lib/shoppingListExport";
 import { resolveProductImage } from "../lib/productImages";
+import { SUPPORT_EMAIL } from "../lib/config";
 
 interface StapleDetailViewProps {
   product: CanonicalProduct;
@@ -17,9 +18,16 @@ interface StapleDetailViewProps {
   onAddOffer: (
     product: CanonicalProduct,
     variant: ProductVariant,
-    offer: StoreOffer
+    offer: StoreOffer,
+    mode?: "single" | "multibuy"
   ) => void;
   onViewList: () => void;
+}
+
+interface BrandSummary {
+  brand: string;
+  bestPriceZar: number;
+  storeCount: number;
 }
 
 function formatLoyaltyLabel(program: string): string {
@@ -35,25 +43,42 @@ export function StapleDetailView({
   onAddOffer,
   onViewList,
 }: StapleDetailViewProps) {
-  const availableBrands = useMemo(() => {
-    const brandStores = new Map<string, Set<string>>();
+  const brandSummaries = useMemo<BrandSummary[]>(() => {
+    const map = new Map<string, { stores: Set<string>; bestPrice: number }>();
     for (const v of product.variants) {
       for (const o of v.offers) {
         const label = o.brand || "Other";
-        if (!brandStores.has(label)) {
-          brandStores.set(label, new Set<string>());
+        const current = map.get(label);
+        if (!current) {
+          map.set(label, {
+            stores: new Set<string>([o.store_id]),
+            bestPrice: o.effective_price_zar,
+          });
+        } else {
+          current.stores.add(o.store_id);
+          if (o.effective_price_zar < current.bestPrice) {
+            current.bestPrice = o.effective_price_zar;
+          }
         }
-        brandStores.get(label)!.add(o.store_id);
       }
     }
-    return Array.from(brandStores.entries())
+    return Array.from(map.entries())
       .sort((a, b) => {
         if (a[0] === "Other") return 1;
         if (b[0] === "Other") return -1;
-        return b[1].size - a[1].size || a[0].localeCompare(b[0]);
+        return b[1].stores.size - a[1].stores.size || a[0].localeCompare(b[0]);
       })
-      .map(([brand]) => brand);
+      .map(([brand, info]) => ({
+        brand,
+        bestPriceZar: info.bestPrice,
+        storeCount: info.stores.size,
+      }));
   }, [product]);
+
+  const availableBrands = useMemo(
+    () => brandSummaries.map((b) => b.brand),
+    [brandSummaries]
+  );
 
   const [selectedBrand, setSelectedBrand] = useState<string>("");
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
@@ -114,15 +139,17 @@ export function StapleDetailView({
 
   if (!activeVariant) return null;
 
+  const hasMultipleBrands = brandSummaries.length > 1;
+  const showBrandInSubtitle =
+    Boolean(selectedBrand) &&
+    selectedBrand !== "Other" &&
+    !product.title.toLowerCase().includes(selectedBrand.toLowerCase());
+
   return (
     <div key={product.product_id} className="detail-stage">
       <div className="container detail-container">
         <nav className="breadcrumb" aria-label="Breadcrumb">
-          <button
-            type="button"
-            className="breadcrumb__link"
-            onClick={onBack}
-          >
+          <button type="button" className="breadcrumb__link" onClick={onBack}>
             <span
               className="material-symbols-outlined"
               style={{ fontSize: 16 }}
@@ -159,7 +186,10 @@ export function StapleDetailView({
           ) : null}
         </nav>
 
-        <header className="detail-header detail-glide" style={{ "--step": 0 } as React.CSSProperties}>
+        <header
+          className="detail-header detail-glide"
+          style={{ "--step": 0 } as React.CSSProperties}
+        >
           <div className="detail-header__media">
             {(() => {
               const imgSrc = resolveProductImage(product);
@@ -169,6 +199,7 @@ export function StapleDetailView({
           <div className="detail-header__info">
             <h1 className="detail-title">{product.title}</h1>
             <p className="detail-subtitle tabular">
+              {showBrandInSubtitle ? `${selectedBrand} · ` : ""}
               {activeVariant.pack_size_display} · {activeVariant.store_count}{" "}
               {activeVariant.store_count === 1 ? "option" : "options"}
               {activeVariant.max_savings_zar > 0
@@ -178,27 +209,39 @@ export function StapleDetailView({
           </div>
         </header>
 
-        {availableBrands.length > 1 ? (
+        {hasMultipleBrands ? (
           <section
             className="detail-section detail-glide"
             style={{ "--step": 1 } as React.CSSProperties}
           >
-            <p className="modal-variants__label">Choose brand</p>
-            <div className="brand-tabs" role="tablist" aria-label="Choose brand">
-              {availableBrands.map((brand) => (
-                <button
-                  key={brand}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedBrand === brand}
-                  className={`category-tab${
-                    selectedBrand === brand ? " is-active" : ""
-                  }`}
-                  onClick={() => setSelectedBrand(brand)}
-                >
-                  {brand}
-                </button>
-              ))}
+            <div className="detail-section__header">
+              <p className="modal-variants__label">Step 1 · Choose brand</p>
+              <span className="detail-section__count tabular">
+                {brandSummaries.length} brands
+              </span>
+            </div>
+            <div
+              className="brand-grid"
+              role="group"
+              aria-label="Choose brand"
+            >
+              {brandSummaries.map((item) => {
+                const isActive = selectedBrand === item.brand;
+                return (
+                  <button
+                    key={item.brand}
+                    type="button"
+                    aria-pressed={isActive}
+                    className={`brand-tile${isActive ? " is-active" : ""}`}
+                    onClick={() => setSelectedBrand(item.brand)}
+                  >
+                    <span className="brand-tile__name">{item.brand}</span>
+                    <span className="brand-tile__meta tabular">
+                      From {formatZar(item.bestPriceZar)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </section>
         ) : null}
@@ -209,7 +252,9 @@ export function StapleDetailView({
             className="detail-section detail-glide"
             style={{ "--step": 2 } as React.CSSProperties}
           >
-            <p className="modal-variants__label">Choose option</p>
+            <p className="modal-variants__label">
+              {hasMultipleBrands ? "Step 2 · Choose option" : "Choose option"}
+            </p>
             <div className="size-grid" role="group" aria-label="Choose option">
               {visibleVariants.map((variant) => {
                 const isActive =
@@ -242,10 +287,19 @@ export function StapleDetailView({
           <p className="modal-variants__label">Compare stores</p>
           <div className="offer-list">
             {activeVariant.offers.map((offer, idx) => {
-              const itemId = `${product.product_id}:${activeVariant.variant_id}:${offer.store_id}:${(
+              const baseId = `${product.product_id}:${activeVariant.variant_id}:${offer.store_id}:${(
                 offer.brand ?? ""
               ).toLowerCase()}`;
-              const isAdded = listItems.some((i) => i.id === itemId);
+              const hasMultibuy =
+                Boolean(offer.multibuy_qty) &&
+                Boolean(offer.multibuy_total_zar) &&
+                Boolean(offer.multibuy_unit_zar);
+              const singleId = `${baseId}:single`;
+              const multibuyId = `${baseId}:multibuy`;
+              const isSingleAdded = listItems.some(
+                (i) => i.id === singleId || i.id === baseId
+              );
+              const isMultibuyAdded = listItems.some((i) => i.id === multibuyId);
 
               return (
                 <div
@@ -266,6 +320,13 @@ export function StapleDetailView({
                       {offer.loyalty_program ? (
                         <span className="offer-row__tag offer-row__tag--loyalty">
                           {formatLoyaltyLabel(offer.loyalty_program)}
+                        </span>
+                      ) : null}
+                      {hasMultibuy ? (
+                        <span className="offer-row__tag offer-row__tag--deal tabular">
+                          Deal: {offer.multibuy_qty} for{" "}
+                          {formatZar(offer.multibuy_total_zar!)} ·{" "}
+                          {formatZar(offer.multibuy_unit_zar!)} each
                         </span>
                       ) : null}
                     </div>
@@ -309,7 +370,62 @@ export function StapleDetailView({
                   </div>
 
                   <div className="offer-row__cta">
-                    {isAdded ? (
+                    {hasMultibuy ? (
+                      <div className="offer-row__cta-stack">
+                        {isMultibuyAdded ? (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={onViewList}
+                          >
+                            <span
+                              className="material-symbols-outlined"
+                              style={{ fontSize: 16 }}
+                            >
+                              check
+                            </span>
+                            Bundle in list
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn-primary tabular"
+                            onClick={() =>
+                              onAddOffer(product, activeVariant, offer, "multibuy")
+                            }
+                          >
+                            <span className="material-symbols-outlined">add</span>
+                            Add {offer.multibuy_qty} for{" "}
+                            {formatZar(offer.multibuy_total_zar!)}
+                          </button>
+                        )}
+                        {isSingleAdded ? (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={onViewList}
+                          >
+                            <span
+                              className="material-symbols-outlined"
+                              style={{ fontSize: 16 }}
+                            >
+                              check
+                            </span>
+                            1 in list
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn-secondary tabular"
+                            onClick={() =>
+                              onAddOffer(product, activeVariant, offer, "single")
+                            }
+                          >
+                            Add 1 ({formatZar(offer.effective_price_zar)})
+                          </button>
+                        )}
+                      </div>
+                    ) : isSingleAdded ? (
                       <div className="added-action">
                         <span className="added-note">
                           <span
@@ -332,7 +448,9 @@ export function StapleDetailView({
                       <button
                         type="button"
                         className={idx === 0 ? "btn-primary" : "btn-secondary"}
-                        onClick={() => onAddOffer(product, activeVariant, offer)}
+                        onClick={() =>
+                          onAddOffer(product, activeVariant, offer, "single")
+                        }
                       >
                         <span className="material-symbols-outlined">add</span>
                         Add to list
@@ -343,6 +461,17 @@ export function StapleDetailView({
               );
             })}
           </div>
+          <p className="detail-stores-note">
+            We are actively adding more South African stores and direct retailer
+            feeds.{" "}
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=Dealr%20store%20or%20brand%20request`}
+              className="email-cta-link"
+            >
+              Request a store or brand
+            </a>
+            .
+          </p>
         </section>
       </div>
     </div>

@@ -32,6 +32,7 @@
       "enum": [
         "dairy-eggs",
         "pantry",
+        "lunchbox",
         "beverages",
         "household",
         "bakery",
@@ -75,7 +76,19 @@
           "offer_id": { "type": "string" },
           "store_id": {
             "type": "string",
-            "enum": ["woolworths", "checkers", "picknpay", "makro", "amazon_za", "walmart_sa"]
+            "enum": [
+              "woolworths",
+              "checkers",
+              "picknpay",
+              "makro",
+              "amazon_za",
+              "walmart_sa",
+              "spar",
+              "waltons",
+              "stationeryonline",
+              "crazystore",
+              "westpack"
+            ]
           },
           "store_name": { "type": "string" },
           "product_url": { "type": "string", "format": "uri" },

@@ -16,7 +16,6 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 interface ProductCardProps {
   product: CanonicalProduct;
-  index: number;
   inListCount: number;
   matchHint?: string | null;
   onSelect: (product: CanonicalProduct) => void;
@@ -24,7 +23,6 @@ interface ProductCardProps {
 
 export function ProductCard({
   product,
-  index,
   inListCount,
   matchHint,
   onSelect,
@@ -39,8 +37,6 @@ export function ProductCard({
     <button
       type="button"
       className="product-card"
-      data-reveal=""
-      style={{ "--i": index % 6 } as React.CSSProperties}
       onClick={() => onSelect(product)}
     >
       <div className="product-card__media">

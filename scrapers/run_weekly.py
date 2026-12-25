@@ -83,8 +83,20 @@ def main() -> int:
                 logger.warning("Unknown store_id '%s', skipping.", store_id)
                 continue
             adapter = adapter_cls()
+            snaps = []
+            seen_keys: set[tuple[str, str]] = set()
+
+            def _add_snaps(items) -> None:
+                for item in items:
+                    key = (item.source_url, item.raw_title.lower())
+                    if key not in seen_keys:
+                        seen_keys.add(key)
+                        snaps.append(item)
+
             if essentials_list and store_id in search_templates:
-                snaps = []
+                # Always collect compliant browse/category seed URLs first (e.g. Woolworths /browse/food-south-africa/...)
+                _add_snaps(adapter.collect(run_id=run_id, browser_fetcher=browser_fetcher))
+
                 tmpl = search_templates[store_id]
                 for item in essentials_list:
                     for q in item.get("queries", []):
@@ -99,9 +111,9 @@ def main() -> int:
                         found = adapter.parse_json_ld_products(html, url, run_id, category_raw=item.get("category", "Groceries"))
                         if not found:
                             found = adapter.parse_dom_products(html, url, run_id, category_raw=item.get("category", "Groceries"))
-                        snaps.extend(found[:6])
+                        _add_snaps(found[:6])
             else:
-                snaps = adapter.collect(run_id=run_id, browser_fetcher=browser_fetcher)
+                _add_snaps(adapter.collect(run_id=run_id, browser_fetcher=browser_fetcher))
             written = write_snapshots_jsonl(snaps, out_path)
             count += written
             logger.info("[%s] Collected %d snapshots", store_id, written)

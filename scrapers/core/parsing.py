@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Optional
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
@@ -10,24 +11,31 @@ from contracts.python.models import UnitMeasure
 
 TRACKING_PARAM_PREFIXES = ("utm_", "fbclid", "gclid", "mc_", "ref", "yclid", "srsltid")
 
-ZAR_PRICE_RE = re.compile(r"R?\s*([0-9]{1,3}(?:[\s,][0-9]{3})*(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)")
+_ZAR_NUM_PATTERN = r"([0-9]{1,3}(?:[\s,][0-9]{3})+(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)"
+EXPLICIT_ZAR_PRICE_RE = re.compile(rf"\bR\s*{_ZAR_NUM_PATTERN}", re.IGNORECASE)
+ZAR_PRICE_RE = re.compile(rf"R?\s*{_ZAR_NUM_PATTERN}", re.IGNORECASE)
+NEGATIVE_PRICE_RE = re.compile(r"(?:^|\bR)\s*-\s*[0-9]", re.IGNORECASE)
 
 MULTIPACK_RE = re.compile(
-    r"(\d+)\s*[xX×]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|lt|ltr|litre|litres)\b",
+    r"\b(\d+)\s*[xX×]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|lt|ltr|litre|litres)\b",
     re.IGNORECASE,
 )
 SINGLE_UNIT_RE = re.compile(
-    r"(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|lt|ltr|litre|litres)\b",
+    r"\b(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|lt|ltr|litre|litres)\b",
+    re.IGNORECASE,
+)
+PACK_OF_RE = re.compile(
+    r"\b(?:pack|box|set|wallet|tin|tub|jar|bag)\s+of\s+(\d{1,4})\b",
     re.IGNORECASE,
 )
 COUNT_PACK_RE = re.compile(
-    r"(\d+)\s*(?:pack|pk|pck|rolls?|['’]s|s|ea|each|count)\b",
+    r"\b(\d{1,4})[-\s]*(?:pack|pk|pck|pcs?|pieces?|rolls?|['’]s|s|ea|each|count)\b",
     re.IGNORECASE,
 )
-POCKET_RE = re.compile(r"(\d+)\s*pockets?\b", re.IGNORECASE)
-QUIRE_RE = re.compile(r"(\d+)\s*quire\b", re.IGNORECASE)
-PAGES_RE = re.compile(r"(\d+)\s*(?:pages?|pg|sheets?|leaves?)\b", re.IGNORECASE)
-CM_RE = re.compile(r"(\d+)\s*cm\b", re.IGNORECASE)
+POCKET_RE = re.compile(r"\b(\d+)\s*pockets?\b", re.IGNORECASE)
+QUIRE_RE = re.compile(r"\b(\d+)\s*quire\b", re.IGNORECASE)
+PAGES_RE = re.compile(r"\b(\d+)\s*(?:pages?|pg|sheets?|leaves?)\b", re.IGNORECASE)
+CM_RE = re.compile(r"\b(\d+(?:[.,]\d+)?)\s*cm\b", re.IGNORECASE)
 
 
 def clean_product_url(url: str) -> str:
@@ -52,16 +60,21 @@ def clean_product_url(url: str) -> str:
 
 def parse_zar_price(raw: str | float | int | None) -> Optional[float]:
     """Parse South African Rand strings like 'R 129.99', 'R1 299,50', or numeric values."""
-    if raw is None:
+    if raw is None or isinstance(raw, bool):
         return None
     if isinstance(raw, (int, float)):
-        return round(float(raw), 2) if raw >= 0 else None
+        val = float(raw)
+        if not math.isfinite(val) or val < 0:
+            return None
+        return round(val, 2)
 
     text = str(raw).strip()
     if not text:
         return None
+    if NEGATIVE_PRICE_RE.search(text):
+        return None
 
-    match = ZAR_PRICE_RE.search(text)
+    match = EXPLICIT_ZAR_PRICE_RE.search(text) or ZAR_PRICE_RE.search(text)
     if not match:
         return None
 
@@ -79,7 +92,9 @@ def parse_zar_price(raw: str | float | int | None) -> Optional[float]:
         value = float(token)
     except ValueError:
         return None
-    return round(value, 2) if value >= 0 else None
+    if not math.isfinite(value) or value < 0:
+        return None
+    return round(value, 2)
 
 
 def _normalize_measure(unit: str) -> UnitMeasure:
@@ -132,31 +147,43 @@ def parse_pack_size(text: str | None) -> tuple[float, UnitMeasure, str]:
     pocket_match = POCKET_RE.search(text)
     if pocket_match:
         pockets = int(pocket_match.group(1))
-        return (float(pockets), "each", f"{pockets} pocket")
+        if 0 < pockets <= 9999:
+            return (float(pockets), "each", f"{pockets} pocket")
 
     quire_match = QUIRE_RE.search(text)
     if quire_match:
         quires = int(quire_match.group(1))
-        pages = quires * 96
-        return (float(pages), "each", f"{quires} Quire ({pages} pg)")
+        if 0 < quires <= 999:
+            pages = quires * 96
+            return (float(pages), "each", f"{quires} Quire ({pages} pg)")
 
     pages_match = PAGES_RE.search(text)
     if pages_match:
         pages = int(pages_match.group(1))
-        if pages in (96, 192, 288, 384):
-            quires = pages // 96
-            return (float(pages), "each", f"{quires} Quire ({pages} pg)")
-        return (float(pages), "each", f"{pages} pages")
+        if 0 < pages <= 9999:
+            if pages in (96, 192, 288, 384):
+                quires = pages // 96
+                return (float(pages), "each", f"{quires} Quire ({pages} pg)")
+            return (float(pages), "each", f"{pages} pages")
 
     cm_match = CM_RE.search(text)
     if cm_match:
-        cm = int(cm_match.group(1))
-        return (float(cm), "each", f"{cm} cm")
+        cm = float(cm_match.group(1).replace(",", "."))
+        if 0 < cm <= 9999:
+            cm_str = str(int(cm)) if cm.is_integer() else f"{cm:g}"
+            return (cm, "each", f"{cm_str} cm")
+
+    pack_of_match = PACK_OF_RE.search(text)
+    if pack_of_match:
+        count = int(pack_of_match.group(1))
+        if 0 < count <= 9999:
+            return (float(count), "each", f"{count} pack")
 
     count_match = COUNT_PACK_RE.search(text)
     if count_match:
         count = int(count_match.group(1))
-        return (float(count), "each", f"{count} pack")
+        if 0 < count <= 9999:
+            return (float(count), "each", f"{count} pack")
 
     return (1.0, "each", "1 each")
 
@@ -185,3 +212,26 @@ def compute_unit_price(
 
     per_each = round(price_zar / quantity, 2)
     return (per_each, f"R{per_each:.2f} / unit")
+
+
+MULTIBUY_RE = re.compile(
+    r"(?:buy\s+)?(\d{1,2})\s*(?:for|@)\s*R\s*([0-9]{1,4}(?:[.,][0-9]{1,2})?)",
+    re.IGNORECASE,
+)
+
+
+def parse_multibuy_deal(
+    text: str | None,
+) -> tuple[Optional[int], Optional[float], Optional[float]]:
+    """Extract (qty, total_zar, unit_zar) from promo text like '3 for R46' or '2 @ R50.00'."""
+    if not text:
+        return (None, None, None)
+    match = MULTIBUY_RE.search(text)
+    if not match:
+        return (None, None, None)
+    qty = int(match.group(1))
+    total = parse_zar_price(f"R{match.group(2)}")
+    if qty < 2 or total is None or total <= 0:
+        return (None, None, None)
+    unit = round(total / qty, 2)
+    return (qty, round(total, 2), unit)

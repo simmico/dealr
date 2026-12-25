@@ -12,6 +12,11 @@ StoreId = Literal[
     "makro",
     "amazon_za",
     "walmart_sa",
+    "spar",
+    "waltons",
+    "stationeryonline",
+    "crazystore",
+    "westpack",
 ]
 
 LoyaltyProgram = Literal[
@@ -42,6 +47,11 @@ STORE_DISPLAY_NAMES: dict[str, str] = {
     "makro": "Makro",
     "amazon_za": "Amazon.co.za",
     "walmart_sa": "Walmart SA",
+    "spar": "SPAR",
+    "waltons": "Waltons",
+    "stationeryonline": "Stationery Online",
+    "crazystore": "The Crazy Store",
+    "westpack": "West Pack Lifestyle",
 }
 
 
@@ -62,6 +72,9 @@ class PriceSnapshot(BaseModel):
     promo_price: Optional[float] = Field(default=None, ge=0)
     promo_label: Optional[str] = None
     promo_valid_until: Optional[str] = None
+    multibuy_qty: Optional[int] = Field(default=None, ge=2)
+    multibuy_total_zar: Optional[float] = Field(default=None, ge=0)
+    multibuy_unit_zar: Optional[float] = Field(default=None, ge=0)
     loyalty_program: Optional[LoyaltyProgram] = None
     in_stock: bool = True
     image_url: Optional[str] = None
@@ -97,6 +110,9 @@ class StoreOffer(BaseModel):
     is_verified_drop: bool = False
     promo_label: Optional[str] = None
     promo_valid_until: Optional[str] = None
+    multibuy_qty: Optional[int] = Field(default=None, ge=2)
+    multibuy_total_zar: Optional[float] = Field(default=None, ge=0)
+    multibuy_unit_zar: Optional[float] = Field(default=None, ge=0)
     loyalty_program: Optional[LoyaltyProgram] = None
     in_stock: bool = True
     last_verified_at: str
@@ -144,6 +160,7 @@ class ActiveSpotlight(BaseModel):
     title: str
     subtitle: str
     editorial_note: str
+    sources: list[str] = Field(default_factory=list)
     queries: list[str] = Field(default_factory=list)
     curated_families: list[dict] = Field(default_factory=list)
     updated_at: str

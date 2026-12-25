@@ -12,9 +12,7 @@ interface ShoppingListModalProps {
   isOpen: boolean;
   items: ShoppingListItem[];
   onClose: () => void;
-  onContinueBrowsing: () => void;
   onUpdateQty: (itemId: string, delta: number) => void;
-  onToggleChecked: (itemId: string) => void;
   onRemoveItem: (itemId: string) => void;
   onClearAll: () => void;
 }
@@ -23,14 +21,18 @@ export function ShoppingListModal({
   isOpen,
   items,
   onClose,
-  onContinueBrowsing,
   onUpdateQty,
-  onToggleChecked,
   onRemoveItem,
   onClearAll,
 }: ShoppingListModalProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setConfirmClear(false);
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -114,15 +116,15 @@ export function ShoppingListModal({
           </div>
           <button
             type="button"
-            className="btn-secondary"
-            onClick={onContinueBrowsing}
+            className="btn-secondary modal-close-desktop"
+            onClick={onClose}
           >
-            <span className="material-symbols-outlined">add</span>
-            {items.length === 0 ? "Add items" : "Add more items"}
+            <span className="material-symbols-outlined">close</span>
+            Close
           </button>
         </div>
 
-        <div className="modal-body" data-lenis-prevent="">
+        <div className="modal-body">
           <div className="notice-box">
             No account required. Your list is kept in this browser. Copy, share,
             or download your PDF before clearing your browser or switching
@@ -147,38 +149,22 @@ export function ShoppingListModal({
                 {group.items.map((item) => (
                   <div key={item.id} className="list-item">
                     <div className="list-item__left">
-                      <button
-                        type="button"
-                        className="check-btn"
-                        aria-label={
-                          item.checked
-                            ? `Uncheck ${item.product_title}`
-                            : `Check off ${item.product_title}`
-                        }
-                        onClick={() => onToggleChecked(item.id)}
-                      >
-                        <span
-                          className={`material-symbols-outlined${
-                            item.checked ? " is-filled" : ""
-                          }`}
-                        >
-                          {item.checked ? "check_box" : "check_box_outline_blank"}
-                        </span>
-                      </button>
-
                       <div>
-                        <p
-                          className={`list-item__title${
-                            item.checked ? " is-checked" : ""
-                          }`}
-                        >
+                        <p className="list-item__title">
                           {item.product_title}
                         </p>
                         <p className="list-item__meta tabular">
-                          {item.pack_size_display} · {formatZar(item.unit_price_zar)} each
+                          {item.pack_size_display} ·{" "}
+                          {item.multibuy_qty
+                            ? `Deal: ${item.multibuy_qty} for ${formatZar(
+                                item.unit_price_zar
+                              )}`
+                            : `${formatZar(item.unit_price_zar)} each`}
                           {item.loyalty_program
                             ? ` · ${
-                                item.loyalty_program.toLowerCase().includes("card")
+                                item.loyalty_program
+                                  .toLowerCase()
+                                  .includes("card")
                                   ? item.loyalty_program
                                   : `${item.loyalty_program} card`
                               }`
@@ -188,10 +174,15 @@ export function ShoppingListModal({
                     </div>
 
                     <div className="list-item__right">
-                      <span className="tabular" style={{ fontWeight: 600, fontSize: 14 }}>
+                      <span
+                        className="tabular"
+                        style={{ fontWeight: 600, fontSize: 14 }}
+                      >
                         {formatZar(item.unit_price_zar * item.quantity)}
                       </span>
-                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <div
+                        style={{ display: "flex", alignItems: "center", gap: 6 }}
+                      >
                         <div className="stepper">
                           <button
                             type="button"
@@ -199,7 +190,9 @@ export function ShoppingListModal({
                             aria-label="Decrease quantity"
                             onClick={() => onUpdateQty(item.id, -1)}
                           >
-                            <span className="material-symbols-outlined">remove</span>
+                            <span className="material-symbols-outlined">
+                              remove
+                            </span>
                           </button>
                           <span className="stepper__val">{item.quantity}</span>
                           <button
@@ -208,7 +201,9 @@ export function ShoppingListModal({
                             aria-label="Increase quantity"
                             onClick={() => onUpdateQty(item.id, 1)}
                           >
-                            <span className="material-symbols-outlined">add</span>
+                            <span className="material-symbols-outlined">
+                              add
+                            </span>
                           </button>
                         </div>
                         <button
@@ -217,7 +212,9 @@ export function ShoppingListModal({
                           aria-label={`Remove ${item.product_title}`}
                           onClick={() => onRemoveItem(item.id)}
                         >
-                          <span className="material-symbols-outlined">delete</span>
+                          <span className="material-symbols-outlined">
+                            delete
+                          </span>
                         </button>
                       </div>
                     </div>
@@ -240,53 +237,59 @@ export function ShoppingListModal({
               <span style={{ fontSize: 14, fontWeight: 500 }}>
                 Estimated total
               </span>
-              <span className="tabular" style={{ fontSize: 20, fontWeight: 600 }}>
+              <span
+                className="tabular"
+                style={{ fontSize: 20, fontWeight: 600 }}
+              >
                 {formatZar(grandTotal)}
               </span>
             </div>
 
             {feedback ? (
-              <p className="modal-subtitle" style={{ color: "var(--ink-primary)" }}>
+              <p
+                className="modal-subtitle"
+                style={{ color: "var(--ink-primary)" }}
+              >
                 {feedback}
               </p>
             ) : null}
 
             {confirmClear ? (
-              <div className="list-actions">
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => setConfirmClear(false)}
-                >
-                  Keep list
-                </button>
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() => {
-                    onClearAll();
-                    setConfirmClear(false);
-                  }}
-                >
-                  Clear list
-                </button>
+              <div className="modal-confirm-clear">
+                <p className="modal-confirm-clear__text">
+                  Are you sure you want to clear the list?
+                </p>
+                <div className="modal-confirm-clear__actions">
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setConfirmClear(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => {
+                      onClearAll();
+                      setConfirmClear(false);
+                    }}
+                  >
+                    Yes, clear list
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="modal-footer__actions-row">
-                <button
-                  type="button"
-                  className="btn-text-muted"
-                  onClick={() => setConfirmClear(true)}
-                >
-                  Clear list
-                </button>
-                <div className="modal-footer__primary-group">
+              <>
+                <div className="modal-footer__export-row">
                   <button
                     type="button"
                     className="btn-secondary"
                     onClick={handleCopy}
                   >
-                    <span className="material-symbols-outlined">content_copy</span>
+                    <span className="material-symbols-outlined">
+                      content_copy
+                    </span>
                     Copy
                   </button>
                   <button
@@ -306,10 +309,41 @@ export function ShoppingListModal({
                     Download PDF
                   </button>
                 </div>
-              </div>
+
+                <div className="modal-footer__utility-row">
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setConfirmClear(true)}
+                  >
+                    <span className="material-symbols-outlined">delete</span>
+                    Clear list
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary modal-close-mobile"
+                    onClick={onClose}
+                  >
+                    <span className="material-symbols-outlined">close</span>
+                    Close
+                  </button>
+                </div>
+              </>
             )}
           </div>
-        ) : null}
+        ) : (
+          <div className="modal-footer modal-footer--empty-mobile">
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ width: "100%" }}
+              onClick={onClose}
+            >
+              <span className="material-symbols-outlined">close</span>
+              Close
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

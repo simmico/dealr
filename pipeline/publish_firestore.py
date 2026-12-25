@@ -18,6 +18,11 @@ def publish_to_firestore(
     run_id: str,
 ) -> dict[str, int]:
     """Publish validated CanonicalProduct docs and active spotlight to Cloud Firestore."""
+    product_list = list(products)
+    if not product_list:
+        raise ValueError("Refusing to publish empty products catalog; existing /products will not be modified.")
+    spotlight_list = list(spotlight_products)
+
     import firebase_admin
     from firebase_admin import credentials, firestore
 
@@ -26,8 +31,6 @@ def publish_to_firestore(
         firebase_admin.initialize_app(cred)
 
     db = firestore.client()
-    product_list = list(products)
-    spotlight_list = list(spotlight_products)
     now_iso = datetime.now(SAST).isoformat(timespec="seconds")
 
     new_ids = {prod.product_id for prod in product_list}

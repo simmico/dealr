@@ -9,7 +9,12 @@ export type StoreId =
   | "picknpay"
   | "makro"
   | "amazon_za"
-  | "walmart_sa";
+  | "walmart_sa"
+  | "spar"
+  | "waltons"
+  | "stationeryonline"
+  | "crazystore"
+  | "westpack";
 
 export type LoyaltyProgram =
   | "WRewards"
@@ -37,6 +42,11 @@ export const STORE_DISPLAY_NAMES: Record<StoreId, string> = {
   makro: "Makro",
   amazon_za: "Amazon.co.za",
   walmart_sa: "Walmart SA",
+  spar: "SPAR",
+  waltons: "Waltons",
+  stationeryonline: "Stationery Online",
+  crazystore: "The Crazy Store",
+  westpack: "West Pack Lifestyle",
 };
 
 export interface StoreOffer {
@@ -58,6 +68,9 @@ export interface StoreOffer {
   is_verified_drop: boolean;
   promo_label: string | null;
   promo_valid_until?: string | null;
+  multibuy_qty?: number | null;
+  multibuy_total_zar?: number | null;
+  multibuy_unit_zar?: number | null;
   loyalty_program: LoyaltyProgram | null;
   in_stock: boolean;
   last_verified_at: string;
@@ -99,6 +112,7 @@ export interface ActiveSpotlight {
   title: string;
   subtitle: string;
   editorial_note: string;
+  sources?: string[];
   queries: string[];
   updated_at: string;
 }
@@ -117,5 +131,6 @@ export interface ShoppingListItem {
   promo_label: string | null;
   product_url: string;
   quantity: number;
-  checked: boolean;
+  multibuy_qty?: number | null;
+  checked?: boolean;
 }

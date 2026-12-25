@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadDealrCatalog } from "./lib/firebaseCatalog";
-import { startScroll, scrollToTarget, setModalScrollLock } from "./lib/scrollEngine";
-import { watchReveals } from "./lib/reveals";
+import { scrollToTarget, setModalScrollLock } from "./lib/scrollEngine";
+import { SUPPORT_EMAIL } from "./lib/config";
 import type {
   CanonicalProduct,
   CategoryId,
@@ -18,7 +18,7 @@ import { SeasonalSpotlight } from "./components/SeasonalSpotlight";
 
 const LIST_STORAGE_KEY = "dealr.shopping_list.v2";
 
-type ViewMode = "landing" | "groceries" | "spotlight";
+type ViewMode = "groceries" | "spotlight" | "about";
 
 const CATEGORY_LABELS: Record<CategoryId, string> = {
   "dairy-eggs": "Dairy & eggs",
@@ -39,7 +39,9 @@ interface ParsedRoute {
 
 function parseRouteFromLocation(): ParsedRoute {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (path === "/groceries") return { view: "groceries", slug: null };
+  if (path === "/" || path === "/groceries") {
+    return { view: "groceries", slug: null };
+  }
   if (path.startsWith("/groceries/")) {
     return {
       view: "groceries",
@@ -53,11 +55,13 @@ function parseRouteFromLocation(): ParsedRoute {
       slug: decodeURIComponent(path.slice("/spotlight/".length)),
     };
   }
-  return { view: "landing", slug: null };
+  if (path === "/about") return { view: "about", slug: null };
+  return { view: "groceries", slug: null };
 }
 
 function buildRoutePath(view: ViewMode, slug: string | null): string {
-  if (view === "landing") return "/";
+  if (view === "about") return "/about";
+  if (view === "groceries" && !slug) return "/";
   if (!slug) return `/${view}`;
   return `/${view}/${encodeURIComponent(slug)}`;
 }
@@ -109,15 +113,6 @@ export function App() {
   const [initialBrand, setInitialBrand] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [listItems, setListItems] = useState<ShoppingListItem[]>(loadSavedList);
-
-  useEffect(() => {
-    const stopScroll = startScroll();
-    const stopReveals = watchReveals(document);
-    return () => {
-      stopReveals();
-      stopScroll();
-    };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -180,17 +175,25 @@ export function App() {
   const handleAddOffer = (
     product: CanonicalProduct,
     variant: ProductVariant,
-    offer: StoreOffer
+    offer: StoreOffer,
+    mode: "single" | "multibuy" = "single"
   ) => {
-    const id = `${product.product_id}:${variant.variant_id}:${offer.store_id}:${(
+    const isMultibuy =
+      mode === "multibuy" &&
+      Boolean(offer.multibuy_qty) &&
+      Boolean(offer.multibuy_total_zar);
+    const baseId = `${product.product_id}:${variant.variant_id}:${offer.store_id}:${(
       offer.brand ?? ""
     ).toLowerCase()}`;
+    const id = `${baseId}:${isMultibuy ? "multibuy" : "single"}`;
     const displayTitle =
       offer.brand && !product.title.toLowerCase().includes(offer.brand.toLowerCase())
         ? `${offer.brand} ${product.title}`
         : product.title;
     setListItems((prev) => {
-      const existing = prev.find((item) => item.id === id);
+      const existing = prev.find(
+        (item) => item.id === id || (!isMultibuy && item.id === baseId)
+      );
       if (existing) return prev;
       return [
         ...prev,
@@ -203,12 +206,16 @@ export function App() {
           store_id: offer.store_id,
           store_name: offer.store_name,
           offer_id: offer.offer_id,
-          unit_price_zar: offer.effective_price_zar,
+          unit_price_zar: isMultibuy
+            ? offer.multibuy_total_zar!
+            : offer.effective_price_zar,
           loyalty_program: offer.loyalty_program,
-          promo_label: offer.promo_label,
+          promo_label: isMultibuy
+            ? `Deal: ${offer.multibuy_qty} for R${offer.multibuy_total_zar!.toFixed(2)}`
+            : offer.promo_label,
           product_url: offer.affiliate_url ?? offer.product_url,
           quantity: 1,
-          checked: false,
+          multibuy_qty: isMultibuy ? offer.multibuy_qty : null,
         },
       ];
     });
@@ -223,14 +230,6 @@ export function App() {
             : item
         )
         .filter((item) => item.quantity > 0)
-    );
-  };
-
-  const handleToggleChecked = (itemId: string) => {
-    setListItems((prev) =>
-      prev.map((item) =>
-        item.id === itemId ? { ...item, checked: !item.checked } : item
-      )
     );
   };
 
@@ -312,6 +311,7 @@ export function App() {
   const spotlightKicker = catalog?.spotlight?.kicker ?? "This time it's...";
   const spotlightTitle = catalog?.spotlight?.title ?? "Seasonal";
   const spotlightNavLabel = `${spotlightKicker} ${spotlightTitle}`;
+  const spotlightCount = catalog?.spotlight_products.length ?? 0;
 
   const navigateTo = (nextView: ViewMode, slug: string | null = null) => {
     const nextPath = buildRoutePath(nextView, slug);
@@ -340,34 +340,49 @@ export function App() {
     navigateTo(origin, product.slug);
   };
 
+  const handleBackFromDetail = () => {
+    setSelectedProduct(null);
+    setInitialBrand(null);
+    navigateTo(selectedOrigin, null);
+  };
+
   return (
-    <div>
+    <div className="app-shell">
       <header className="site-header">
         <div className="site-header__inner">
           <button
             type="button"
             className="wordmark"
-            onClick={() => switchView("landing")}
+            onClick={() => switchView("groceries")}
           >
             dealr
+          </button>
+
+          <button
+            type="button"
+            className="header-about-mobile"
+            onClick={() => switchView("about")}
+          >
+            How it works
           </button>
 
           <nav className="nav-tabs" aria-label="Primary navigation">
             <button
               type="button"
-              className={`nav-pill-btn${view === "groceries" ? " is-active" : ""}`}
+              className={`nav-pill-btn${
+                view === "groceries" && !selectedProduct ? " is-active" : ""
+              }`}
               onClick={() => switchView("groceries")}
             >
               Daily essentials
             </button>
             <button
               type="button"
-              className={`nav-pill-btn nav-spotlight-btn${
-                view === "spotlight" ? " is-active" : ""
+              className={`nav-pill-btn${
+                view === "spotlight" && !selectedProduct ? " is-active" : ""
               }`}
               onClick={() => switchView("spotlight")}
             >
-              <span className="status-dot" aria-hidden="true" />
               <span>{spotlightNavLabel}</span>
               <span
                 className="material-symbols-outlined"
@@ -401,15 +416,11 @@ export function App() {
             }
             initialBrand={initialBrand}
             listItems={listItems}
-            onBack={() => {
-              setSelectedProduct(null);
-              setInitialBrand(null);
-              navigateTo(selectedOrigin, null);
-            }}
+            onBack={handleBackFromDetail}
             onAddOffer={handleAddOffer}
             onViewList={() => setListOpen(true)}
           />
-        ) : view === "landing" ? (
+        ) : view === "about" ? (
           <LandingPage
             spotlightTitle={spotlightTitle}
             lastUpdatedLabel={lastUpdatedLabel}
@@ -425,17 +436,49 @@ export function App() {
                   Weekly grocery prices, organised by store.
                 </h1>
                 <p className="hero-lead">
-                  Tap any item to choose a size and compare prices.
+                  Compare weekly prices across South African stores. Ad-free, no
+                  account needed.
                 </p>
 
                 <div className="hero-meta-row tabular">
-                  <span className="hero-meta-item">
-                    <span className="status-dot" aria-hidden="true" />
-                    {lastUpdatedLabel}
-                  </span>
+                  <span className="hero-meta-item">{lastUpdatedLabel}</span>
                 </div>
               </div>
             </section>
+
+            {catalog?.spotlight ? (
+              <section className="spotlight-banner-section">
+                <div className="container">
+                  <button
+                    type="button"
+                    className="spotlight-banner"
+                    onClick={() => switchView("spotlight")}
+                  >
+                    <div className="spotlight-banner__content">
+                      <p className="spotlight-banner__kicker">
+                        {spotlightKicker}
+                      </p>
+                      <h2 className="spotlight-banner__title">
+                        {spotlightTitle}
+                      </h2>
+                      <p className="spotlight-banner__meta tabular">
+                        {spotlightCount}{" "}
+                        {spotlightCount === 1 ? "item" : "items"} compared
+                        {catalog.spotlight.editorial_note
+                          ? ` · ${catalog.spotlight.editorial_note}`
+                          : ""}
+                      </p>
+                    </div>
+                    <span
+                      className="material-symbols-outlined spotlight-banner__arrow"
+                      aria-hidden="true"
+                    >
+                      arrow_forward
+                    </span>
+                  </button>
+                </div>
+              </section>
+            ) : null}
 
             <section className="controls-band">
               <div
@@ -486,11 +529,18 @@ export function App() {
                 {filteredEntries.length === 0 ? (
                   <p className="modal-subtitle">
                     No matching staples found. Try clearing your search or
-                    category filter.
+                    category filter. Want to see something specific?{" "}
+                    <a
+                      href={`mailto:${SUPPORT_EMAIL}?subject=Dealr%20product%20request`}
+                      className="email-cta-link"
+                    >
+                      Email us
+                    </a>
+                    .
                   </p>
                 ) : (
                   <div className="product-grid">
-                    {filteredEntries.map(({ product, matchedBrand }, idx) => {
+                    {filteredEntries.map(({ product, matchedBrand }) => {
                       const inListCount = listItems
                         .filter(
                           (item) => item.product_id === product.product_id
@@ -501,7 +551,6 @@ export function App() {
                         <ProductCard
                           key={product.product_id}
                           product={product}
-                          index={idx}
                           inListCount={inListCount}
                           matchHint={
                             matchedBrand ? `Includes ${matchedBrand}` : null
@@ -533,24 +582,86 @@ export function App() {
           <span>
             dealr · Free South African grocery comparison. {lastUpdatedLabel}.
           </span>
-          <span>
-            Store prices link directly to each retailer for confirmation.
-          </span>
+          <div className="site-footer__links">
+            <button
+              type="button"
+              className="btn-text-muted footer-link-btn"
+              onClick={() => switchView("about")}
+            >
+              How dealr works
+            </button>
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=Dealr%20product%20or%20brand%20request`}
+              className="email-cta-link"
+            >
+              Request a product or brand
+            </a>
+            <span>
+              Store prices link directly to each retailer for confirmation.
+            </span>
+          </div>
         </div>
       </footer>
+
+      <nav className="mobile-bottom-bar" aria-label="Mobile navigation">
+        {selectedProduct ? (
+          <div className="mobile-bottom-bar--detail">
+            <button
+              type="button"
+              className="btn-secondary mobile-bar-btn"
+              onClick={handleBackFromDetail}
+            >
+              <span className="material-symbols-outlined">arrow_back</span>
+              <span>Back</span>
+            </button>
+            <button
+              type="button"
+              className="btn-primary mobile-bar-btn"
+              onClick={() => setListOpen(true)}
+            >
+              <span className="material-symbols-outlined">shopping_bag</span>
+              <span className="tabular">My list ({totalListCount})</span>
+            </button>
+          </div>
+        ) : (
+          <div className="mobile-bottom-bar__tabs">
+            <button
+              type="button"
+              className={`mobile-tab${
+                view === "groceries" ? " is-active" : ""
+              }`}
+              onClick={() => switchView("groceries")}
+            >
+              <span className="material-symbols-outlined">shopping_basket</span>
+              <span>Essentials</span>
+            </button>
+            <button
+              type="button"
+              className={`mobile-tab${
+                view === "spotlight" ? " is-active" : ""
+              }`}
+              onClick={() => switchView("spotlight")}
+            >
+              <span className="material-symbols-outlined">local_offer</span>
+              <span>This time it&apos;s...</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-tab"
+              onClick={() => setListOpen(true)}
+            >
+              <span className="material-symbols-outlined">shopping_bag</span>
+              <span className="tabular">My list ({totalListCount})</span>
+            </button>
+          </div>
+        )}
+      </nav>
 
       <ShoppingListModal
         isOpen={listOpen}
         items={listItems}
         onClose={() => setListOpen(false)}
-        onContinueBrowsing={() => {
-          setListOpen(false);
-          setSelectedProduct(null);
-          setInitialBrand(null);
-          switchView("groceries");
-        }}
         onUpdateQty={handleUpdateQty}
-        onToggleChecked={handleToggleChecked}
         onRemoveItem={handleRemoveItem}
         onClearAll={handleClearAll}
       />
