@@ -91,7 +91,7 @@ async function fetchCatalogOnce(): Promise<DealrCatalog> {
   const db = getFirestore(app);
   const [productsSnap, activeSpotlightSnap, metaSnap] = await withTimeout(
     Promise.all([
-      getDocs(query(collection(db, "products"), limit(100))),
+      getDocs(query(collection(db, "products"), limit(50))),
       getDoc(doc(db, "campaigns", "active")),
       getDoc(doc(db, "meta", "latest")),
     ]),
