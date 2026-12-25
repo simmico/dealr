@@ -559,7 +559,15 @@ class DischemAdapter(BaseStoreAdapter):
     base_url = "https://www.dischem.co.za"
     default_loyalty_program = "Benefit"
     requires_browser = False
-    seed_urls = []
+    seed_urls = [
+        "https://www.dischem.co.za/shop-by-department/personal-care/toiletries/oral-care",
+        "https://www.dischem.co.za/shop-by-department/personal-care/toiletries/bath-and-shower",
+        "https://www.dischem.co.za/shop-by-department/personal-care/toiletries/deodorants",
+        "https://www.dischem.co.za/shop-by-department/men-s/deodorants/roll-on",
+        "https://www.dischem.co.za/shop-by-department/men-s/deodorants/body-sprays",
+        "https://www.dischem.co.za/shop-by-department/personal-care/hair-care/wash-and-care",
+        "https://www.dischem.co.za/shop-by-department/personal-care/hair-care",
+    ]
     card_selectors = ["li.product-item"]
     title_selectors = ["a.product-item-link"]
     price_selectors = ["span.price"]

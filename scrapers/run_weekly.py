@@ -73,7 +73,6 @@ def main() -> int:
     search_templates = {
         "woolworths": "https://www.woolworths.co.za/cat?Ntt={q}",
         "picknpay": "https://www.pnp.co.za/search/{q_path}",
-        "dischem": "https://www.dischem.co.za/catalogsearch/result/?q={q}",
     }
 
     def _run_all(browser_fetcher=None) -> int:
