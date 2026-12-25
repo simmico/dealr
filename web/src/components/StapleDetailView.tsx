@@ -149,15 +149,6 @@ export function StapleDetailView({
     <div key={product.product_id} className="detail-stage">
       <div className="container detail-container">
         <div className="detail-topbar">
-          <button
-            type="button"
-            className="btn-secondary detail-back-desktop"
-            onClick={onBack}
-          >
-            <span className="material-symbols-outlined">arrow_back</span>
-            <span>Back</span>
-          </button>
-
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <button type="button" className="breadcrumb__link" onClick={onBack}>
               {parentLabel}
@@ -213,6 +204,17 @@ export function StapleDetailView({
             </p>
           </div>
         </header>
+
+        <div className="detail-back-row">
+          <button
+            type="button"
+            className="btn-secondary detail-back-desktop"
+            onClick={onBack}
+          >
+            <span className="material-symbols-outlined">arrow_back</span>
+            <span>Back</span>
+          </button>
+        </div>
 
         {hasMultipleBrands ? (
           <section

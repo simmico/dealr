@@ -1469,6 +1469,7 @@ a {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 
+  .detail-back-row,
   .detail-back-desktop {
     display: none;
   }
@@ -1832,9 +1833,13 @@ a {
   margin-bottom: 28px;
 }
 
+.detail-back-row {
+  padding-top: 18px;
+}
+
 .detail-back-desktop {
-  height: 34px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 14px;
   font-size: 13px;
   flex: none;
 }
