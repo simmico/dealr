@@ -5,7 +5,8 @@ Use this document to bring any new chat or collaborator up to speed immediately.
 ## 1. Key Links & Workspace
 - **Local workspace:** `c:\Users\USER\Documents\Projects\dealr`
 - **GitHub repository:** https://github.com/simmico/dealr (default branch `main`)
-- **Live Firebase Hosting URL:** https://abe-beauty-sa.web.app (custom Cloudflare test domain to be attached next)
+- **Live site URL:** https://dealr.simmico.co.za (custom domain via Cloudflare DNS pointing to Firebase Hosting; fallback https://abe-beauty-sa.web.app)
+- **Support email:** dealr@simmico.co.za
 - **Firebase Console (Dealr):** https://console.firebase.google.com/project/abe-beauty-sa/overview
   - Project ID: `abe-beauty-sa` (100% isolated from the separate Abe Beauty project `abe-beauty-sa-6cc5a`)
   - Web App ID: `1:554349817608:web:a72b0154767e6c0d30c6bd` (`web/.env.local` configured locally, gitignored)

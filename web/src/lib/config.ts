@@ -1,4 +1,4 @@
-/** Site-wide configurable settings. Update these once the custom domain is live. */
+/** Site-wide configurable settings for the live Dealr custom domain. */
 
-export const SITE_URL = "https://abe-beauty-sa.web.app";
-export const SUPPORT_EMAIL = "hello@dealr.co.za";
+export const SITE_URL = "https://dealr.simmico.co.za";
+export const SUPPORT_EMAIL = "dealr@simmico.co.za";
