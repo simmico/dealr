@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import re
@@ -12,7 +13,47 @@ from bs4 import BeautifulSoup
 
 from contracts.python.models import PriceSnapshot
 from scrapers.core.base import BaseStoreAdapter, now_sast_iso
-from scrapers.core.parsing import clean_product_url, parse_zar_price
+from scrapers.core.parsing import clean_product_url, parse_multibuy_deal, parse_zar_price
+
+# Verified South African GS1 EAN-13 prefixes (longest match first).
+# 6001008 maps to SPAR own-brand so should_exclude_house_brand filters it cleanly.
+SA_GTIN_BRAND_PREFIXES: tuple[tuple[str, str], ...] = (
+    ("600971072", "Simba"),
+    ("600971039", "Stork"),
+    ("6001008", "SPAR"),
+    ("6001019", "Baby Soft"),
+    ("6001049", "Parmalat"),
+    ("6001056", "Bakers"),
+    ("6001069", "Black Cat"),
+    ("6001087", "Sunlight"),
+    ("6001231", "Tastic"),
+    ("6001240", "Liqui-Fruit"),
+    ("6001299", "Clover"),
+    ("6001306", "Sunfoil"),
+)
+
+
+def _decode_spar_gtin(img_src: Optional[str]) -> Optional[str]:
+    """Decode the 13-digit EAN-13 barcode embedded in SPAR CDN image URLs."""
+    if not img_src or "/cdn/images/" not in img_src:
+        return None
+    tok = img_src.split("/cdn/images/")[-1].split("?")[0].strip()
+    pad = "=" * ((4 - len(tok) % 4) % 4)
+    try:
+        decoded = base64.b64decode(tok + pad).decode("utf-8", errors="ignore")
+    except Exception:
+        return None
+    match = re.search(r"\b(\d{13})\b", decoded)
+    return match.group(1) if match else None
+
+
+def _brand_from_gtin(gtin: Optional[str]) -> Optional[str]:
+    if not gtin:
+        return None
+    for prefix, brand_name in SA_GTIN_BRAND_PREFIXES:
+        if gtin.startswith(prefix):
+            return brand_name
+    return None
 
 
 class WoolworthsAdapter(BaseStoreAdapter):
@@ -208,6 +249,9 @@ class SparAdapter(BaseStoreAdapter):
             if not price_val or price_val <= 0:
                 continue
 
+            price_label_el = card.select_one("span[class*='_priceLabel_']")
+            price_label_text = price_label_el.get_text(" ", strip=True) if price_label_el else ""
+
             label_el = card.select_one("span[class*='_label_']")
             label_text = label_el.get_text(" ", strip=True) if label_el else ""
             has_rewards_icon = any(
@@ -215,16 +259,30 @@ class SparAdapter(BaseStoreAdapter):
                 for img in card.select("img[src]")
             )
 
-            regular_price = price_val
-            promo_price: Optional[float] = None
-            promo_label: Optional[str] = None
+            savings: Optional[float] = None
             save_match = re.search(r"save\s+r\s*([0-9]+(?:[.,][0-9]{1,2})?)", label_text, re.IGNORECASE)
             if save_match:
                 savings = parse_zar_price(save_match.group(1))
-                if savings and savings > 0:
-                    regular_price = round(price_val + savings, 2)
-                    promo_price = price_val
-                    promo_label = f"SPAR Rewards {label_text}".strip() if has_rewards_icon else label_text
+
+            mb_qty: Optional[int] = None
+            mb_total: Optional[float] = None
+            mb_unit: Optional[float] = None
+            if price_label_text:
+                mb_qty, mb_total, mb_unit = parse_multibuy_deal(f"{price_label_text} R {price_val:.2f}")
+
+            regular_price = price_val
+            promo_price: Optional[float] = None
+            promo_label: Optional[str] = None
+            if mb_qty and mb_total and mb_unit:
+                regular_price = round((price_val + (savings or 0.0)) / mb_qty, 2)
+                promo_price = None
+                promo_label = f"{price_label_text} R {price_val:.2f}"
+                if has_rewards_icon:
+                    promo_label = f"SPAR Rewards {promo_label}"
+            elif savings and savings > 0:
+                regular_price = round(price_val + savings, 2)
+                promo_price = price_val
+                promo_label = f"SPAR Rewards {label_text}".strip() if has_rewards_icon else label_text
             elif label_text:
                 promo_label = f"SPAR Rewards {label_text}".strip() if has_rewards_icon else label_text
 
@@ -239,6 +297,9 @@ class SparAdapter(BaseStoreAdapter):
             if img_el and img_el.get("src"):
                 img_src = urljoin(self.base_url, str(img_el["src"]))
 
+            gtin = _decode_spar_gtin(img_src)
+            inferred_brand = _brand_from_gtin(gtin)
+
             dedupe_key = (url, raw_title.lower())
             if dedupe_key in seen:
                 continue
@@ -251,15 +312,18 @@ class SparAdapter(BaseStoreAdapter):
                     run_id=run_id,
                     store_id="spar",
                     source_url=url,
-                    sku_or_gtin=None,
+                    sku_or_gtin=gtin,
                     raw_title=raw_title,
-                    brand=None,
+                    brand=inferred_brand,
                     category_raw=category_raw,
                     pack_size_raw=pack_part or raw_title,
                     currency="ZAR",
                     regular_price=regular_price,
                     promo_price=promo_price,
                     promo_label=promo_label,
+                    multibuy_qty=mb_qty,
+                    multibuy_total_zar=mb_total,
+                    multibuy_unit_zar=mb_unit,
                     loyalty_program=None,
                     in_stock=True,
                     image_url=img_src,

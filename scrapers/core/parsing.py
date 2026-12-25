@@ -215,7 +215,7 @@ def compute_unit_price(
 
 
 MULTIBUY_RE = re.compile(
-    r"(?:buy\s+)?(\d{1,2})\s*(?:for|@)\s*R\s*([0-9]{1,4}(?:[.,][0-9]{1,2})?)",
+    r"(?:buy\s+(?:any\s+)?)?(\d{1,2})\s*(?:for|@)\s*R\s*([0-9]{1,4}(?:[.,][0-9]{1,2})?)",
     re.IGNORECASE,
 )
 MULTIBUY_PAY_FOR_RE = re.compile(

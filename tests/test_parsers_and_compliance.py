@@ -712,3 +712,60 @@ def test_dischem_adapter_dom_parser() -> None:
     assert s.promo_price == 49.99
     assert s.loyalty_program == "Benefit"
     assert s.image_url == "https://www.dischem.co.za/media/colgate.jpg"
+
+
+def test_spar_adapter_decodes_gtin_brand_and_buy_any_multibuy() -> None:
+    import base64
+    from scrapers.adapters import SparAdapter
+    from scrapers.core.parsing import parse_multibuy_deal
+
+    assert parse_multibuy_deal("Buy Any 2 for R 40.00") == (2, 40.0, 20.0)
+
+    def b64_img(gtin: str) -> str:
+        raw = f"product_images/{gtin}/{gtin}-53-42".encode("utf-8")
+        return "/assets/ingestion/api/cdn/images/" + base64.b64encode(raw).decode("ascii").rstrip("=")
+
+    html = f"""
+    <div>
+      <a class="_card_abc" href="/spar2u-app">
+        <figure><img src="{b64_img('6009710720622')}" alt="Potato Chips" /></figure>
+        <span class="_label_abc">Save R 10.00</span>
+        <span class="_title_abc">Potato Chips</span>
+        <div class="_bodyCopy_abc">120 g</div>
+        <span class="_priceLabel_abc">Buy Any 2 for</span>
+        <span class="_price_abc">R 40.00</span>
+      </a>
+      <a class="_card_abc" href="/spar2u-app">
+        <figure><img src="{b64_img('6001087006750')}" alt="5-in-1 Handwash Powder" /></figure>
+        <span class="_label_abc">Save R 13.00</span>
+        <span class="_title_abc">5-in-1 Handwash Powder</span>
+        <div class="_bodyCopy_abc">2 kg</div>
+        <span class="_price_abc">R 56.99</span>
+      </a>
+      <a class="_card_abc" href="/spar2u-app">
+        <figure><img src="{b64_img('6001008619465')}" alt="Extra Shelf Life Milk" /></figure>
+        <span class="_title_abc">Extra Shelf Life Milk</span>
+        <div class="_bodyCopy_abc">2 L</div>
+        <span class="_price_abc">R 31.99</span>
+      </a>
+    </div>
+    """
+    adapter = SparAdapter()
+    snaps = adapter.parse_dom_products(html, "https://www.spar.co.za/national-specials", "2026-W52")
+    assert len(snaps) == 3
+
+    chips, soap, milk = snaps
+    assert chips.sku_or_gtin == "6009710720622"
+    assert chips.brand == "Simba"
+    assert chips.regular_price == 25.0
+    assert chips.multibuy_qty == 2
+    assert chips.multibuy_total_zar == 40.0
+    assert chips.multibuy_unit_zar == 20.0
+
+    assert soap.sku_or_gtin == "6001087006750"
+    assert soap.brand == "Sunlight"
+    assert soap.regular_price == 69.99
+    assert soap.promo_price == 56.99
+
+    assert milk.sku_or_gtin == "6001008619465"
+    assert milk.brand == "SPAR"
