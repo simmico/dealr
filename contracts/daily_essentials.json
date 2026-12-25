@@ -99,7 +99,7 @@
     "max_qty_base": 500
   },
   {
-    "slug": "orange-juice",
+    "slug": "100-orange-juice",
     "title": "100% Orange Juice",
     "category": "beverages",
     "queries": ["liqui-fruit orange juice 1l", "rhodes orange juice 1l", "woolworths orange juice 1l"],

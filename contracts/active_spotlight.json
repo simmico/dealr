@@ -31,112 +31,128 @@
       "title": "Flip Files",
       "category": "seasonal",
       "match_keywords": ["flip file", "display file", "display book", "pocket file"],
-      "exclude_keywords": ["nail", "emery", "foot", "lever arch", "ring binder"]
+      "exclude_keywords": ["nail", "emery", "foot", "lever arch", "ring binder"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "a4-counter-books",
       "title": "A4 Counter Books",
       "category": "seasonal",
       "match_keywords": ["counter book"],
-      "exclude_keywords": ["a5", "cook book", "cookbook", "colouring book", "activity book", "sticker"]
+      "exclude_keywords": ["a5", "cook book", "cookbook", "colouring book", "activity book", "sticker"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "a4-exam-pads",
       "title": "A4 Exam Pads",
       "category": "seasonal",
       "match_keywords": ["exam pad", "punched pad"],
-      "exclude_keywords": ["a5", "sanitary", "maternity", "scouring", "knee", "mouse"]
+      "exclude_keywords": ["a5", "sanitary", "maternity", "scouring", "knee", "mouse"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "colour-pencils",
       "title": "Colour Pencils",
       "category": "seasonal",
       "match_keywords": ["colour pencil", "colouring pencil", "tropicolor", "noris colour"],
-      "exclude_keywords": ["crayon", "skirt", "eyeliner", "brow", "lip", "kohl", "case", "bag", "sharpener"]
+      "exclude_keywords": ["crayon", "skirt", "eyeliner", "brow", "lip", "kohl", "case", "bag", "sharpener"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "wax-crayons",
       "title": "Wax Crayons",
       "category": "seasonal",
       "match_keywords": ["wax crayon", "twistable crayon", "retractable crayon", "turn & colour", "crayons"],
-      "exclude_keywords": ["lip", "eye", "makeup", "pencil"]
+      "exclude_keywords": ["lip", "eye", "makeup", "pencil"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "hb-pencils",
       "title": "HB Pencils",
       "category": "seasonal",
       "match_keywords": ["hb pencil", "graphite pencil", "hb lead pencil"],
-      "exclude_keywords": ["colour", "crayon", "skirt", "eyeliner", "brow", "lip", "sharpener", "case"]
+      "exclude_keywords": ["colour", "crayon", "skirt", "eyeliner", "brow", "lip", "sharpener", "case"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "erasers",
       "title": "Erasers",
       "category": "seasonal",
       "match_keywords": ["eraser", "pencil rubber"],
-      "exclude_keywords": ["magic eraser", "sponge", "cleaner", "makeup", "blemish"]
+      "exclude_keywords": ["magic eraser", "sponge", "cleaner", "makeup", "blemish"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "sharpeners",
       "title": "Sharpeners",
       "category": "seasonal",
       "match_keywords": ["pencil sharpener", "duo sharpener", "barrel sharpener", "sharpener"],
-      "exclude_keywords": ["knife", "kitchen", "cosmetic", "eye", "lip"]
+      "exclude_keywords": ["knife", "kitchen", "cosmetic", "eye", "lip"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "glue-sticks",
       "title": "Glue Sticks",
       "category": "seasonal",
       "match_keywords": ["glue stick", "pritt stick"],
-      "exclude_keywords": ["face glue", "primer", "setting spray", "brow", "lash", "wood", "super glue", "hot glue", "gun"]
+      "exclude_keywords": ["face glue", "primer", "setting spray", "brow", "lash", "wood", "super glue", "hot glue", "gun"],
+      "allowed_units": ["g"]
     },
     {
       "slug": "ballpoint-pens",
       "title": "Ballpoint Pens",
       "category": "seasonal",
       "match_keywords": ["ballpoint pen", "clic ballpoint", "crystal black", "crystal red", "crystal blue", "4 colours"],
-      "exclude_keywords": ["cuticle", "face-lift", "microcurrent", "highlighter", "marker", "lighter", "vape"]
+      "exclude_keywords": ["cuticle", "face-lift", "microcurrent", "highlighter", "marker", "lighter", "vape"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "highlighters",
       "title": "Highlighters",
       "category": "seasonal",
       "match_keywords": ["highlighter"],
-      "exclude_keywords": ["makeup", "palette", "glow", "shimmer", "illuminator", "blush", "liquid", "powder"]
+      "exclude_keywords": ["makeup", "palette", "glow", "shimmer", "illuminator", "blush", "liquid", "powder"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "rulers",
       "title": "30 cm Rulers",
       "category": "seasonal",
       "match_keywords": ["ruler"],
-      "exclude_keywords": ["tape measure", "sewing"]
+      "exclude_keywords": ["tape measure", "sewing"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "scissors",
       "title": "School Scissors",
       "category": "seasonal",
       "match_keywords": ["scissors"],
-      "exclude_keywords": ["kitchen", "poultry", "hair", "nail", "cuticle", "garden", "pruning", "braai"]
+      "exclude_keywords": ["kitchen", "poultry", "hair", "nail", "cuticle", "garden", "pruning", "braai"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "maths-sets",
       "title": "Maths Geometry Sets",
       "category": "seasonal",
       "match_keywords": ["maths set", "math set", "geometry set"],
-      "exclude_keywords": []
+      "exclude_keywords": [],
+      "allowed_units": ["each"]
     },
     {
       "slug": "book-covers",
       "title": "Book Covers",
       "category": "seasonal",
       "match_keywords": ["book cover", "plastic cover", "slip-on cover"],
-      "exclude_keywords": ["duvet", "pillow", "cushion", "table", "chair", "car", "phone"]
+      "exclude_keywords": ["duvet", "pillow", "cushion", "table", "chair", "car", "phone"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "pencil-cases",
       "title": "Pencil Cases",
       "category": "seasonal",
       "match_keywords": ["pencil case", "pencil bag"],
-      "exclude_keywords": ["phone", "tablet", "laptop", "pillow", "suitcase"]
+      "exclude_keywords": ["phone", "tablet", "laptop", "pillow", "suitcase"],
+      "allowed_units": ["each"]
     },
     {
       "slug": "school-lunchboxes",
