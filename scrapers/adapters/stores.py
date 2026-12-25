@@ -631,6 +631,8 @@ class DischemAdapter(BaseStoreAdapter):
         "https://www.dischem.co.za/shop-by-department/men-s/deodorants/body-sprays",
         "https://www.dischem.co.za/shop-by-department/personal-care/hair-care/wash-and-care",
         "https://www.dischem.co.za/shop-by-department/personal-care/hair-care",
+        "https://www.dischem.co.za/shop-by-department/personal-care/toiletries/intimate-care",
+        "https://www.dischem.co.za/shop-by-department/baby-child/nappies-wipes-accessories",
     ]
     card_selectors = ["li.product-item"]
     title_selectors = ["a.product-item-link"]
