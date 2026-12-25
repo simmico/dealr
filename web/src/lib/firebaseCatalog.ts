@@ -1,22 +1,19 @@
 /**
- * Catalog loader: reads bounded queries directly from Cloud Firestore.
- * Retries once on transient failures and surfaces an error state rather than
- * falling back to stale local seed data.
+ * Catalog loader: reads live weekly data from Cloud Firestore via the official
+ * Firestore REST API (avoids iOS Safari WebChannel streaming stalls), caches
+ * the last live response in localStorage for instant repeat renders, and uses
+ * long-polling-enabled Firestore SDK for write-only Request submissions.
  */
 
 import { initializeApp, getApps } from "firebase/app";
 import {
+  initializeFirestore,
   getFirestore,
   collection,
-  getDocs,
-  doc,
-  getDoc,
   addDoc,
   serverTimestamp,
-  query,
-  limit,
+  type Firestore,
 } from "firebase/firestore";
-import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 
 import type {
   ActiveSpotlight,
@@ -25,6 +22,12 @@ import type {
   DealrCatalog,
 } from "../types";
 
+const REQUEST_TIMEOUT_MS = 15000;
+const RETRY_DELAY_MS = 600;
+const CACHE_STORAGE_KEY = "dealr.catalog_cache.v1";
+
+let cachedDb: Firestore | null = null;
+
 function hasFirebaseConfig(): boolean {
   return Boolean(
     import.meta.env.VITE_FIREBASE_API_KEY &&
@@ -32,37 +35,8 @@ function hasFirebaseConfig(): boolean {
   );
 }
 
-const FIRESTORE_TIMEOUT_MS = 12000;
-const RETRY_DELAY_MS = 800;
-
-let appCheckInitialized = false;
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = window.setTimeout(() => {
-      reject(new Error("Firestore request timed out"));
-    }, ms);
-    promise
-      .then((value) => {
-        window.clearTimeout(timer);
-        resolve(value);
-      })
-      .catch((err) => {
-        window.clearTimeout(timer);
-        reject(err);
-      });
-  });
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, ms));
-}
-
-async function fetchCatalogOnce(): Promise<DealrCatalog> {
-  if (!hasFirebaseConfig()) {
-    throw new Error("Firebase web configuration is missing.");
-  }
-
+function getFirebaseDb(): Firestore {
+  if (cachedDb) return cachedDb;
   const app =
     getApps().length > 0
       ? getApps()[0]
@@ -75,36 +49,138 @@ async function fetchCatalogOnce(): Promise<DealrCatalog> {
           appId: import.meta.env.VITE_FIREBASE_APP_ID,
         });
 
-  const appCheckKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
-  if (appCheckKey && !appCheckInitialized) {
-    try {
-      initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(appCheckKey),
-        isTokenAutoRefreshEnabled: true,
-      });
-      appCheckInitialized = true;
-    } catch (err) {
-      console.warn("[dealr] App Check initialisation skipped:", err);
+  try {
+    cachedDb = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true,
+    });
+  } catch {
+    cachedDb = getFirestore(app);
+  }
+  return cachedDb;
+}
+
+type FirestoreRestValue =
+  | { nullValue: null }
+  | { booleanValue: boolean }
+  | { integerValue: string }
+  | { doubleValue: number }
+  | { timestampValue: string }
+  | { stringValue: string }
+  | { arrayValue: { values?: FirestoreRestValue[] } }
+  | { mapValue: { fields?: Record<string, FirestoreRestValue> } };
+
+function decodeFirestoreValue(val: FirestoreRestValue | undefined): unknown {
+  if (!val || "nullValue" in val) return null;
+  if ("stringValue" in val) return val.stringValue;
+  if ("booleanValue" in val) return val.booleanValue;
+  if ("integerValue" in val) return Number(val.integerValue);
+  if ("doubleValue" in val) return Number(val.doubleValue);
+  if ("timestampValue" in val) return val.timestampValue;
+  if ("arrayValue" in val) {
+    return (val.arrayValue.values ?? []).map((item) =>
+      decodeFirestoreValue(item)
+    );
+  }
+  if ("mapValue" in val) {
+    return decodeFirestoreFields(val.mapValue.fields);
+  }
+  return null;
+}
+
+function decodeFirestoreFields(
+  fields: Record<string, FirestoreRestValue> | undefined
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (!fields) return out;
+  for (const [key, value] of Object.entries(fields)) {
+    out[key] = decodeFirestoreValue(value);
+  }
+  return out;
+}
+
+async function fetchJsonWithTimeout<T>(url: string, ms: number): Promise<T> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`Firestore REST HTTP ${res.status}`);
     }
+    return (await res.json()) as T;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+export function getCachedDealrCatalog(): DealrCatalog | null {
+  try {
+    const raw = window.localStorage.getItem(CACHE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as DealrCatalog;
+    if (
+      parsed &&
+      Array.isArray(parsed.products) &&
+      parsed.products.length > 0
+    ) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function saveCachedDealrCatalog(catalog: DealrCatalog): void {
+  try {
+    window.localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(catalog));
+  } catch {
+    // Ignore storage quota errors in private browsing modes
+  }
+}
+
+async function fetchCatalogOnce(): Promise<DealrCatalog> {
+  if (!hasFirebaseConfig()) {
+    throw new Error("Firebase web configuration is missing.");
   }
 
-  const db = getFirestore(app);
-  const [productsSnap, activeSpotlightSnap, metaSnap] = await withTimeout(
-    Promise.all([
-      getDocs(query(collection(db, "products"), limit(50))),
-      getDoc(doc(db, "campaigns", "active")),
-      getDoc(doc(db, "meta", "latest")),
-    ]),
-    FIRESTORE_TIMEOUT_MS
-  );
+  const projectId = encodeURIComponent(import.meta.env.VITE_FIREBASE_PROJECT_ID);
+  const apiKey = encodeURIComponent(import.meta.env.VITE_FIREBASE_API_KEY);
+  const base = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`;
 
-  const products = productsSnap.docs.map((d) => d.data() as CanonicalProduct);
+  const [productsJson, activeJson, metaJson] = await Promise.all([
+    fetchJsonWithTimeout<{
+      documents?: Array<{ fields?: Record<string, FirestoreRestValue> }>;
+    }>(`${base}/products?pageSize=50&key=${apiKey}`, REQUEST_TIMEOUT_MS),
+    fetchJsonWithTimeout<{
+      fields?: Record<string, FirestoreRestValue>;
+    }>(`${base}/campaigns/active?key=${apiKey}`, REQUEST_TIMEOUT_MS).catch(
+      () => null
+    ),
+    fetchJsonWithTimeout<{
+      fields?: Record<string, FirestoreRestValue>;
+    }>(`${base}/meta/latest?key=${apiKey}`, REQUEST_TIMEOUT_MS).catch(
+      () => null
+    ),
+  ]);
+
+  const products = (productsJson.documents ?? [])
+    .map((d) => decodeFirestoreFields(d.fields) as unknown as CanonicalProduct)
+    .filter((p) => Boolean(p && p.product_id && p.title));
+
   if (products.length === 0) {
     throw new Error("Firestore returned zero products.");
   }
 
-  const activeData = activeSpotlightSnap.exists()
-    ? (activeSpotlightSnap.data() as ActiveSpotlight & {
+  const activeData = activeJson?.fields
+    ? (decodeFirestoreFields(activeJson.fields) as unknown as ActiveSpotlight & {
         products?: CanonicalProduct[];
       })
     : null;
@@ -120,13 +196,20 @@ async function fetchCatalogOnce(): Promise<DealrCatalog> {
     verified_drops: 0,
   };
 
-  return {
-    meta: (metaSnap.exists() ? metaSnap.data() : fallbackMeta) as CatalogMeta,
+  const meta = metaJson?.fields
+    ? (decodeFirestoreFields(metaJson.fields) as unknown as CatalogMeta)
+    : fallbackMeta;
+
+  const catalog: DealrCatalog = {
+    meta,
     spotlight: activeData,
     spotlight_products: activeData?.products ?? [],
     products,
     source: "firestore",
   };
+
+  saveCachedDealrCatalog(catalog);
+  return catalog;
 }
 
 export async function loadDealrCatalog(): Promise<DealrCatalog> {
@@ -167,28 +250,13 @@ export async function submitDealrRequest(
     throw new Error("Firebase web configuration is missing.");
   }
 
-  const app =
-    getApps().length > 0
-      ? getApps()[0]
-      : initializeApp({
-          apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-          authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-          projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-          storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-          messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-          appId: import.meta.env.VITE_FIREBASE_APP_ID,
-        });
-
-  const db = getFirestore(app);
-  await withTimeout(
-    addDoc(collection(db, "requests"), {
-      type: payload.type,
-      name: payload.name.trim().slice(0, 120),
-      note: payload.note.trim().slice(0, 500),
-      email: payload.email.trim().slice(0, 160),
-      source_path: payload.source_path.slice(0, 120),
-      created_at: serverTimestamp(),
-    }),
-    FIRESTORE_TIMEOUT_MS
-  );
+  const db = getFirebaseDb();
+  await addDoc(collection(db, "requests"), {
+    type: payload.type,
+    name: payload.name.trim().slice(0, 120),
+    note: payload.note.trim().slice(0, 500),
+    email: payload.email.trim().slice(0, 160),
+    source_path: payload.source_path.slice(0, 120),
+    created_at: serverTimestamp(),
+  });
 }

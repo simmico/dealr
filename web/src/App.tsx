@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { loadDealrCatalog, type DealrRequestType } from "./lib/firebaseCatalog";
+import {
+  getCachedDealrCatalog,
+  loadDealrCatalog,
+  type DealrRequestType,
+} from "./lib/firebaseCatalog";
 import { scrollToTarget, setModalScrollLock } from "./lib/scrollEngine";
 import type {
   CanonicalProduct,
@@ -96,7 +100,9 @@ function formatLastUpdated(isoString: string | undefined): string {
 
 export function App() {
   const initialRoute = useMemo(() => parseRouteFromLocation(), []);
-  const [catalog, setCatalog] = useState<DealrCatalog | null>(null);
+  const [catalog, setCatalog] = useState<DealrCatalog | null>(() =>
+    getCachedDealrCatalog()
+  );
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [view, setView] = useState<ViewMode>(initialRoute.view);
