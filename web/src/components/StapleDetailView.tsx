@@ -148,43 +148,48 @@ export function StapleDetailView({
   return (
     <div key={product.product_id} className="detail-stage">
       <div className="container detail-container">
-        <nav className="breadcrumb" aria-label="Breadcrumb">
-          <button type="button" className="breadcrumb__link" onClick={onBack}>
-            <span
-              className="material-symbols-outlined"
-              style={{ fontSize: 16 }}
-            >
-              arrow_back
-            </span>
-            {parentLabel}
+        <div className="detail-topbar">
+          <button
+            type="button"
+            className="btn-secondary detail-back-desktop"
+            onClick={onBack}
+          >
+            <span className="material-symbols-outlined">arrow_back</span>
+            <span>Back</span>
           </button>
-          <span
-            className="material-symbols-outlined breadcrumb__sep"
-            aria-hidden="true"
-          >
-            chevron_right
-          </span>
-          <span
-            className={`breadcrumb__crumb${
-              !selectedBrand ? " is-current" : ""
-            }`}
-          >
-            {product.title}
-          </span>
-          {selectedBrand ? (
-            <>
-              <span
-                className="material-symbols-outlined breadcrumb__sep"
-                aria-hidden="true"
-              >
-                chevron_right
-              </span>
-              <span className="breadcrumb__crumb is-current">
-                {selectedBrand}
-              </span>
-            </>
-          ) : null}
-        </nav>
+
+          <nav className="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" className="breadcrumb__link" onClick={onBack}>
+              {parentLabel}
+            </button>
+            <span
+              className="material-symbols-outlined breadcrumb__sep"
+              aria-hidden="true"
+            >
+              chevron_right
+            </span>
+            <span
+              className={`breadcrumb__crumb${
+                !selectedBrand ? " is-current" : ""
+              }`}
+            >
+              {product.title}
+            </span>
+            {selectedBrand ? (
+              <>
+                <span
+                  className="material-symbols-outlined breadcrumb__sep"
+                  aria-hidden="true"
+                >
+                  chevron_right
+                </span>
+                <span className="breadcrumb__crumb is-current">
+                  {selectedBrand}
+                </span>
+              </>
+            ) : null}
+          </nav>
+        </div>
 
         <header
           className="detail-header detail-glide"
@@ -246,7 +251,7 @@ export function StapleDetailView({
           </section>
         ) : null}
 
-        {visibleVariants.length > 1 ? (
+        {visibleVariants.length >= 1 ? (
           <section
             key={`sizes-${selectedBrand}`}
             className="detail-section detail-glide"

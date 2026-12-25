@@ -55,12 +55,21 @@ Use this guide whenever you run the Dealr scraping, cleaning, QA, and Cloud Fire
 
 ---
 
-## 5. Adding Checkers, Makro, Walmart SA, or Amazon.co.za Specials
-Because Checkers (`robots.txt`), Makro (anti-bot gate), Walmart SA (weekly `leaflet.pdf`), and Amazon.co.za (`503` without PA-API) are not scraped via headless browser:
-1. Copy the template at `data/manual/back_to_school_template.csv` (or create a CSV with the same columns).
-2. Fill in the real ZAR prices, promo end dates (`YYYY-MM-DD`), loyalty programme (`Xtra Savings`, `mCard`, `WRewards`, `Smart Shopper`), and direct product URLs.
-3. Upload the CSV to Colab's **Files** sidebar (e.g. `/content/specials.csv`).
-4. Set `MANUAL_CSV_PATH = "/content/specials.csv"` in Cell 1 and run the notebook.
+## 5. Google Drive Leaflet PDF Workflow (Non-Scraping Stores)
+Because `Checkers`, `Makro`, `Clicks`, `Dis-Chem`, and overseas-blocked `Pick n Pay` cannot be scraped reliably from Colab:
+
+1. Create a folder in your Google Drive at: **`My Drive/Dealr/leaflets/`**
+2. Each week, drop any available retailer PDFs into that folder using these filenames (dated variants like `checkers_dec.pdf`, `pnp_specials.pdf`, or `dis-chem_flyer.pdf` are also matched automatically):
+   - **`checkers.pdf`** (`Xtra Savings`)
+   - **`picknpay.pdf`** (`Smart Shopper`) *(or run `picknpay` locally from SA)*
+   - **`makro.pdf`** (`mCard`)
+   - **`clicks.pdf`** (`ClubCard`, strictly **Personal care**)
+   - **`dischem.pdf`** (`Benefit`, strictly **Personal care**)
+3. Add **`GEMINI_API_KEY`** in Colab's **Secrets** sidebar (key icon on the left) so graphic-heavy supermarket and pharmacy flyers are parsed accurately via `google-genai` (`gemini-helium`) structured JSON output. (Without a key, `scrapers/parse_drive_leaflets.py` falls back to `pypdf` text extraction.)
+4. When Cell 3 runs, it mounts Google Drive, prints a clear checklist showing **auto-fetched stores** (`Woolworths`, `SPAR`, `Walmart SA leaflet`, `Waltons`, `West Pack Lifestyle`, `The Crazy Store`, `Stationery Online`), **`[FOUND]`** PDFs, and **`[MISSING]`** PDFs so you know exactly which flyers to grab.
+5. Every parsed deal flows through our strict `allowed_brands`, `sources`, `exclude_keywords`, `"3 for R46"` / `"3 for 2"` multi-buy parser, and `check_strict_brands=True` QA gate before merging into Cloud Firestore.
+
+*(Optional manual CSV override: you can still set `MANUAL_CSV_PATH` in Cell 1 using `data/manual/back_to_school_template.csv` as the column reference.)*
 
 ---
 

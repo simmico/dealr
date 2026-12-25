@@ -218,20 +218,36 @@ MULTIBUY_RE = re.compile(
     r"(?:buy\s+)?(\d{1,2})\s*(?:for|@)\s*R\s*([0-9]{1,4}(?:[.,][0-9]{1,2})?)",
     re.IGNORECASE,
 )
+MULTIBUY_PAY_FOR_RE = re.compile(
+    r"(?:buy\s+)?(\d{1,2})\s*(?:for|pay\s+for)\s*(\d{1,2})(?!\s*(?:g|kg|ml|l|pack|pk|s)\b)",
+    re.IGNORECASE,
+)
 
 
 def parse_multibuy_deal(
     text: str | None,
+    single_price_zar: Optional[float] = None,
 ) -> tuple[Optional[int], Optional[float], Optional[float]]:
-    """Extract (qty, total_zar, unit_zar) from promo text like '3 for R46' or '2 @ R50.00'."""
+    """Extract (qty, total_zar, unit_zar) from '3 for R46', '2 @ R50.00', or '3 for 2' deals."""
     if not text:
         return (None, None, None)
     match = MULTIBUY_RE.search(text)
-    if not match:
-        return (None, None, None)
-    qty = int(match.group(1))
-    total = parse_zar_price(f"R{match.group(2)}")
-    if qty < 2 or total is None or total <= 0:
-        return (None, None, None)
-    unit = round(total / qty, 2)
-    return (qty, round(total, 2), unit)
+    if match:
+        qty = int(match.group(1))
+        total = parse_zar_price(f"R{match.group(2)}")
+        if qty < 2 or total is None or total <= 0:
+            return (None, None, None)
+        unit = round(total / qty, 2)
+        return (qty, round(total, 2), unit)
+
+    if single_price_zar is not None and single_price_zar > 0:
+        pf = MULTIBUY_PAY_FOR_RE.search(text)
+        if pf:
+            buy_qty = int(pf.group(1))
+            pay_qty = int(pf.group(2))
+            if buy_qty >= 2 and 1 <= pay_qty < buy_qty:
+                total = round(single_price_zar * pay_qty, 2)
+                unit = round(total / buy_qty, 2)
+                return (buy_qty, total, unit)
+
+    return (None, None, None)

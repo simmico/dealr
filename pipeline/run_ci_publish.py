@@ -85,11 +85,15 @@ def main(argv: list[str] | None = None) -> int:
         daily_path = session_dir / "daily.jsonl"
         walmart_path = session_dir / "walmart_leaflet.jsonl"
         brochures_path = Path(args.brochures) if args.brochures else (session_dir / "brochures.jsonl")
+        drive_leaflets_path = session_dir / "drive_leaflets.jsonl"
         spotlight_path = session_dir / "spotlight.jsonl"
 
         daily_snaps = read_snapshots_jsonl(daily_path) if daily_path.exists() else []
         walmart_snaps = read_snapshots_jsonl(walmart_path) if walmart_path.exists() else []
         brochures_snaps = read_snapshots_jsonl(brochures_path) if brochures_path.exists() else []
+        if drive_leaflets_path.exists():
+            drive_snaps = read_snapshots_jsonl(drive_leaflets_path)
+            brochures_snaps = brochures_snaps + drive_snaps
         manual_snaps = []
         raw_spot_snaps = read_snapshots_jsonl(spotlight_path) if spotlight_path.exists() else []
     else:

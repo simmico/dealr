@@ -54,13 +54,14 @@ Use this document to bring any new chat or collaborator up to speed immediately.
 - `.github/workflows/weekly-scrape.yml`: Switched to manual-backup-only (`workflow_dispatch`) per user preference for Colab-first review before publishing.
 - `tests/`: **44 unit & regression tests passing** (`pytest -v`).
 
-## 5. Compliant Retailer Coverage (Verified in Colab, `data/discovery/SOURCE_DISCOVERY.md`)
-- **Live in Colab (7 compliant retailers, 0 `robots.txt` violations, 0 CAPTCHA bypasses):**
-  - **Grocery (3):** `woolworths` (323 snaps), `walmart_sa` (`fetch_walmart_leaflet.py` parsing official Massmart `leaflet.pdf`, 94 snaps), `spar` (22 snaps).
-  - **Stationery (4 + Woolworths):** `waltons` (664 snaps), `westpack` (128 snaps), `crazystore` (108 snaps), `stationeryonline` (104 snaps), `woolworths` (20 snaps).
-- **Local SA IP only:** `picknpay` (`pnp.co.za` returns HTTP `503` from Colab US/EU IPs, but works `200 OK` from South Africa).
-- **Skipped compliantly (use CSV/leaflet/partner feeds):** `checkers` (`403`), `shoprite` (`403`), `makro` (anti-bot), `game` (anti-bot), `pna` (`403`), `cna` (redirect loop), `amazon_za` (`503`).
-- **Live Cloud Firestore (`abe-beauty-sa`) currently holds:** 15/15 Daily Essentials (30 sizes, 49 offers) + 17/17 Back to School stationery cards (69 sizes, 148 offers), `Zero QA anomalies detected`.
+## 5. Compliant Retailer Coverage & Drive Leaflet Workflow
+- **Auto-fetched in Colab (7 compliant retailers, 0 `robots.txt` violations, 0 CAPTCHA bypasses):**
+  - **Grocery (3):** `woolworths`, `walmart_sa` (official Massmart `leaflet.pdf`), `spar`.
+  - **Stationery / Back to School (4):** `waltons`, `westpack`, `crazystore`, `stationeryonline` (`woolworths` intentionally excluded).
+- **Manual weekly Google Drive PDF leaflets (`My Drive/Dealr/leaflets/` via `scrapers/parse_drive_leaflets.py`):**
+  - `checkers.pdf` (`Xtra Savings`), `picknpay.pdf` (`Smart Shopper`, also works locally from SA IPs), `makro.pdf` (`mCard`), `clicks.pdf` (`ClubCard`, strictly `personal-care`), `dischem.pdf` (`Benefit`, strictly `personal-care`).
+  - Parsed with Gemini (`google-genai`, `gemini-helium` using Colab Secret `GEMINI_API_KEY`) structured JSON output + `pypdf` fallback, supporting `"3 for R46"` and `"3 for 2"` multi-buy deals, then filtered through the exact same `allowed_brands` + `sources` guardrails.
+- **Live Cloud Firestore (`abe-beauty-sa`) currently holds:** 41 Daily Essentials (133 sizes, 268 offers) + 16 Back to School stationery cards (47 sizes, 78 offers), `Zero QA anomalies detected`. (`Shampoo & Conditioner` added as staple #42 for the next pipeline run.)
 
 ## 6. Common Commands (PowerShell)
 ```powershell

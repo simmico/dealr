@@ -685,7 +685,7 @@
     "slug": "toothpaste",
     "title": "Toothpaste",
     "category": "personal-care",
-    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro", "clicks", "dischem"],
     "allowed_brands": [
       { "name": "Colgate", "aliases": ["colgate"], "partner_feed": null },
       { "name": "Aquafresh", "aliases": ["aquafresh"], "partner_feed": null },
@@ -703,7 +703,7 @@
     "slug": "bath-soap-body-wash",
     "title": "Bath Soap & Body Wash",
     "category": "personal-care",
-    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro", "clicks", "dischem"],
     "allowed_brands": [
       { "name": "Dettol", "aliases": ["dettol"], "partner_feed": null },
       { "name": "Protex", "aliases": ["protex"], "partner_feed": null },
@@ -723,7 +723,7 @@
     "slug": "deodorant-roll-on",
     "title": "Deodorant & Roll-On",
     "category": "personal-care",
-    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro"],
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro", "clicks", "dischem"],
     "allowed_brands": [
       { "name": "Nivea", "aliases": ["nivea"], "partner_feed": null },
       { "name": "Shield", "aliases": ["shield"], "partner_feed": null },
@@ -736,5 +736,24 @@
     "allowed_units": ["ml"],
     "min_qty_base": 40,
     "max_qty_base": 250
+  },
+  {
+    "slug": "shampoo-conditioner",
+    "title": "Shampoo & Conditioner",
+    "category": "personal-care",
+    "sources": ["woolworths", "walmart_sa", "spar", "picknpay", "checkers", "makro", "clicks", "dischem"],
+    "allowed_brands": [
+      { "name": "Pantene", "aliases": ["pantene"], "partner_feed": null },
+      { "name": "Head & Shoulders", "aliases": ["head & shoulders", "head and shoulders"], "partner_feed": null },
+      { "name": "Dove", "aliases": ["dove"], "partner_feed": null },
+      { "name": "Tresemmé", "aliases": ["tresemmé", "tresemme"], "partner_feed": null },
+      { "name": "Sunsilk", "aliases": ["sunsilk"], "partner_feed": null }
+    ],
+    "queries": ["pantene shampoo 400ml", "head and shoulders shampoo 400ml", "dove shampoo 400ml", "tresemme shampoo 750ml", "sunsilk shampoo 350ml"],
+    "match_keywords": ["shampoo", "conditioner"],
+    "exclude_keywords": ["body wash", "soap", "dry shampoo", "travel", "sachet", "dog", "pet", "cat", "car", "carpet", "hair dye", "serum", "oil", "mask"],
+    "allowed_units": ["ml", "l"],
+    "min_qty_base": 180,
+    "max_qty_base": 1000
   }
 ]

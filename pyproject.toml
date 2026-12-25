@@ -26,6 +26,9 @@ firebase = [
 browser = [
     "playwright>=1.45.0",
 ]
+ai = [
+    "google-genai>=1.0.0",
+]
 
 [tool.setuptools.packages.find]
 include = ["contracts*", "scrapers*", "pipeline*"]

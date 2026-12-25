@@ -63,11 +63,12 @@ When switching campaigns (for example **Valentine's Day**, **Easter**, **Winter 
 
 ---
 
-## 3. Multi-buy Specials (`3 for R46`, `2 for R50`)
-Retailers frequently advertise assorted multi-buy bundles alongside single-unit prices (for example, `R22.99 each` or `3 for R46.00`).
+## 3. Multi-buy Specials (`3 for R46`, `2 for R50`, `3 for 2`)
+Retailers frequently advertise assorted multi-buy bundles alongside single-unit prices (for example, `R22.99 each` or `3 for R46.00`, and pharmacy flyers like Clicks/Dis-Chem advertise `3 for 2`).
 
-- **Parsing (`scrapers/core/parsing.py`):** `parse_multibuy_deal()` extracts `(multibuy_qty, multibuy_total_zar, multibuy_unit_zar)` from strings like `"3 for R46"`, `"Buy 2 for R50.00"`, or `"3 @ R46"`.
+- **Parsing (`scrapers/core/parsing.py`):** `parse_multibuy_deal()` extracts `(multibuy_qty, multibuy_total_zar, multibuy_unit_zar)` from strings like `"3 for R46"`, `"Buy 2 for R50.00"`, `"3 @ R46"`, and `"3 for 2"` (calculating `2 * single_price` when `single_price_zar` is provided).
 - **Pipeline rule (`pipeline/matching.py`):** Multi-buy fields are attached only when `multibuy_qty >= 2`, `multibuy_total_zar > 0`, and `multibuy_unit_zar < effective_price_zar`.
+- **Manual weekly leaflet PDFs (`scrapers/parse_drive_leaflets.py`):** For anti-bot-gated stores, drop PDFs into Google Drive `My Drive/Dealr/leaflets/` (`checkers.pdf`, `picknpay.pdf`, `makro.pdf`, `clicks.pdf`, `dischem.pdf`). Clicks (`ClubCard`) and Dis-Chem (`Benefit`) are strictly scoped to `personal-care` items (`toothpaste`, `bath-soap-body-wash`, `deodorant-roll-on`, `shampoo-conditioner`).
 - **UI rule (Option B):**
   - The store row keeps the single-unit price visible (`R22.99`) and adds a clear deal tag (`Deal: 3 for R46.00 · R15.33 each`).
   - Shoppers choose between **`Add 1 (R22.99)`** (single-unit line in `My list`) and **`Add 3 for R46.00`** (bundle line in `My list`, where `+ / -` increments whole bundles so totals always stay accurate).

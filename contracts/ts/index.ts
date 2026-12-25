@@ -14,13 +14,17 @@ export type StoreId =
   | "waltons"
   | "stationeryonline"
   | "crazystore"
-  | "westpack";
+  | "westpack"
+  | "clicks"
+  | "dischem";
 
 export type LoyaltyProgram =
   | "WRewards"
   | "Xtra Savings"
   | "Smart Shopper"
-  | "mCard";
+  | "mCard"
+  | "ClubCard"
+  | "Benefit";
 
 export type UnitMeasure = "g" | "kg" | "ml" | "l" | "each";
 
@@ -47,6 +51,8 @@ export const STORE_DISPLAY_NAMES: Record<StoreId, string> = {
   stationeryonline: "Stationery Online",
   crazystore: "The Crazy Store",
   westpack: "West Pack Lifestyle",
+  clicks: "Clicks",
+  dischem: "Dis-Chem",
 };
 
 export interface StoreOffer {

@@ -17,6 +17,8 @@ StoreId = Literal[
     "stationeryonline",
     "crazystore",
     "westpack",
+    "clicks",
+    "dischem",
 ]
 
 LoyaltyProgram = Literal[
@@ -24,6 +26,8 @@ LoyaltyProgram = Literal[
     "Xtra Savings",
     "Smart Shopper",
     "mCard",
+    "ClubCard",
+    "Benefit",
 ]
 
 UnitMeasure = Literal["g", "kg", "ml", "l", "each"]
@@ -52,6 +56,8 @@ STORE_DISPLAY_NAMES: dict[str, str] = {
     "stationeryonline": "Stationery Online",
     "crazystore": "The Crazy Store",
     "westpack": "West Pack Lifestyle",
+    "clicks": "Clicks",
+    "dischem": "Dis-Chem",
 }
 
 

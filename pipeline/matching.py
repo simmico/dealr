@@ -26,6 +26,8 @@ ALLOWED_STORE_DOMAINS: dict[str, tuple[str, ...]] = {
     "stationeryonline": ("stationeryonline.co.za",),
     "crazystore": ("crazystore.co.za",),
     "westpack": ("westpacklifestyle.co.za",),
+    "clicks": ("clicks.co.za",),
+    "dischem": ("dischem.co.za",),
 }
 
 
@@ -319,7 +321,8 @@ def build_canonical_products(
                 mb_unit = None if promo_expired else snap.multibuy_unit_zar
                 if mb_qty is None and not promo_expired:
                     parsed_qty, parsed_total, parsed_unit = parse_multibuy_deal(
-                        active_promo_label or snap.raw_title
+                        active_promo_label or snap.raw_title,
+                        single_price_zar=effective,
                     )
                     if parsed_qty and parsed_total and parsed_unit and parsed_unit < effective:
                         mb_qty, mb_total, mb_unit = parsed_qty, parsed_total, parsed_unit

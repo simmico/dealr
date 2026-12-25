@@ -1468,6 +1468,15 @@ a {
   .detail-stage {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
+
+  .detail-back-desktop {
+    display: none;
+  }
+
+  .detail-topbar {
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
 }
 
 /* Normal-flow "How dealr works" About Page */
@@ -1813,14 +1822,28 @@ a {
   max-width: var(--reading-width);
 }
 
+.detail-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: 28px;
+}
+
+.detail-back-desktop {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+  flex: none;
+}
+
 .breadcrumb {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border-hairline);
-  margin-bottom: 28px;
   font-size: 13px;
   color: var(--ink-muted);
 }
