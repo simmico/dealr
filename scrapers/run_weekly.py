@@ -73,6 +73,7 @@ def main() -> int:
     search_templates = {
         "woolworths": "https://www.woolworths.co.za/cat?Ntt={q}",
         "picknpay": "https://www.pnp.co.za/search/{q_path}",
+        "dischem": "https://www.dischem.co.za/catalogsearch/result/?q={q}",
     }
 
     def _run_all(browser_fetcher=None) -> int:
@@ -99,6 +100,9 @@ def main() -> int:
 
                 tmpl = search_templates[store_id]
                 for item in essentials_list:
+                    sources = item.get("sources")
+                    if sources and store_id not in sources:
+                        continue
                     for q in item.get("queries", []):
                         url = tmpl.format(q=quote_plus(q), q_path=quote(q))
                         html = (

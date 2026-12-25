@@ -24,23 +24,43 @@ class WoolworthsAdapter(BaseStoreAdapter):
     wait_selector = "article[data-testid='product-card']"
     seed_urls = [
         "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs",
+        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/milk",
         "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/milk/fresh-milk",
         "https://www.woolworths.co.za/browse/food-south-africa/pantry/long-life-milk-dairy-alternatives/long-life-milk/full-cream",
-        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/butter-margarine/butter-spreads",
-        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/yoghurt/kids-yoghurts-drinking-yoghurts",
-        "https://www.woolworths.co.za/browse/food-south-africa/pantry",
+        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/eggs",
+        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/butter-margarine",
+        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/cheese",
+        "https://www.woolworths.co.za/browse/food-south-africa/milk-dairy-eggs/yoghurt",
+        "https://www.woolworths.co.za/browse/food-south-africa/bakery/bread-rolls",
+        "https://www.woolworths.co.za/browse/food-south-africa/bakery/biscuits-rusks-and-crackers",
         "https://www.woolworths.co.za/browse/food-south-africa/pantry/jams-honey-spreads/nut-butters",
-        "https://www.woolworths.co.za/browse/food-south-africa/pantry/cans-jars-packaged-foods/vegetables-beans-and-legumes",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/cans-jars-packaged-foods",
         "https://www.woolworths.co.za/browse/food-south-africa/pantry/oils-vinegars",
-        "https://www.woolworths.co.za/browse/food-south-africa/pantry/coffee-tea-hot-drinks/coffee",
-        "https://www.woolworths.co.za/browse/food-south-africa/beverages-juices",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/pasta-rice-noodles",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/grains-legumes-seeds-powders",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/sugar-flour-baking",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/breakfast-cereals-bars",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/condiments-sauces-pastes",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/salad-dressings-mayo",
+        "https://www.woolworths.co.za/browse/food-south-africa/pantry/coffee-tea-hot-drinks",
         "https://www.woolworths.co.za/browse/food-south-africa/beverages-juices/fruit-vegetable-juices",
         "https://www.woolworths.co.za/browse/food-south-africa/beverages-juices/fruit-vegetable-juices/boxed-juices",
+        "https://www.woolworths.co.za/browse/food-south-africa/beverages-juices/sodas",
+        "https://www.woolworths.co.za/browse/food-south-africa/beverages-juices/water-ice-blocks",
         "https://www.woolworths.co.za/browse/food-south-africa/chocolates-sweets-snacks/chips-dips/potato-chips",
-        "https://www.woolworths.co.za/browse/food-south-africa/bakery/biscuits-rusks-and-crackers",
-        "https://www.woolworths.co.za/browse/food-south-africa/household",
-        "https://www.woolworths.co.za/browse/food-south-africa/cleaning/washing-powder-detergents/washing-powder-detergent",
-        "https://www.woolworths.co.za/browse/food-south-africa/toiletries-health/toilet-paper-tissues-wipes",
+        "https://www.woolworths.co.za/browse/food-south-africa/frozen-food/poultry",
+        "https://www.woolworths.co.za/browse/food-south-africa/frozen-food/chips-rice-potatoes",
+        "https://www.woolworths.co.za/browse/food-south-africa/frozen-food/vegetables",
+        "https://www.woolworths.co.za/browse/food-south-africa/cleaning/washing-powder-detergents",
+        "https://www.woolworths.co.za/browse/food-south-africa/cleaning/dishwashing",
+        "https://www.woolworths.co.za/browse/food-south-africa/cleaning/disinfectant-bleach",
+        "https://www.woolworths.co.za/browse/food-south-africa/cleaning/bathroom-toilet-cleaners",
+        "https://www.woolworths.co.za/browse/food-south-africa/household/refuse-bags-liners",
+        "https://www.woolworths.co.za/browse/food-south-africa/household/toilet-paper-wipes",
+        "https://www.woolworths.co.za/browse/food-south-africa/toiletries-health/oral-care",
+        "https://www.woolworths.co.za/browse/food-south-africa/toiletries-health/bath-shower-soap",
+        "https://www.woolworths.co.za/browse/food-south-africa/toiletries-health/body-care",
+        "https://www.woolworths.co.za/browse/food-south-africa/toiletries-health/hair-care",
     ]
     spotlight_seed_urls = [
         "https://www.woolworths.co.za/browse/online-feature-south-africa/kids/school-uniforms/stationery",
@@ -533,6 +553,103 @@ class WestPackAdapter(BaseStoreAdapter):
     image_selectors = ["img[src]"]
 
 
+class DischemAdapter(BaseStoreAdapter):
+    store_id = "dischem"
+    store_name = "Dis-Chem"
+    base_url = "https://www.dischem.co.za"
+    default_loyalty_program = "Benefit"
+    requires_browser = False
+    seed_urls = []
+    card_selectors = ["li.product-item"]
+    title_selectors = ["a.product-item-link"]
+    price_selectors = ["span.price"]
+    promo_selectors = [".promo-badge", ".amasty-label-text", ".product-label", ".badge"]
+    link_selectors = ["a.product-item-link"]
+    image_selectors = ["img.product-image-photo"]
+
+    def parse_dom_products(
+        self,
+        html: str,
+        page_url: str,
+        run_id: str,
+        category_raw: str = "personal-care",
+    ) -> list[PriceSnapshot]:
+        soup = BeautifulSoup(html, "html.parser")
+        cards = soup.select("li.product-item, div.product-item-info")
+        if not cards:
+            return []
+
+        fetched_at = now_sast_iso()
+        snapshots: list[PriceSnapshot] = []
+        seen: set[tuple[str, str]] = set()
+
+        for card in cards:
+            link_el = card.select_one("a.product-item-link")
+            if not link_el or not link_el.get("href"):
+                continue
+            title = link_el.get_text(" ", strip=True)
+            url = clean_product_url(urljoin(self.base_url, str(link_el["href"])))
+            if not title or not url:
+                continue
+
+            special_el = card.select_one(".special-price span.price")
+            old_el = card.select_one(".old-price span.price")
+            any_price_el = card.select_one("span.price")
+
+            special_price = parse_zar_price(special_el.get_text(strip=True)) if special_el else None
+            old_price = parse_zar_price(old_el.get_text(strip=True)) if old_el else None
+            fallback_price = parse_zar_price(any_price_el.get_text(strip=True)) if any_price_el else None
+
+            if special_price and old_price and special_price < old_price:
+                regular_price = old_price
+                promo_price = special_price
+            else:
+                regular_price = old_price or special_price or fallback_price
+                promo_price = None
+
+            if regular_price is None or regular_price <= 0:
+                continue
+
+            dedupe_key = (url, title.lower())
+            if dedupe_key in seen:
+                continue
+            seen.add(dedupe_key)
+
+            promo_el = card.select_one(".promo-badge, .amasty-label-text, .product-label, .badge")
+            promo_label = promo_el.get_text(" ", strip=True) if promo_el else None
+            loyalty = self.detect_loyalty_program(f"{title} {promo_label or ''}")
+
+            img_el = card.select_one("img.product-image-photo")
+            img_src = None
+            if img_el:
+                raw_img = img_el.get("src") or img_el.get("data-src")
+                if raw_img:
+                    img_src = urljoin(self.base_url, str(raw_img))
+
+            digest = hashlib.sha1(f"{run_id}:dischem:{url}:{title}".encode("utf-8")).hexdigest()[:12]
+            snapshots.append(
+                PriceSnapshot(
+                    snapshot_id=f"snap-dischem-{digest}",
+                    run_id=run_id,
+                    store_id="dischem",
+                    source_url=url,
+                    raw_title=title,
+                    brand=None,
+                    category_raw=category_raw,
+                    pack_size_raw=title,
+                    currency="ZAR",
+                    regular_price=regular_price,
+                    promo_price=promo_price,
+                    promo_label=promo_label,
+                    loyalty_program=loyalty,
+                    in_stock=True,
+                    image_url=img_src,
+                    fetched_at=fetched_at,
+                )
+            )
+        return snapshots
+
+
 ADAPTER_REGISTRY: dict[str, type[BaseStoreAdapter]] = {
     "woolworths": WoolworthsAdapter,
     "checkers": CheckersAdapter,
@@ -545,4 +662,5 @@ ADAPTER_REGISTRY: dict[str, type[BaseStoreAdapter]] = {
     "stationeryonline": StationeryOnlineAdapter,
     "crazystore": CrazyStoreAdapter,
     "westpack": WestPackAdapter,
+    "dischem": DischemAdapter,
 }

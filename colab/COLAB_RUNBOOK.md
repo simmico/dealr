@@ -67,7 +67,7 @@ Because `Checkers`, `Makro`, `Clicks`, `Dis-Chem`, and overseas-blocked `Pick n 
    - **`clicks.pdf`** (`ClubCard`, strictly **Personal care**)
    - **`dischem.pdf`** (`Benefit`, strictly **Personal care**)
 3. Add **`GEMINI_API_KEY`** in Colab's **Secrets** sidebar (key icon on the left) so graphic-heavy supermarket and pharmacy flyers are parsed accurately via `google-genai` (`gemini-helium`) structured JSON output. (Without a key, `scrapers/parse_drive_leaflets.py` falls back to `pypdf` text extraction.)
-4. When Cell 3 runs, it mounts Google Drive, prints a clear checklist showing **auto-fetched stores** (`Woolworths`, `SPAR`, `Walmart SA leaflet`, `Waltons`, `West Pack Lifestyle`, `The Crazy Store`, `Stationery Online`), **`[FOUND]`** PDFs, and **`[MISSING]`** PDFs so you know exactly which flyers to grab.
+4. When Cell 3 runs, it mounts Google Drive, prints a clear checklist showing **auto-fetched stores** (`Woolworths`, `SPAR`, `Walmart SA leaflet`, `Dis-Chem` for Personal Care, `Waltons`, `West Pack Lifestyle`, `The Crazy Store`, `Stationery Online`), **`[FOUND]`** PDFs, and **`[MISSING]`** PDFs so you know exactly which flyers to grab.
 5. Every parsed deal flows through our strict `allowed_brands`, `sources`, `exclude_keywords`, `"3 for R46"` / `"3 for 2"` multi-buy parser, and `check_strict_brands=True` QA gate before merging into Cloud Firestore.
 
 *(Optional manual CSV override: you can still set `MANUAL_CSV_PATH` in Cell 1 using `data/manual/back_to_school_template.csv` as the column reference.)*

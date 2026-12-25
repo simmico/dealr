@@ -55,8 +55,8 @@ Use this document to bring any new chat or collaborator up to speed immediately.
 - `tests/`: **44 unit & regression tests passing** (`pytest -v`).
 
 ## 5. Compliant Retailer Coverage & Drive Leaflet Workflow
-- **Auto-fetched in Colab (7 compliant retailers, 0 `robots.txt` violations, 0 CAPTCHA bypasses):**
-  - **Grocery (3):** `woolworths`, `walmart_sa` (official Massmart `leaflet.pdf`), `spar`.
+- **Auto-fetched in Colab (8 compliant retailers, 0 `robots.txt` violations, 0 CAPTCHA bypasses):**
+  - **Grocery & Personal Care (4):** `woolworths` (expanded across all 8 Daily Essentials categories), `walmart_sa` (official Massmart `leaflet.pdf`), `spar`, `dischem` (pure-HTTP Personal Care, `Benefit` loyalty).
   - **Stationery / Back to School (4):** `waltons`, `westpack`, `crazystore`, `stationeryonline` (`woolworths` intentionally excluded).
 - **Manual weekly Google Drive PDF leaflets (`My Drive/Dealr/leaflets/` via `scrapers/parse_drive_leaflets.py`):**
   - `checkers.pdf` (`Xtra Savings`), `picknpay.pdf` (`Smart Shopper`, also works locally from SA IPs), `makro.pdf` (`mCard`), `spar.pdf` (SPAR flyer includes brand logos stripped from HTML), `clicks.pdf` (`ClubCard`, strictly `personal-care`), `dischem.pdf` (`Benefit`, strictly `personal-care`).

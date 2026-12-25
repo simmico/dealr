@@ -684,3 +684,31 @@ def test_rulers_excludes_food_weights_and_orange_juice_slug() -> None:
     assert "orange-juice" not in slugs
     oj_prod = next(p for p in daily_prods if p.slug == "100-orange-juice")
     assert [v.pack_size_display for v in oj_prod.variants] == ["1 L"]
+
+
+def test_dischem_adapter_dom_parser() -> None:
+    from scrapers.adapters import DischemAdapter
+
+    html = """
+    <ul>
+      <li class="product-item">
+        <div class="product-item-info">
+          <a class="product-item-link" href="https://www.dischem.co.za/colgate-total-100ml">Colgate Total Toothpaste 100ml</a>
+          <span class="old-price"><span class="price">R 64.99</span></span>
+          <span class="special-price"><span class="price">R 49.99</span></span>
+          <span class="promo-badge">Benefit Deal</span>
+          <img class="product-image-photo" src="https://www.dischem.co.za/media/colgate.jpg" />
+        </div>
+      </li>
+    </ul>
+    """
+    adapter = DischemAdapter()
+    snaps = adapter.parse_dom_products(html, "https://www.dischem.co.za/catalogsearch/result/?q=colgate", "2026-W52")
+    assert len(snaps) == 1
+    s = snaps[0]
+    assert s.store_id == "dischem"
+    assert s.raw_title == "Colgate Total Toothpaste 100ml"
+    assert s.regular_price == 64.99
+    assert s.promo_price == 49.99
+    assert s.loyalty_program == "Benefit"
+    assert s.image_url == "https://www.dischem.co.za/media/colgate.jpg"

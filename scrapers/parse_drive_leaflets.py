@@ -36,6 +36,7 @@ AUTO_FETCHED_STORES: tuple[str, ...] = (
     "Woolworths",
     "SPAR",
     "Walmart SA (leaflet PDF)",
+    "Dis-Chem (Personal Care)",
     "Waltons (Back to School)",
     "West Pack Lifestyle (Back to School)",
     "The Crazy Store (Back to School)",

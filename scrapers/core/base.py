@@ -64,6 +64,10 @@ class BaseStoreAdapter:
             return "Smart Shopper"
         if "mcard" in lowered:
             return "mCard"
+        if "clubcard" in lowered or "club card" in lowered:
+            return "ClubCard"
+        if "benefit" in lowered:
+            return "Benefit"
         return None
 
     def fetch_html(self, url: str) -> Optional[str]:
