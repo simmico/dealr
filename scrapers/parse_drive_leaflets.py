@@ -46,6 +46,7 @@ MANUAL_LEAFLET_STORES: tuple[StoreId, ...] = (
     "checkers",
     "picknpay",
     "makro",
+    "spar",
     "clicks",
     "dischem",
 )
@@ -54,6 +55,7 @@ STORE_SPECIALS_URLS: dict[str, str] = {
     "checkers": "https://www.checkers.co.za/specials",
     "picknpay": "https://www.pnp.co.za/specials",
     "makro": "https://www.makro.co.za/specials",
+    "spar": "https://www.spar.co.za/national-specials",
     "clicks": "https://clicks.co.za/promotions",
     "dischem": "https://www.dischem.co.za/promotions",
 }
@@ -76,6 +78,7 @@ _FILENAME_TOKENS: tuple[tuple[str, StoreId], ...] = (
     ("checkers", "checkers"),
     ("sixty60", "checkers"),
     ("makro", "makro"),
+    ("spar", "spar"),
     ("clicks", "clicks"),
 )
 
@@ -185,7 +188,7 @@ def format_leaflet_status_report(
                 f"  [MISSING] {STORE_DISPLAY_NAMES[store_id]} -> drop '{store_id}.pdf' into Dealr/leaflets/"
             )
     else:
-        lines.append("  All 5 manual weekly leaflet PDFs are present.")
+        lines.append("  All 6 manual weekly leaflet PDFs are present.")
 
     lines.append("===============================================")
     return "\n".join(lines), found, missing

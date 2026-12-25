@@ -40,7 +40,7 @@ function localFallback(): DealrCatalog {
   };
 }
 
-const FIRESTORE_TIMEOUT_MS = 3500;
+const FIRESTORE_TIMEOUT_MS = 12000;
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {

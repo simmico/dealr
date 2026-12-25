@@ -59,7 +59,7 @@ Use this document to bring any new chat or collaborator up to speed immediately.
   - **Grocery (3):** `woolworths`, `walmart_sa` (official Massmart `leaflet.pdf`), `spar`.
   - **Stationery / Back to School (4):** `waltons`, `westpack`, `crazystore`, `stationeryonline` (`woolworths` intentionally excluded).
 - **Manual weekly Google Drive PDF leaflets (`My Drive/Dealr/leaflets/` via `scrapers/parse_drive_leaflets.py`):**
-  - `checkers.pdf` (`Xtra Savings`), `picknpay.pdf` (`Smart Shopper`, also works locally from SA IPs), `makro.pdf` (`mCard`), `clicks.pdf` (`ClubCard`, strictly `personal-care`), `dischem.pdf` (`Benefit`, strictly `personal-care`).
+  - `checkers.pdf` (`Xtra Savings`), `picknpay.pdf` (`Smart Shopper`, also works locally from SA IPs), `makro.pdf` (`mCard`), `spar.pdf` (SPAR flyer includes brand logos stripped from HTML), `clicks.pdf` (`ClubCard`, strictly `personal-care`), `dischem.pdf` (`Benefit`, strictly `personal-care`).
   - Parsed with Gemini (`google-genai`, `gemini-helium` using Colab Secret `GEMINI_API_KEY`) structured JSON output + `pypdf` fallback, supporting `"3 for R46"` and `"3 for 2"` multi-buy deals, then filtered through the exact same `allowed_brands` + `sources` guardrails.
 - **Live Cloud Firestore (`abe-beauty-sa`) currently holds:** 41 Daily Essentials (133 sizes, 268 offers) + 16 Back to School stationery cards (47 sizes, 78 offers), `Zero QA anomalies detected`. (`Shampoo & Conditioner` added as staple #42 for the next pipeline run.)
 

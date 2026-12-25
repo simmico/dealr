@@ -21,6 +21,7 @@ def test_infer_store_id_from_filename() -> None:
     assert infer_store_id_from_filename("picknpay.pdf") == "picknpay"
     assert infer_store_id_from_filename("pnp_specials.pdf") == "picknpay"
     assert infer_store_id_from_filename("makro.pdf") == "makro"
+    assert infer_store_id_from_filename("spar.pdf") == "spar"
     assert infer_store_id_from_filename("clicks.pdf") == "clicks"
     assert infer_store_id_from_filename("dischem.pdf") == "dischem"
     assert infer_store_id_from_filename("dis-chem_flyer.pdf") == "dischem"
@@ -38,9 +39,10 @@ def test_format_leaflet_status_report_shows_found_and_missing(tmp_path: Path) ->
     assert "[FOUND] Dis-Chem (dis-chem_flyer.pdf)" in report
     assert "[MISSING] Pick n Pay" in report
     assert "[MISSING] Makro" in report
+    assert "[MISSING] SPAR" in report
     assert "[MISSING] Clicks" in report
     assert set(found.keys()) == {"checkers", "dischem"}
-    assert set(missing) == {"picknpay", "makro", "clicks"}
+    assert set(missing) == {"picknpay", "makro", "spar", "clicks"}
 
 
 def test_parse_multibuy_deal_supports_three_for_two() -> None:

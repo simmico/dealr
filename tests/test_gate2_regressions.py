@@ -222,3 +222,31 @@ def test_qa_report_flags_missing_or_other_brand_when_strict() -> None:
     )
     qa = generate_qa_report([prod], [], check_strict_brands=True)
     assert any("unapproved brand" in a.lower() for a in qa.anomalies)
+
+
+def test_match_allowed_brand_resolves_national_brands_sold_at_woolworths() -> None:
+    from pipeline.normalize import match_allowed_brand
+
+    allowed = [
+        {"name": "Baby Soft", "aliases": ["baby soft"], "partner_feed": None},
+        {"name": "Twinsaver", "aliases": ["twinsaver"], "partner_feed": None},
+        {"name": "Woolworths", "aliases": ["woolworths", "woolies", "ww"], "partner_feed": None},
+    ]
+    assert (
+        match_allowed_brand(
+            "Baby Soft Fresh White Two Ply Toilet Paper 18 pk",
+            "Woolworths",
+            "woolworths",
+            allowed,
+        )
+        == "Baby Soft"
+    )
+    assert (
+        match_allowed_brand(
+            "Bulk Super Soft 2 Ply Toilet Paper 18 pk",
+            "Woolworths",
+            "woolworths",
+            allowed,
+        )
+        == "Woolworths"
+    )

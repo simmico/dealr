@@ -260,24 +260,27 @@ def match_allowed_brand(
             name = entry.strip()
             entries.append((name, [name.lower()]))
 
-    # 1. Prefer explicit brand match (canonical name or alias)
-    if brand_norm:
+    # 1. Prefer explicit non-Woolworths brand match (Woolworths stamps 'Woolworths' on third-party brands too)
+    is_ww_brand_tag = brand_norm in WOOLWORTHS_BRANDS
+    if brand_norm and not is_ww_brand_tag:
         for name, aliases in entries:
             if brand_norm == name.lower() or brand_norm in aliases:
                 return name
 
-    # 2. Match alias/brand token inside raw_title (longest tokens first so 'Mini Cheddars' wins over short tokens)
+    # 2. Match alias/brand token inside raw_title (longest tokens first so specific brands win over store tags)
     scored_tokens: list[tuple[int, str, str]] = []
     for name, aliases in entries:
         for alias in aliases:
+            if alias in WOOLWORTHS_BRANDS:
+                continue
             scored_tokens.append((len(alias), alias, name))
     scored_tokens.sort(key=lambda t: t[0], reverse=True)
     for _, alias, name in scored_tokens:
         if re.search(rf"\b{re.escape(alias)}\b", title_norm):
             return name
 
-    # 3. Allow Woolworths own-brand fallback only when Woolworths is explicitly allowed
-    if store_id == "woolworths" and not brand_norm:
+    # 3. Fall back to Woolworths own-brand only when no other allowed brand matched in the title
+    if store_id == "woolworths" or is_ww_brand_tag:
         for name, _ in entries:
             if name.lower() == "woolworths":
                 return name

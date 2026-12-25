@@ -63,6 +63,7 @@ Because `Checkers`, `Makro`, `Clicks`, `Dis-Chem`, and overseas-blocked `Pick n 
    - **`checkers.pdf`** (`Xtra Savings`)
    - **`picknpay.pdf`** (`Smart Shopper`) *(or run `picknpay` locally from SA)*
    - **`makro.pdf`** (`mCard`)
+   - **`spar.pdf`** (SPAR flyer PDF includes brand logos missing from SPAR's HTML text)
    - **`clicks.pdf`** (`ClubCard`, strictly **Personal care**)
    - **`dischem.pdf`** (`Benefit`, strictly **Personal care**)
 3. Add **`GEMINI_API_KEY`** in Colab's **Secrets** sidebar (key icon on the left) so graphic-heavy supermarket and pharmacy flyers are parsed accurately via `google-genai` (`gemini-helium`) structured JSON output. (Without a key, `scrapers/parse_drive_leaflets.py` falls back to `pypdf` text extraction.)

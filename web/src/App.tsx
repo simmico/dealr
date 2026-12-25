@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDealrCatalog } from "./lib/firebaseCatalog";
 import { scrollToTarget, setModalScrollLock } from "./lib/scrollEngine";
 import { SUPPORT_EMAIL } from "./lib/config";
@@ -113,6 +113,10 @@ export function App() {
   const [initialBrand, setInitialBrand] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [listItems, setListItems] = useState<ShoppingListItem[]>(loadSavedList);
+  const savedScrollRef = useRef<Record<"groceries" | "spotlight", number>>({
+    groceries: 0,
+    spotlight: 0,
+  });
 
   useEffect(() => {
     let active = true;
@@ -150,8 +154,17 @@ export function App() {
       setInitialBrand(null);
       if (!next.slug) {
         setSelectedProduct(null);
+        if (next.view === "groceries" || next.view === "spotlight") {
+          const y = savedScrollRef.current[next.view] ?? 0;
+          requestAnimationFrame(() => {
+            window.scrollTo({ top: y });
+          });
+        } else {
+          scrollToTarget(0);
+        }
+      } else {
+        scrollToTarget(0);
       }
-      scrollToTarget(0);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -313,14 +326,24 @@ export function App() {
   const spotlightNavLabel = `${spotlightKicker} ${spotlightTitle}`;
   const spotlightCount = catalog?.spotlight_products.length ?? 0;
 
-  const navigateTo = (nextView: ViewMode, slug: string | null = null) => {
+  const navigateTo = (
+    nextView: ViewMode,
+    slug: string | null = null,
+    restoreScrollY: number | null = null
+  ) => {
     const nextPath = buildRoutePath(nextView, slug);
     if (window.location.pathname !== nextPath) {
       window.history.pushState({ view: nextView, slug }, "", nextPath);
     }
     setView(nextView);
     setPendingSlug(slug);
-    scrollToTarget(0);
+    if (restoreScrollY !== null) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: restoreScrollY });
+      });
+    } else {
+      scrollToTarget(0);
+    }
   };
 
   const switchView = (next: ViewMode) => {
@@ -334,6 +357,7 @@ export function App() {
     origin: "groceries" | "spotlight",
     brandPreselect: string | null = null
   ) => {
+    savedScrollRef.current[origin] = window.scrollY;
     setSelectedOrigin(origin);
     setInitialBrand(brandPreselect);
     setSelectedProduct(product);
@@ -341,9 +365,10 @@ export function App() {
   };
 
   const handleBackFromDetail = () => {
+    const restoreY = savedScrollRef.current[selectedOrigin] ?? 0;
     setSelectedProduct(null);
     setInitialBrand(null);
-    navigateTo(selectedOrigin, null);
+    navigateTo(selectedOrigin, null, restoreY);
   };
 
   return (
@@ -526,7 +551,9 @@ export function App() {
 
             <section className="catalog-section">
               <div className="container">
-                {filteredEntries.length === 0 ? (
+                {catalog === null ? (
+                  <p className="modal-subtitle">Loading weekly prices...</p>
+                ) : filteredEntries.length === 0 ? (
                   <p className="modal-subtitle">
                     No matching staples found. Try clearing your search or
                     category filter. Want to see something specific?{" "}
