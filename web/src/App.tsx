@@ -97,6 +97,8 @@ function formatLastUpdated(isoString: string | undefined): string {
 export function App() {
   const initialRoute = useMemo(() => parseRouteFromLocation(), []);
   const [catalog, setCatalog] = useState<DealrCatalog | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [view, setView] = useState<ViewMode>(initialRoute.view);
   const [category, setCategory] = useState<"all" | CategoryId>("all");
   const [search, setSearch] = useState("");
@@ -120,14 +122,21 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    loadDealrCatalog().then((data) => {
-      if (!active) return;
-      setCatalog(data);
-    });
+    setLoadError(false);
+    loadDealrCatalog()
+      .then((data) => {
+        if (!active) return;
+        setCatalog(data);
+        setLoadError(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoadError(true);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadAttempt]);
 
   useEffect(() => {
     if (!catalog) return;
@@ -551,7 +560,22 @@ export function App() {
 
             <section className="catalog-section">
               <div className="container">
-                {catalog === null ? (
+                {loadError && catalog === null ? (
+                  <div className="empty-state">
+                    <p className="modal-subtitle">
+                      Could not load this week&apos;s prices. Please check your
+                      connection and try again.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      style={{ marginTop: "1rem" }}
+                      onClick={() => setLoadAttempt((n) => n + 1)}
+                    >
+                      Try again
+                    </button>
+                  </div>
+                ) : catalog === null ? (
                   <p className="modal-subtitle">Loading weekly prices...</p>
                 ) : filteredEntries.length === 0 ? (
                   <p className="modal-subtitle">
@@ -593,6 +617,23 @@ export function App() {
               </div>
             </section>
           </>
+        ) : loadError && catalog === null ? (
+          <section className="catalog-section">
+            <div className="container">
+              <p className="modal-subtitle">
+                Could not load this week&apos;s prices. Please check your
+                connection and try again.
+              </p>
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ marginTop: "1rem" }}
+                onClick={() => setLoadAttempt((n) => n + 1)}
+              >
+                Try again
+              </button>
+            </div>
+          </section>
         ) : (
           <SeasonalSpotlight
             spotlight={catalog?.spotlight ?? null}

@@ -25,7 +25,7 @@ export interface CatalogMeta {
 
 export interface DealrCatalog {
   meta: CatalogMeta;
-  spotlight: import("../../contracts/ts/index").ActiveSpotlight;
+  spotlight: import("../../contracts/ts/index").ActiveSpotlight | null;
   spotlight_products: import("../../contracts/ts/index").CanonicalProduct[];
   products: import("../../contracts/ts/index").CanonicalProduct[];
   source: "firestore" | "local-seed";
