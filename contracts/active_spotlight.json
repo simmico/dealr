@@ -3,12 +3,13 @@
   "kicker": "This time it's...",
   "title": "Back to School",
   "subtitle": "South African school-list stationery compared across stores: flip files, A4 counter books, exam pads, colour pencils, wax crayons, erasers, glue sticks, pens, rulers, scissors, and lunchboxes.",
-  "editorial_note": "Compare school stationery across Waltons, West Pack, Stationery Online and more to find the best deal.",
+  "editorial_note": "Compare school stationery across Pick n Pay, Waltons, West Pack, Stationery Online and more to find the best deal.",
   "sources": [
     "waltons",
     "westpack",
     "crazystore",
-    "stationeryonline"
+    "stationeryonline",
+    "picknpay"
   ],
   "queries": [
     "flip file 20 pocket",
@@ -40,7 +41,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -127,7 +129,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -205,7 +208,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -284,7 +288,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -383,7 +388,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -485,7 +491,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -575,7 +582,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -671,7 +679,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -759,7 +768,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -853,7 +863,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -952,7 +963,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1048,13 +1060,14 @@
     },
     {
       "slug": "rulers",
-      "title": "30 cm Rulers",
+      "title": "Rulers",
       "category": "seasonal",
       "sources": [
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1155,7 +1168,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1256,7 +1270,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1350,7 +1365,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1438,7 +1454,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1523,7 +1540,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1613,7 +1631,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1693,7 +1712,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1796,7 +1816,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1885,7 +1906,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -1971,7 +1993,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -2058,7 +2081,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {
@@ -2125,7 +2149,8 @@
         "waltons",
         "westpack",
         "crazystore",
-        "stationeryonline"
+        "stationeryonline",
+        "picknpay"
       ],
       "allowed_brands": [
         {

@@ -646,8 +646,8 @@ def test_rulers_excludes_food_weights_and_orange_juice_slug() -> None:
         prioritize_seasonal=True,
     )
     assert len(spot_prods) == 1
-    assert spot_prods[0].title == "30 cm Rulers"
-    assert spot_prods[0].slug == "30-cm-rulers"
+    assert spot_prods[0].title == "Rulers"
+    assert spot_prods[0].slug == "rulers"
     assert len(spot_prods[0].variants) == 1
     assert spot_prods[0].variants[0].unit_measure == "each"
     assert spot_prods[0].variants[0].pack_size_display == "30 cm"
