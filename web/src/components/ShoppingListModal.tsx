@@ -125,19 +125,28 @@ export function ShoppingListModal({
         </div>
 
         <div className="modal-body">
-          <div className="notice-box">
-            No account required. Your list is kept in this browser. Copy, share,
-            or download your PDF before clearing your browser or switching
-            devices.
-          </div>
-
           {items.length === 0 ? (
-            <p className="modal-subtitle">
-              Your list is empty. Browse daily essentials to compare store
-              prices and add items here.
-            </p>
+            <>
+              <div className="notice-box">
+                <strong>Your list is empty.</strong> Add items from Daily
+                essentials or This time it&apos;s... to build a personalised
+                shopping list grouped by store, ready to copy, share, or
+                download as a PDF.
+              </div>
+              <p className="modal-subtitle">
+                No account required. Your list stays saved in this browser, so
+                copy, share, or download your PDF before clearing your browser
+                or switching devices.
+              </p>
+            </>
           ) : (
-            groups.map((group) => (
+            <>
+              <div className="notice-box">
+                No account required. Your list stays saved in this browser, so
+                copy, share, or download your PDF before clearing your browser
+                or switching devices.
+              </div>
+              {groups.map((group) => (
               <section key={group.store_id} className="store-group">
                 <div className="store-group__header">
                   <h3 className="store-group__name">{group.store_name}</h3>
@@ -221,7 +230,8 @@ export function ShoppingListModal({
                   </div>
                 ))}
               </section>
-            ))
+              ))}
+            </>
           )}
         </div>
 

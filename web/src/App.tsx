@@ -310,11 +310,7 @@ export function App() {
     if (!term) {
       return pool
         .map((product) => ({ product, matchedBrand: null as string | null }))
-        .sort(
-          (a, b) =>
-            b.product.store_count - a.product.store_count ||
-            a.product.title.localeCompare(b.product.title)
-        );
+        .sort((a, b) => a.product.title.localeCompare(b.product.title));
     }
 
     type RankedEntry = {
@@ -375,9 +371,7 @@ export function App() {
     return chosen
       .sort(
         (a, b) =>
-          a.tier - b.tier ||
-          b.product.store_count - a.product.store_count ||
-          a.product.title.localeCompare(b.product.title)
+          a.tier - b.tier || a.product.title.localeCompare(b.product.title)
       )
       .map(({ product, matchedBrand }) => ({ product, matchedBrand }));
   }, [catalog, category, search]);
@@ -545,8 +539,9 @@ export function App() {
                   Weekly grocery prices, organised by store.
                 </h1>
                 <p className="hero-lead">
-                  Compare weekly prices across South African stores. Ad-free, no
-                  account needed.
+                  Compare weekly prices across South African stores and build a
+                  personalised shopping list you can share or download as a PDF.
+                  Ad-free, no account needed.
                 </p>
 
                 <div className="hero-meta-row tabular">
@@ -746,7 +741,8 @@ export function App() {
             products={catalog?.spotlight_products ?? []}
             listItems={listItems}
             lastUpdatedLabel={lastUpdatedLabel}
-            onSelectProduct={(p) => openStaple(p, "spotlight", null)}
+            onSelectProduct={(p, brand) => openStaple(p, "spotlight", brand ?? null)}
+            onOpenRequest={() => openRequestModal("product")}
           />
         )}
       </main>

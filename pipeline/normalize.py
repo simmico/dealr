@@ -233,6 +233,10 @@ KNOWN_BRANDS: tuple[tuple[str, str], ...] = (
     ("pentel", "Pentel"),
     ("oxford", "Oxford"),
     ("helix", "Helix"),
+    ("carioca", "Carioca"),
+    ("redfern", "Redfern"),
+    ("casio", "Casio"),
+    ("sharp", "Sharp"),
     ("artline", "Artline"),
     ("deli", "Deli"),
 )

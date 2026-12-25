@@ -1,30 +1,21 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type {
   ActiveSpotlight,
   CanonicalProduct,
-  CategoryId,
   ShoppingListItem,
 } from "../types";
 import { ProductCard } from "./ProductCard";
-
-const SPOTLIGHT_CATEGORY_LABELS: Record<CategoryId, string> = {
-  seasonal: "Stationery & gear",
-  lunchbox: "Lunchbox",
-  pantry: "Pantry",
-  beverages: "Drinks",
-  "dairy-eggs": "Dairy",
-  household: "Household",
-  bakery: "Bakery",
-  frozen: "Frozen",
-  "personal-care": "Personal care",
-};
 
 interface SeasonalSpotlightProps {
   spotlight: ActiveSpotlight | null;
   products: CanonicalProduct[];
   listItems: ShoppingListItem[];
   lastUpdatedLabel: string;
-  onSelectProduct: (product: CanonicalProduct) => void;
+  onSelectProduct: (
+    product: CanonicalProduct,
+    matchedBrand?: string | null
+  ) => void;
+  onOpenRequest: () => void;
 }
 
 export function SeasonalSpotlight({
@@ -33,35 +24,84 @@ export function SeasonalSpotlight({
   listItems,
   lastUpdatedLabel,
   onSelectProduct,
+  onOpenRequest,
 }: SeasonalSpotlightProps) {
-  const [selectedCategory, setSelectedCategory] = useState<"all" | CategoryId>(
-    "all"
-  );
+  const [search, setSearch] = useState("");
+  const controlsAnchorRef = useRef<HTMLDivElement | null>(null);
 
-  const categoryTabs = useMemo(() => {
-    const present = new Set<CategoryId>(products.map((p) => p.category));
-    const ordered: CategoryId[] = [
-      "seasonal",
-      "pantry",
-      "beverages",
-      "dairy-eggs",
-      "bakery",
-      "household",
-      "frozen",
-      "personal-care",
-    ];
-    return [
-      { id: "all" as const, label: "All" },
-      ...ordered
-        .filter((id) => present.has(id))
-        .map((id) => ({ id, label: SPOTLIGHT_CATEGORY_LABELS[id] })),
-    ];
-  }, [products]);
+  const scrollToResultsStart = () => {
+    const anchor = controlsAnchorRef.current;
+    if (!anchor) return;
+    const headerHeight = window.innerWidth <= 767 ? 52 : 64;
+    const targetY = Math.max(0, anchor.offsetTop - headerHeight);
+    if (window.scrollY > targetY) {
+      window.scrollTo({ top: targetY, behavior: "auto" });
+    }
+  };
 
-  const filteredProducts = useMemo(() => {
-    if (selectedCategory === "all") return products;
-    return products.filter((p) => p.category === selectedCategory);
-  }, [products, selectedCategory]);
+  const filteredEntries = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) {
+      return [...products]
+        .sort((a, b) => a.title.localeCompare(b.title))
+        .map((product) => ({ product, matchedBrand: null as string | null }));
+    }
+
+    type RankedEntry = {
+      product: CanonicalProduct;
+      matchedBrand: string | null;
+      tier: number;
+    };
+
+    const primaryMatches: RankedEntry[] = [];
+    const fallbackMatches: RankedEntry[] = [];
+
+    for (const prod of products) {
+      const titleLower = prod.title.toLowerCase();
+      const allBrands = Array.from(
+        new Set(
+          prod.variants
+            .flatMap((v) => v.offers.map((o) => o.brand))
+            .filter((b): b is string => Boolean(b))
+        )
+      );
+      const brandHit = allBrands.find((b) => b.toLowerCase().includes(term));
+
+      if (titleLower.includes(term)) {
+        primaryMatches.push({
+          product: prod,
+          matchedBrand: null,
+          tier: titleLower.startsWith(term) ? 0 : 1,
+        });
+      } else if (brandHit) {
+        primaryMatches.push({
+          product: prod,
+          matchedBrand: brandHit,
+          tier: 2,
+        });
+      } else {
+        const sizes = prod.variants.map((v) => v.pack_size_display).join(" ");
+        const offerTitles = prod.variants
+          .flatMap((v) => v.offers.map((o) => o.raw_title))
+          .join(" ");
+        if (`${sizes} ${offerTitles}`.toLowerCase().includes(term)) {
+          fallbackMatches.push({
+            product: prod,
+            matchedBrand: null,
+            tier: 3,
+          });
+        }
+      }
+    }
+
+    const chosen = primaryMatches.length > 0 ? primaryMatches : fallbackMatches;
+    return chosen
+      .sort(
+        (a, b) =>
+          a.tier - b.tier || a.product.title.localeCompare(b.product.title)
+      )
+      .map(({ product, matchedBrand }) => ({ product, matchedBrand }));
+  }, [products, search]);
 
   if (!spotlight) return null;
 
@@ -74,50 +114,54 @@ export function SeasonalSpotlight({
           <p className="hero-lead">{spotlight.editorial_note}</p>
 
           <div className="hero-meta-row tabular">
-            <span className="hero-meta-item">
-              <span className="status-dot" aria-hidden="true" />
-              {lastUpdatedLabel}
-            </span>
+            <span className="hero-meta-item">{lastUpdatedLabel}</span>
           </div>
         </div>
       </section>
 
-      {categoryTabs.length > 2 && (
-        <section className="controls-band">
-          <div className="container">
-            <div
-              className="category-tabs"
-              role="tablist"
-              aria-label={`${spotlight.title} categories`}
-            >
-              {categoryTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedCategory === tab.id}
-                  className={`category-tab${
-                    selectedCategory === tab.id ? " is-active" : ""
-                  }`}
-                  onClick={() => setSelectedCategory(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
+      <div ref={controlsAnchorRef} />
+      <section className="controls-band">
+        <div className="container controls-band__inner">
+          <div className="controls-search-row">
+            <div className="search-field search-field--prominent">
+              <span className="material-symbols-outlined search-field__icon">
+                search
+              </span>
+              <input
+                type="search"
+                className="search-field__input"
+                placeholder="Search flip files, pritt, croxley, rulers, pens..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  scrollToResultsStart();
+                }}
+                aria-label={`Search ${spotlight.title}`}
+              />
             </div>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       <section className="catalog-section">
         <div className="container">
-          {filteredProducts.length === 0 ? (
+          {filteredEntries.length === 0 ? (
             <p className="modal-subtitle">
-              No seasonal items published yet for {spotlight.title}.
+              {search.trim()
+                ? "No matching items found. Try another search or "
+                : `No seasonal items published yet for ${spotlight.title}. `}
+              <button
+                type="button"
+                className="email-cta-link footer-link-btn"
+                onClick={onOpenRequest}
+              >
+                request an item or store
+              </button>
+              .
             </p>
           ) : (
             <div className="product-grid">
-              {filteredProducts.map((product) => {
+              {filteredEntries.map(({ product, matchedBrand }) => {
                 const inListCount = listItems
                   .filter((item) => item.product_id === product.product_id)
                   .reduce((sum, item) => sum + item.quantity, 0);
@@ -127,7 +171,10 @@ export function SeasonalSpotlight({
                     key={product.product_id}
                     product={product}
                     inListCount={inListCount}
-                    onSelect={onSelectProduct}
+                    matchHint={
+                      matchedBrand ? `Includes ${matchedBrand}` : null
+                    }
+                    onSelect={(p) => onSelectProduct(p, matchedBrand)}
                   />
                 );
               })}

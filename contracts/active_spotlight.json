@@ -1604,6 +1604,609 @@
         "l",
         "ml"
       ]
+    },
+    {
+      "slug": "a4-exercise-books",
+      "title": "A4 Exercise Books",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Treeline",
+          "aliases": [
+            "treeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Butterfly",
+          "aliases": [
+            "butterfly"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Marlin",
+          "aliases": [
+            "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Freedom Stat",
+          "aliases": [
+            "freedom stat"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "a4 exercise book 72 page",
+        "croxley exercise book"
+      ],
+      "match_keywords": [
+        "exercise book"
+      ],
+      "exclude_keywords": [
+        "a5",
+        "counter book",
+        "colouring",
+        "activity"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "koki-pens",
+      "title": "Koki & Fibre-Tip Pens",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline"
+      ],
+      "allowed_brands": [
+        {
+          "name": "BIC",
+          "aliases": [
+            "bic"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Staedtler",
+          "aliases": [
+            "staedtler"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Faber-Castell",
+          "aliases": [
+            "faber-castell"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Maped",
+          "aliases": [
+            "maped"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Carioca",
+          "aliases": [
+            "carioca"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Marlin",
+          "aliases": [
+            "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Teddy",
+          "aliases": [
+            "teddy"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Deli",
+          "aliases": [
+            "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "koki pens 12",
+        "fibre tip pens"
+      ],
+      "match_keywords": [
+        "koki",
+        "fibre tip",
+        "felt tip"
+      ],
+      "exclude_keywords": [
+        "whiteboard",
+        "permanent",
+        "highlighter",
+        "paint"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "whiteboard-markers",
+      "title": "Whiteboard Markers",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline"
+      ],
+      "allowed_brands": [
+        {
+          "name": "BIC",
+          "aliases": [
+            "bic"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Staedtler",
+          "aliases": [
+            "staedtler"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Artline",
+          "aliases": [
+            "artline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Penflex",
+          "aliases": [
+            "penflex"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Pentel",
+          "aliases": [
+            "pentel"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Marlin",
+          "aliases": [
+            "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Deli",
+          "aliases": [
+            "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "whiteboard markers",
+        "bic velleda"
+      ],
+      "match_keywords": [
+        "whiteboard marker",
+        "white board marker",
+        "dry erase marker",
+        "velleda"
+      ],
+      "exclude_keywords": [
+        "permanent",
+        "highlighter",
+        "board only"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "book-labels",
+      "title": "Book Labels",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Redfern",
+          "aliases": [
+            "redfern"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Butterfly",
+          "aliases": [
+            "butterfly"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Marlin",
+          "aliases": [
+            "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Deli",
+          "aliases": [
+            "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "school book labels",
+        "redfern labels"
+      ],
+      "match_keywords": [
+        "book label",
+        "border label",
+        "name label",
+        "self adhesive label",
+        "labels"
+      ],
+      "exclude_keywords": [
+        "printer",
+        "thermal",
+        "barcode",
+        "shipping",
+        "address",
+        "file label"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "ring-binders",
+      "title": "Ring Binders & Arch Files",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Butterfly",
+          "aliases": [
+            "butterfly"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Treeline",
+          "aliases": [
+            "treeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Marlin",
+          "aliases": [
+            "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Freedom Stat",
+          "aliases": [
+            "freedom stat"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Deli",
+          "aliases": [
+            "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "a4 ring binder",
+        "lever arch file"
+      ],
+      "match_keywords": [
+        "ring binder",
+        "lever arch"
+      ],
+      "exclude_keywords": [
+        "flip file",
+        "pocket",
+        "refill"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "calculators",
+      "title": "Calculators",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Casio",
+          "aliases": [
+            "casio"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Sharp",
+          "aliases": [
+            "sharp"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Deli",
+          "aliases": [
+            "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "casio scientific calculator",
+        "sharp calculator",
+        "school calculator"
+      ],
+      "match_keywords": [
+        "calculator"
+      ],
+      "exclude_keywords": [
+        "case",
+        "pouch",
+        "cover",
+        "battery"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "oil-pastels",
+      "title": "Oil Pastels",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Pentel",
+          "aliases": [
+            "pentel"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Faber-Castell",
+          "aliases": [
+            "faber-castell"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Staedtler",
+          "aliases": [
+            "staedtler"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Marlin",
+          "aliases": [
+            "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Teddy",
+          "aliases": [
+            "teddy"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Deli",
+          "aliases": [
+            "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "oil pastels 12",
+        "pentel oil pastels"
+      ],
+      "match_keywords": [
+        "oil pastel"
+      ],
+      "exclude_keywords": [
+        "highlighter",
+        "pen",
+        "pencil",
+        "crayon",
+        "paper",
+        "board",
+        "binder",
+        "sharpener"
+      ],
+      "allowed_units": [
+        "each"
+      ]
     }
   ],
   "updated_at": "2026-12-25T14:40:00+02:00"
