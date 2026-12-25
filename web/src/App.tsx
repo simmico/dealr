@@ -579,22 +579,44 @@ export function App() {
             ) : null}
 
             <section className="controls-band">
-              <div
-                className="container"
-                style={{ display: "flex", flexDirection: "column", gap: 18 }}
-              >
-                <div className="search-field search-field--prominent">
-                  <span className="material-symbols-outlined search-field__icon">
-                    search
-                  </span>
-                  <input
-                    type="search"
-                    className="search-field__input"
-                    placeholder="Search milk, eggs, doritos, simba, coffee..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    aria-label="Search groceries"
-                  />
+              <div className="container controls-band__inner">
+                <div className="controls-search-row">
+                  <div className="search-field search-field--prominent">
+                    <span className="material-symbols-outlined search-field__icon">
+                      search
+                    </span>
+                    <input
+                      type="search"
+                      className="search-field__input"
+                      placeholder="Search milk, eggs, doritos, coffee..."
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      aria-label="Search groceries"
+                    />
+                  </div>
+
+                  <div className="category-select-wrap">
+                    <select
+                      className="category-select"
+                      value={category}
+                      onChange={(e) =>
+                        setCategory(e.target.value as "all" | CategoryId)
+                      }
+                      aria-label="Filter by category"
+                    >
+                      {categoryTabs.map((tab) => (
+                        <option key={tab.id} value={tab.id}>
+                          {tab.label}
+                        </option>
+                      ))}
+                    </select>
+                    <span
+                      className="material-symbols-outlined category-select__icon"
+                      aria-hidden="true"
+                    >
+                      expand_more
+                    </span>
+                  </div>
                 </div>
 
                 <div className="controls-top">
