@@ -27,7 +27,8 @@ Build this website like a real studio / editorial product (Aesop, Airbnb, Fresha
 
 ## 4. Icons & Photography
 - **One unified thin icon set:** Use **Google Material Symbols Outlined** (weight `250`-`300`) exclusively across the entire site. Never mix icon packs and never use raw Unicode symbols or emojis in UI chrome.
-- **Unobstructed photography:** Show photos cleanly (`4:5` or `16:10` aspect ratio) with metadata placed *below* the image, never plastered over the photo with dark gradient scrims or floating badges.
+- **Consistent multi-brand `#F6F4EF` product cutouts:** Use authentic retailer product silos (1 to 3 distinct real brands arranged side-by-side when available) composited cleanly onto seamless `#F6F4EF` `960x720` (4:3) progressive JPEGs with soft white-background knockout and generous padding. Avoid AI-generated branded packaging that can distort logos, colours, or spelling.
+- **Unobstructed photography:** Show photos cleanly (`4:3` aspect ratio) with metadata placed *below* the image, never plastered over the photo with dark gradient scrims or floating badges.
 
 ## 5. Interactive Controls & Responsive Layout
 - **Desktop vs mobile parity:** Keep mobile clean down to `320px` width with zero horizontal overflow; on desktop (`>= 600px`), constrain reading/settings columns (`max-width: 760px` to `1140px`) and present pickers/forms in centred modals (`max-width: 480px`) rather than stretched full-width sheets.

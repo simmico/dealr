@@ -6,7 +6,7 @@ Use this guide whenever you run the Dealr scraping, cleaning, QA, and Cloud Fire
 - **Open the notebook in one click:**
   https://colab.research.google.com/github/simmico/dealr/blob/main/colab/weekly_deal_pipeline.ipynb
 - **GitHub repo:** https://github.com/simmico/dealr (`main`)
-- **Live web app:** https://abe-beauty-sa.web.app
+- **Live web app:** https://dealr.simmico.co.za (fallback: https://abe-beauty-sa.web.app)
 - **Firebase Console (`abe-beauty-sa`):** https://console.firebase.google.com/project/abe-beauty-sa/overview
 
 ---
@@ -80,7 +80,7 @@ Follow **`contracts/SEASONAL_PLAYBOOK.md`** for the full checklist (including pe
 When you want to switch from **Back to School** to a new seasonal theme (for example **Januworry**, **Valentine's Day**, **Easter**, **Winter Warmers**, **Heritage Day / Braai**, or **Black Friday**):
 
 1. **Choose the stores and edit `contracts/active_spotlight.json`** in your repo (or directly on GitHub):
-   - **`sources`**: Exact retailer IDs to scrape for this season (e.g. Back to School uses `["waltons", "westpack", "crazystore", "stationeryonline"]` with `woolworths` intentionally excluded).
+   - **`sources`**: Exact retailer IDs to scrape for this season (e.g. Back to School uses `["waltons", "westpack", "crazystore", "stationeryonline", "picknpay", "walmart_sa"]` with `woolworths` intentionally excluded; Waltons General Grade Packs `/grade-packs` pin first as `school-stationery-packs`).
    - **`slug`**: URL-safe identifier, e.g. `"easter"` or `"valentines-day"` (this also names the snapshot file `spotlight_<slug>.jsonl`).
    - **`kicker`**: Always `"This time it's..."` (shown in the top nav and hero).
    - **`title`**: Short display title, e.g. `"Easter"` or `"Valentine's Day"`.
@@ -131,7 +131,7 @@ When you want to switch from **Back to School** to a new seasonal theme (for exa
    - Cell 3 scrapes the new `queries` into `data/snapshots/spotlight_<slug>.jsonl`.
    - Cell 4 filters out unrelated search fallbacks, groups items into your `curated_families` with `"seasonal"` items first, and verifies all URLs are direct product pages.
    - Cell 6 publishes the new spotlight to Cloud Firestore (`/campaigns/active`).
-4. **Live site updates automatically:** Once Firestore is active, https://abe-beauty-sa.web.app reads `/campaigns/active` directly, so the nav button (`This time it's... Easter`), hero heading, category tabs, and cards update immediately without rebuilding or redeploying Hosting.
+4. **Live site updates automatically:** Once Firestore is active, https://dealr.simmico.co.za reads `/campaigns/active` directly via the Firestore REST API (up to `MAX_PRODUCTS_LIMIT = 100` for Daily Essentials), so the nav button (`This time it's... Easter`), hero heading, and cards update immediately without rebuilding or redeploying Hosting.
 
 ---
 
