@@ -626,6 +626,7 @@ class DischemAdapter(BaseStoreAdapter):
     seed_urls = [
         "https://www.dischem.co.za/shop-by-department/personal-care/toiletries/oral-care",
         "https://www.dischem.co.za/shop-by-department/personal-care/toiletries/bath-and-shower",
+        "https://www.dischem.co.za/shop-by-department/personal-care/toiletries/body-moisturisers",
         "https://www.dischem.co.za/shop-by-department/personal-care/toiletries/deodorants",
         "https://www.dischem.co.za/shop-by-department/men-s/deodorants/roll-on",
         "https://www.dischem.co.za/shop-by-department/men-s/deodorants/body-sprays",

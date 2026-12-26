@@ -43,7 +43,11 @@ export function SeasonalSpotlight({
     const term = search.trim().toLowerCase();
     if (!term) {
       return [...products]
-        .sort((a, b) => a.title.localeCompare(b.title))
+        .sort((a, b) => {
+          const aPinned = a.slug === "school-stationery-packs" ? 0 : 1;
+          const bPinned = b.slug === "school-stationery-packs" ? 0 : 1;
+          return aPinned - bPinned || a.title.localeCompare(b.title);
+        })
         .map((product) => ({ product, matchedBrand: null as string | null }));
     }
 

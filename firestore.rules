@@ -249,10 +249,10 @@ service cloud.firestore {
     // Public Read-Only Catalog Collections
     // ===============================================================
 
-    // Canonical grocery products: single-doc gets and bounded list queries (<= 50).
+    // Canonical grocery products: single-doc gets and bounded list queries (<= 100).
     match /products/{productId} {
       allow get: if true;
-      allow list: if isBoundedQuery(50);
+      allow list: if isBoundedQuery(100);
       allow write: if false;
     }
 

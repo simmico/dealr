@@ -362,6 +362,13 @@
             "crazystore"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -470,6 +477,13 @@
             "crazystore"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -558,6 +572,13 @@
             "the crazy store",
             "crazy store",
             "crazystore"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
           ],
           "partner_feed": null
         }
@@ -659,6 +680,20 @@
             "crazystore"
           ],
           "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Monami",
+          "aliases": [
+            "monami"
+          ],
+          "partner_feed": null
         }
       ],
       "match_keywords": [
@@ -748,6 +783,13 @@
             "the crazy store",
             "crazy store",
             "crazystore"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
           ],
           "partner_feed": null
         }
@@ -1049,6 +1091,13 @@
             "the crazy store",
             "crazy store",
             "crazystore"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
           ],
           "partner_feed": null
         }
@@ -2255,6 +2304,411 @@
         "sharpener"
       ],
       "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "school-stationery-packs",
+      "title": "School Stationery Packs",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline",
+        "picknpay",
+        "walmart_sa"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Waltons",
+          "aliases": [
+            "waltons",
+            "walton's",
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Marlin",
+          "aliases": [
+            "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "waltons grade pack",
+        "school stationery pack"
+      ],
+      "match_keywords": [
+        "grade pack",
+        "stationery pack",
+        "school pack",
+        "back to school pack",
+        "general grade"
+      ],
+      "exclude_keywords": [
+        "label",
+        "sticker",
+        "pencil case",
+        "bag only",
+        "cricut"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "copy-paper",
+      "title": "A4 Copy Paper",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline",
+        "picknpay",
+        "walmart_sa"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Mondi Rotatrim",
+          "aliases": [
+            "mondi rotatrim",
+            "rotatrim",
+            "mondi"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Typek",
+          "aliases": [
+            "typek"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "rotatrim a4 paper 500",
+        "typek a4 copy paper"
+      ],
+      "match_keywords": [
+        "copy paper",
+        "rotatrim",
+        "typek",
+        "bond paper",
+        "ream"
+      ],
+      "exclude_keywords": [
+        "photo paper",
+        "bright board",
+        "cardboard",
+        "tracing",
+        "origami",
+        "wrapping",
+        "tissue",
+        "exam pad"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "plastic-sleeves",
+      "title": "Plastic Sleeves & Carry Folders",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline",
+        "picknpay",
+        "walmart_sa"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Butterfly",
+          "aliases": [
+            "butterfly"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Treeline",
+          "aliases": [
+            "treeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Marlin",
+          "aliases": [
+            "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Freedom Stat",
+          "aliases": [
+            "freedom stat"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Deli",
+          "aliases": [
+            "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "a4 plastic sleeves",
+        "filing pockets",
+        "carry folder"
+      ],
+      "match_keywords": [
+        "plastic pocket",
+        "filing pocket",
+        "plastic sleeve",
+        "punched pocket",
+        "carry folder",
+        "press stud"
+      ],
+      "exclude_keywords": [
+        "flip file",
+        "display file",
+        "book cover",
+        "ring binder"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "mini-whiteboards",
+      "title": "A4 Whiteboards & Dusters",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline",
+        "picknpay",
+        "walmart_sa"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "BIC",
+          "aliases": [
+            "bic"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Croxley",
+          "aliases": [
+            "croxley"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Butterfly",
+          "aliases": [
+            "butterfly"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Marlin",
+          "aliases": [
+            "marlin"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Deli",
+          "aliases": [
+            "deli"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "a4 whiteboard",
+        "whiteboard duster"
+      ],
+      "match_keywords": [
+        "a4 whiteboard",
+        "mini whiteboard",
+        "whiteboard duster",
+        "white board 20x30",
+        "whiteboard 20x30"
+      ],
+      "exclude_keywords": [
+        "large",
+        "magnetic board 90",
+        "wall board",
+        "marker only"
+      ],
+      "allowed_units": [
+        "each"
+      ]
+    },
+    {
+      "slug": "prestik",
+      "title": "Prestik & Mounting Putty",
+      "category": "seasonal",
+      "sources": [
+        "waltons",
+        "westpack",
+        "crazystore",
+        "stationeryonline",
+        "picknpay",
+        "walmart_sa"
+      ],
+      "allowed_brands": [
+        {
+          "name": "Bostik",
+          "aliases": [
+            "bostik"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Pritt",
+          "aliases": [
+            "pritt"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "UHU",
+          "aliases": [
+            "uhu"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "Primeline",
+          "aliases": [
+            "primeline"
+          ],
+          "partner_feed": null
+        },
+        {
+          "name": "The Crazy Store",
+          "aliases": [
+            "the crazy store",
+            "crazy store",
+            "crazystore"
+          ],
+          "partner_feed": null
+        }
+      ],
+      "queries": [
+        "bostik prestik 100g",
+        "prestik"
+      ],
+      "match_keywords": [
+        "prestik",
+        "tack",
+        "mounting putty"
+      ],
+      "exclude_keywords": [
+        "glue stick",
+        "super glue",
+        "clear glue",
+        "tape"
+      ],
+      "allowed_units": [
+        "g",
         "each"
       ]
     }

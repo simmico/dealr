@@ -21,7 +21,7 @@ from scrapers.run_spotlight import (
     load_active_spotlight,
 )
 
-MAX_PRODUCTS_LIMIT = 50
+MAX_PRODUCTS_LIMIT = 100
 MAX_ACTIVE_CAMPAIGN_BYTES = 900_000
 
 

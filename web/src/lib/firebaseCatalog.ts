@@ -122,7 +122,7 @@ async function fetchCatalogOnce(): Promise<DealrCatalog> {
   const [productsJson, activeJson, metaJson] = await Promise.all([
     fetchJsonWithTimeout<{
       documents?: Array<{ fields?: Record<string, FirestoreRestValue> }>;
-    }>(`${base}/products?pageSize=50&key=${apiKey}`, REQUEST_TIMEOUT_MS),
+    }>(`${base}/products?pageSize=100&key=${apiKey}`, REQUEST_TIMEOUT_MS),
     fetchJsonWithTimeout<{
       fields?: Record<string, FirestoreRestValue>;
     }>(`${base}/campaigns/active?key=${apiKey}`, REQUEST_TIMEOUT_MS).catch(

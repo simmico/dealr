@@ -375,7 +375,7 @@ def test_run_ci_publish_aborts_on_qa_anomalies(
     assert publish_calls == []
 
 
-def test_run_ci_publish_aborts_when_products_exceed_50(
+def test_run_ci_publish_aborts_when_products_exceed_100(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
@@ -384,7 +384,7 @@ def test_run_ci_publish_aborts_when_products_exceed_50(
     sa_file = tmp_path / "sa.json"
     sa_file.write_text("{}", encoding="utf-8")
 
-    too_many = [_make_product(i, slug=f"staple-{i}", title=f"Staple {i}") for i in range(1, 52)]
+    too_many = [_make_product(i, slug=f"staple-{i}", title=f"Staple {i}") for i in range(1, 102)]
     spot = [_make_product(100, slug="flip-files", title="Flip Files", category="seasonal")]
 
     def fake_build(snaps, **kwargs):
