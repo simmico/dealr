@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import type { ShoppingListItem } from "../types";
 import {
   buildPlainTextList,
-  buildWhatsAppShareUrl,
   formatZar,
   groupItemsByStore,
   isMobileFileShareSupported,
@@ -30,6 +29,7 @@ export function ShoppingListModal({
 }: ShoppingListModalProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [copyPulsing, setCopyPulsing] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const useSharePdf = isMobileFileShareSupported();
@@ -37,10 +37,16 @@ export function ShoppingListModal({
   useEffect(() => {
     if (!isOpen) {
       setConfirmClear(false);
+      setCopied(false);
+      setCopyPulsing(false);
       return;
     }
     void preloadPdfLibrary();
   }, [isOpen]);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [items]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -72,17 +78,13 @@ export function ShoppingListModal({
     try {
       await navigator.clipboard.writeText(text);
       void trackShoppingListExport("copy", items);
+      setCopied(true);
       setCopyPulsing(true);
-      window.setTimeout(() => setCopyPulsing(false), 380);
+      window.setTimeout(() => setCopyPulsing(false), 620);
       showNotice("List copied. Ready to paste into WhatsApp or Notes.");
     } catch {
       showNotice("Could not access clipboard. Try downloading the PDF.");
     }
-  };
-
-  const handleWhatsApp = () => {
-    void trackShoppingListExport("share", items);
-    window.open(buildWhatsAppShareUrl(items), "_blank", "noopener,noreferrer");
   };
 
   const handlePdfAction = async () => {
@@ -307,17 +309,9 @@ export function ShoppingListModal({
                     onClick={handleCopy}
                   >
                     <span className="material-symbols-outlined">
-                      {copyPulsing ? "check" : "content_copy"}
+                      {copied ? "check" : "content_copy"}
                     </span>
-                    {copyPulsing ? "Copied" : "Copy"}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={handleWhatsApp}
-                  >
-                    <span className="material-symbols-outlined">chat</span>
-                    WhatsApp
+                    {copied ? "Copied" : "Copy"}
                   </button>
                   <button
                     type="button"
@@ -328,7 +322,7 @@ export function ShoppingListModal({
                     <span className="material-symbols-outlined">
                       {useSharePdf ? "ios_share" : "download"}
                     </span>
-                    {useSharePdf ? "Share PDF" : "Download PDF"}
+                    Share / Download list
                   </button>
                 </div>
 

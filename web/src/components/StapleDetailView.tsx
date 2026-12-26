@@ -380,27 +380,37 @@ export function StapleDetailView({
 
                   <div className="offer-row__cta">
                     {hasMultibuy ? (
-                      <div className="offer-row__cta-stack">
-                        {isMultibuyAdded && !recentAddKeys[multibuyId] ? (
-                          <button
-                            type="button"
-                            className="btn-secondary"
-                            onClick={onViewList}
-                          >
+                      (isMultibuyAdded || isSingleAdded) &&
+                      !recentAddKeys[multibuyId] &&
+                      !recentAddKeys[singleId] ? (
+                        <div className="added-action">
+                          <span className="added-note">
                             <span
                               className="material-symbols-outlined"
                               style={{ fontSize: 16 }}
                             >
                               check
                             </span>
-                            Bundle in list
+                            {isMultibuyAdded
+                              ? "Promo added to list"
+                              : "Added to list"}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={onViewList}
+                          >
+                            View list
                           </button>
-                        ) : (
+                        </div>
+                      ) : (
+                        <div className="offer-row__cta-stack">
                           <button
                             type="button"
                             className={`btn-primary tabular${
                               recentAddKeys[multibuyId] ? " is-confirmed" : ""
                             }`}
+                            disabled={Boolean(recentAddKeys[singleId])}
                             onClick={() =>
                               handleAddWithFeedback(
                                 multibuyId,
@@ -424,27 +434,12 @@ export function StapleDetailView({
                                   offer.multibuy_total_zar!
                                 )}`}
                           </button>
-                        )}
-                        {isSingleAdded && !recentAddKeys[singleId] ? (
-                          <button
-                            type="button"
-                            className="btn-secondary"
-                            onClick={onViewList}
-                          >
-                            <span
-                              className="material-symbols-outlined"
-                              style={{ fontSize: 16 }}
-                            >
-                              check
-                            </span>
-                            1 in list
-                          </button>
-                        ) : (
                           <button
                             type="button"
                             className={`btn-secondary tabular${
                               recentAddKeys[singleId] ? " is-confirmed" : ""
                             }`}
+                            disabled={Boolean(recentAddKeys[multibuyId])}
                             onClick={() =>
                               handleAddWithFeedback(
                                 singleId,
@@ -466,8 +461,8 @@ export function StapleDetailView({
                               ? "Added"
                               : `Add 1 (${formatZar(offer.effective_price_zar)})`}
                           </button>
-                        )}
-                      </div>
+                        </div>
+                      )
                     ) : isSingleAdded && !recentAddKeys[singleId] ? (
                       <div className="added-action">
                         <span className="added-note">

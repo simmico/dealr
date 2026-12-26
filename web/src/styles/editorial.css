@@ -2318,19 +2318,23 @@ a {
 /* Micro-interactions: Pulse, Blur Crossfade, View Transition, Staged Modal Focus */
 @keyframes dealrConfirmPulse {
   0% {
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
-  40% {
-    transform: scale(1.08);
+  30% {
+    transform: translate3d(0, -5px, 0) scale(1.14);
+    border-color: var(--semantic-green);
+  }
+  65% {
+    transform: translate3d(0, 1px, 0) scale(0.98);
     border-color: var(--semantic-green);
   }
   100% {
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .is-pulsing {
-  animation: dealrConfirmPulse 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: dealrConfirmPulse 620ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .icon-crossfade {
@@ -2349,7 +2353,7 @@ a {
   inset: 0;
   font-size: 18px;
   line-height: 18px;
-  transition: opacity 200ms ease, filter 200ms ease, transform 200ms ease;
+  transition: opacity 280ms ease, filter 280ms ease, transform 280ms ease;
 }
 
 .icon-crossfade__add {
@@ -2382,9 +2386,14 @@ a {
   transform: scale(1);
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+}
+
 ::view-transition-old(active-staple-media),
 ::view-transition-new(active-staple-media) {
-  animation-duration: 280ms;
+  animation-duration: 440ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

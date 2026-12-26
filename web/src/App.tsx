@@ -335,7 +335,7 @@ export function App() {
       setListPulsing(true);
       pulseTimerRef.current = window.setTimeout(() => {
         setListPulsing(false);
-      }, 420);
+      }, 660);
     });
   };
 
@@ -863,7 +863,7 @@ export function App() {
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <span>
-            dealr · Free South African grocery comparison. {lastUpdatedLabel}.
+            Dealr · Free South African grocery comparison. {lastUpdatedLabel}.
           </span>
           <div className="site-footer__links">
             <button
@@ -871,7 +871,7 @@ export function App() {
               className="btn-text-muted footer-link-btn"
               onClick={() => switchView("about")}
             >
-              How dealr works
+              How Dealr works
             </button>
             <button
               type="button"

@@ -38,7 +38,7 @@ export function buildPlainTextList(items: ShoppingListItem[]): string {
   const groups = groupItemsByStore(items);
   const grandTotal = groups.reduce((acc, g) => acc + g.subtotal_zar, 0);
   const lines: string[] = [
-    "DEALR SHOPPING LIST (ZAR)",
+    "DEALR SHOPPING LIST",
     `Total estimated basket: ${formatZar(grandTotal)}`,
     "",
   ];
@@ -58,7 +58,7 @@ export function buildPlainTextList(items: ShoppingListItem[]): string {
     lines.push("");
   }
 
-  lines.push(`Organised by store with dealr (${SITE_URL}).`);
+  lines.push(`Organised by store with Dealr (${SITE_URL}).`);
   return lines.join("\n");
 }
 
@@ -82,10 +82,6 @@ export function isMobileFileShareSupported(): boolean {
   return isCoarsePointer && typeof navigator.canShare === "function" && typeof navigator.share === "function";
 }
 
-export function buildWhatsAppShareUrl(items: ShoppingListItem[]): string {
-  return `https://wa.me/?text=${encodeURIComponent(buildPlainTextList(items))}`;
-}
-
 export async function buildShoppingListPdf(items: ShoppingListItem[]) {
   const jsPDF = await preloadPdfLibrary();
   const groups = groupItemsByStore(items);
@@ -99,7 +95,7 @@ export async function buildShoppingListPdf(items: ShoppingListItem[]) {
   pdf.setTextColor(43, 33, 35);
   pdf.setFont("times", "normal");
   pdf.setFontSize(22);
-  pdf.text("dealr shopping list", left, y);
+  pdf.text("Dealr shopping list", left, y);
 
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9.5);
@@ -111,7 +107,7 @@ export async function buildShoppingListPdf(items: ShoppingListItem[]) {
     year: "numeric",
   });
   pdf.text(
-    `Prepared ${dateLabel} (ZAR)   |   Estimated total: ${formatZar(grandTotal)}   |   ${SITE_URL}`,
+    `List created on ${dateLabel}   |   Estimated total: ${formatZar(grandTotal)}   |   ${SITE_URL}`,
     left,
     y
   );
