@@ -11,6 +11,7 @@ interface SeasonalSpotlightProps {
   products: CanonicalProduct[];
   listItems: ShoppingListItem[];
   lastUpdatedLabel: string;
+  transitionSlug?: string | null;
   onSelectProduct: (
     product: CanonicalProduct,
     matchedBrand?: string | null
@@ -23,6 +24,7 @@ export function SeasonalSpotlight({
   products,
   listItems,
   lastUpdatedLabel,
+  transitionSlug = null,
   onSelectProduct,
   onOpenRequest,
 }: SeasonalSpotlightProps) {
@@ -178,6 +180,7 @@ export function SeasonalSpotlight({
                     matchHint={
                       matchedBrand ? `Includes ${matchedBrand}` : null
                     }
+                    isTransitionSource={transitionSlug === product.slug}
                     onSelect={(p) => onSelectProduct(p, matchedBrand)}
                   />
                 );

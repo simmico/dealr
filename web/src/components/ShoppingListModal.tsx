@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import type { ShoppingListItem } from "../types";
 import {
   buildPlainTextList,
-  downloadShoppingListPdf,
+  buildWhatsAppShareUrl,
   formatZar,
   groupItemsByStore,
+  isMobileFileShareSupported,
+  preloadPdfLibrary,
+  shareOrDownloadShoppingListPdf,
 } from "../lib/shoppingListExport";
 import { trackShoppingListExport } from "../lib/intentTracker";
 
@@ -27,11 +30,16 @@ export function ShoppingListModal({
 }: ShoppingListModalProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [copyPulsing, setCopyPulsing] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const useSharePdf = isMobileFileShareSupported();
 
   useEffect(() => {
     if (!isOpen) {
       setConfirmClear(false);
+      return;
     }
+    void preloadPdfLibrary();
   }, [isOpen]);
 
   useEffect(() => {
@@ -64,33 +72,34 @@ export function ShoppingListModal({
     try {
       await navigator.clipboard.writeText(text);
       void trackShoppingListExport("copy", items);
+      setCopyPulsing(true);
+      window.setTimeout(() => setCopyPulsing(false), 380);
       showNotice("List copied. Ready to paste into WhatsApp or Notes.");
     } catch {
       showNotice("Could not access clipboard. Try downloading the PDF.");
     }
   };
 
-  const handleShare = async () => {
-    const text = buildPlainTextList(items);
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: "Dealr shopping list",
-          text,
-        });
-        void trackShoppingListExport("share", items);
-        return;
-      } catch {
-        return;
-      }
-    }
-    await handleCopy();
+  const handleWhatsApp = () => {
+    void trackShoppingListExport("share", items);
+    window.open(buildWhatsAppShareUrl(items), "_blank", "noopener,noreferrer");
   };
 
-  const handleDownloadPdf = () => {
-    downloadShoppingListPdf(items);
-    void trackShoppingListExport("download_pdf", items);
-    showNotice("PDF checklist downloaded.");
+  const handlePdfAction = async () => {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const outcome = await shareOrDownloadShoppingListPdf(items);
+      if (outcome === "shared") {
+        void trackShoppingListExport("share", items);
+        showNotice("PDF checklist shared.");
+      } else if (outcome === "downloaded") {
+        void trackShoppingListExport("download_pdf", items);
+        showNotice("PDF checklist downloaded.");
+      }
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   return (
@@ -294,29 +303,32 @@ export function ShoppingListModal({
                 <div className="modal-footer__export-row">
                   <button
                     type="button"
-                    className="btn-secondary"
+                    className={`btn-secondary${copyPulsing ? " is-pulsing" : ""}`}
                     onClick={handleCopy}
                   >
                     <span className="material-symbols-outlined">
-                      content_copy
+                      {copyPulsing ? "check" : "content_copy"}
                     </span>
-                    Copy
+                    {copyPulsing ? "Copied" : "Copy"}
                   </button>
                   <button
                     type="button"
                     className="btn-secondary"
-                    onClick={handleShare}
+                    onClick={handleWhatsApp}
                   >
-                    <span className="material-symbols-outlined">share</span>
-                    Share
+                    <span className="material-symbols-outlined">chat</span>
+                    WhatsApp
                   </button>
                   <button
                     type="button"
                     className="btn-primary"
-                    onClick={handleDownloadPdf}
+                    onClick={() => void handlePdfAction()}
+                    disabled={pdfBusy}
                   >
-                    <span className="material-symbols-outlined">download</span>
-                    Download PDF
+                    <span className="material-symbols-outlined">
+                      {useSharePdf ? "ios_share" : "download"}
+                    </span>
+                    {useSharePdf ? "Share PDF" : "Download PDF"}
                   </button>
                 </div>
 

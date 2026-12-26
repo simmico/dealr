@@ -62,10 +62,32 @@ export function buildPlainTextList(items: ShoppingListItem[]): string {
   return lines.join("\n");
 }
 
-export async function downloadShoppingListPdf(
-  items: ShoppingListItem[]
-): Promise<void> {
-  const { jsPDF } = await import("jspdf");
+type JsPdfCtor = (typeof import("jspdf"))["jsPDF"];
+let cachedJsPdfPromise: Promise<JsPdfCtor> | null = null;
+
+export function preloadPdfLibrary(): Promise<JsPdfCtor> {
+  if (!cachedJsPdfPromise) {
+    cachedJsPdfPromise = import("jspdf").then((mod) => mod.jsPDF);
+  }
+  return cachedJsPdfPromise;
+}
+
+export function isMobileFileShareSupported(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return false;
+  }
+  const isCoarsePointer =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse)").matches;
+  return isCoarsePointer && typeof navigator.canShare === "function" && typeof navigator.share === "function";
+}
+
+export function buildWhatsAppShareUrl(items: ShoppingListItem[]): string {
+  return `https://wa.me/?text=${encodeURIComponent(buildPlainTextList(items))}`;
+}
+
+export async function buildShoppingListPdf(items: ShoppingListItem[]) {
+  const jsPDF = await preloadPdfLibrary();
   const groups = groupItemsByStore(items);
   const grandTotal = groups.reduce((acc, g) => acc + g.subtotal_zar, 0);
   const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -160,5 +182,39 @@ export async function downloadShoppingListPdf(
     y += 4;
   }
 
+  return pdf;
+}
+
+export async function downloadShoppingListPdf(
+  items: ShoppingListItem[]
+): Promise<void> {
+  const pdf = await buildShoppingListPdf(items);
   pdf.save("dealr-shopping-list.pdf");
+}
+
+export async function shareOrDownloadShoppingListPdf(
+  items: ShoppingListItem[]
+): Promise<"shared" | "downloaded" | "cancelled"> {
+  const pdf = await buildShoppingListPdf(items);
+  if (isMobileFileShareSupported()) {
+    try {
+      const blob = pdf.output("blob");
+      const file = new File([blob], "dealr-shopping-list.pdf", {
+        type: "application/pdf",
+      });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: "Dealr shopping list",
+          files: [file],
+        });
+        return "shared";
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return "cancelled";
+      }
+    }
+  }
+  pdf.save("dealr-shopping-list.pdf");
+  return "downloaded";
 }

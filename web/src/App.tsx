@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   getCachedDealrCatalog,
   loadDealrCatalog,
@@ -21,6 +22,68 @@ import { SeasonalSpotlight } from "./components/SeasonalSpotlight";
 import { RequestModal } from "./components/RequestModal";
 
 const LIST_STORAGE_KEY = "dealr.shopping_list.v2";
+
+function normalizeSearchText(value: string): string {
+  return value.toLowerCase().replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+const SEARCH_SYNONYMS: Record<string, string[]> = {
+  "toilet-paper": ["toilet roll", "toilet rolls", "loo roll", "bog roll", "tp"],
+  "fabric-softener": ["sta soft", "stasoft", "softener", "comfort"],
+  "surface-cleaner": [
+    "handy andy",
+    "jif",
+    "cif",
+    "all purpose",
+    "multi purpose",
+    "cream cleaner",
+    "floor cleaner",
+  ],
+  "laundry-liquid": [
+    "omo liquid",
+    "skip liquid",
+    "ariel liquid",
+    "sunlight liquid",
+    "washing liquid",
+    "laundry liquid",
+    "auto liquid",
+    "detergent liquid",
+  ],
+  "dishwashing-liquid": [
+    "sunlight liquid refill",
+    "sunlight refill",
+    "dishwashing refill",
+    "dish soap",
+    "washing up liquid",
+  ],
+  "concentrated-juice": ["oros", "squash", "concentrate", "cordial"],
+  "2-minute-noodles": ["2 min", "two minute", "instant noodles", "noodles"],
+  "hot-chocolate-milo": ["milo", "hot choc", "hot chocolate", "cocoa"],
+  maas: ["amasi", "maas", "sour milk"],
+  polony: ["polony", "french polony", "chicken polony"],
+  viennas: ["vienna", "viennas", "red viennas", "smoked viennas"],
+  "washing-powder": ["omo powder", "washing powder", "soap powder"],
+  "cooking-oil": ["oil", "sunflower oil", "canola oil"],
+  toothpaste: ["tooth paste", "toothpaste", "colgate", "sensodyne"],
+  "baked-beans": ["baked beans", "beans"],
+};
+
+function runWithViewTransition(update: () => void): void {
+  const prefersReduced =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+  };
+  if (!prefersReduced && typeof doc.startViewTransition === "function") {
+    doc.startViewTransition(() => {
+      flushSync(update);
+    });
+  } else {
+    update();
+  }
+}
 
 type ViewMode = "groceries" | "spotlight" | "about";
 
@@ -123,6 +186,9 @@ export function App() {
   const [requestOpen, setRequestOpen] = useState(false);
   const [requestType, setRequestType] = useState<DealrRequestType>("store");
   const [listItems, setListItems] = useState<ShoppingListItem[]>(loadSavedList);
+  const [listPulsing, setListPulsing] = useState(false);
+  const [transitionSlug, setTransitionSlug] = useState<string | null>(null);
+  const pulseTimerRef = useRef<number | null>(null);
   const savedScrollRef = useRef<Record<"groceries" | "spotlight", number>>({
     groceries: 0,
     spotlight: 0,
@@ -261,6 +327,16 @@ export function App() {
         },
       ];
     });
+    if (pulseTimerRef.current !== null) {
+      window.clearTimeout(pulseTimerRef.current);
+    }
+    setListPulsing(false);
+    requestAnimationFrame(() => {
+      setListPulsing(true);
+      pulseTimerRef.current = window.setTimeout(() => {
+        setListPulsing(false);
+      }, 420);
+    });
   };
 
   const handleUpdateQty = (itemId: string, delta: number) => {
@@ -307,7 +383,7 @@ export function App() {
 
   const filteredEntries = useMemo(() => {
     if (!catalog) return [];
-    const term = search.trim().toLowerCase();
+    const term = normalizeSearchText(search);
 
     const pool = catalog.products.filter(
       (prod) => category === "all" || prod.category === category
@@ -317,6 +393,18 @@ export function App() {
       return pool
         .map((product) => ({ product, matchedBrand: null as string | null }))
         .sort((a, b) => a.product.title.localeCompare(b.product.title));
+    }
+
+    const synonymHits = new Set<string>();
+    for (const [slug, phrases] of Object.entries(SEARCH_SYNONYMS)) {
+      if (
+        phrases.some((phrase) => {
+          const normPhrase = normalizeSearchText(phrase);
+          return normPhrase.includes(term) || term.includes(normPhrase);
+        })
+      ) {
+        synonymHits.add(slug);
+      }
     }
 
     type RankedEntry = {
@@ -329,8 +417,8 @@ export function App() {
     const fallbackMatches: RankedEntry[] = [];
 
     for (const prod of pool) {
-      const titleLower = prod.title.toLowerCase();
-      const catLabel = (CATEGORY_LABELS[prod.category] ?? "").toLowerCase();
+      const titleLower = normalizeSearchText(prod.title);
+      const catLabel = normalizeSearchText(CATEGORY_LABELS[prod.category] ?? "");
       const allBrands = Array.from(
         new Set(
           prod.variants
@@ -338,13 +426,21 @@ export function App() {
             .filter((b): b is string => Boolean(b))
         )
       );
-      const brandHit = allBrands.find((b) => b.toLowerCase().includes(term));
+      const brandHit = allBrands.find((b) =>
+        normalizeSearchText(b).includes(term)
+      );
 
       if (titleLower.includes(term)) {
         primaryMatches.push({
           product: prod,
           matchedBrand: null,
           tier: titleLower.startsWith(term) ? 0 : 1,
+        });
+      } else if (synonymHits.has(prod.slug)) {
+        primaryMatches.push({
+          product: prod,
+          matchedBrand: brandHit ?? null,
+          tier: 1,
         });
       } else if (brandHit) {
         primaryMatches.push({
@@ -363,7 +459,7 @@ export function App() {
         const offerTitles = prod.variants
           .flatMap((v) => v.offers.map((o) => o.raw_title))
           .join(" ");
-        if (`${sizes} ${offerTitles}`.toLowerCase().includes(term)) {
+        if (normalizeSearchText(`${sizes} ${offerTitles}`).includes(term)) {
           fallbackMatches.push({
             product: prod,
             matchedBrand: null,
@@ -425,17 +521,24 @@ export function App() {
     brandPreselect: string | null = null
   ) => {
     savedScrollRef.current[origin] = window.scrollY;
-    setSelectedOrigin(origin);
-    setInitialBrand(brandPreselect);
-    setSelectedProduct(product);
-    navigateTo(origin, product.slug);
+    setTransitionSlug(product.slug);
+    runWithViewTransition(() => {
+      setSelectedOrigin(origin);
+      setInitialBrand(brandPreselect);
+      setSelectedProduct(product);
+      navigateTo(origin, product.slug);
+    });
   };
 
   const handleBackFromDetail = () => {
     const restoreY = savedScrollRef.current[selectedOrigin] ?? 0;
-    setSelectedProduct(null);
-    setInitialBrand(null);
-    navigateTo(selectedOrigin, null, restoreY);
+    const prevSlug = selectedProduct?.slug ?? null;
+    if (prevSlug) setTransitionSlug(prevSlug);
+    runWithViewTransition(() => {
+      setSelectedProduct(null);
+      setInitialBrand(null);
+      navigateTo(selectedOrigin, null, restoreY);
+    });
   };
 
   return (
@@ -503,7 +606,7 @@ export function App() {
 
           <button
             type="button"
-            className="list-trigger"
+            className={`list-trigger${listPulsing ? " is-pulsing" : ""}`}
             onClick={() => setListOpen(true)}
           >
             <span className="material-symbols-outlined">shopping_bag</span>
@@ -715,6 +818,7 @@ export function App() {
                           matchHint={
                             matchedBrand ? `Includes ${matchedBrand}` : null
                           }
+                          isTransitionSource={transitionSlug === product.slug}
                           onSelect={(p) =>
                             openStaple(p, "groceries", matchedBrand)
                           }
@@ -749,6 +853,7 @@ export function App() {
             products={catalog?.spotlight_products ?? []}
             listItems={listItems}
             lastUpdatedLabel={lastUpdatedLabel}
+            transitionSlug={transitionSlug}
             onSelectProduct={(p, brand) => openStaple(p, "spotlight", brand ?? null)}
             onOpenRequest={() => openRequestModal("product")}
           />
@@ -795,11 +900,15 @@ export function App() {
             </button>
             <button
               type="button"
-              className="btn-primary mobile-bar-btn"
+              className={`btn-primary mobile-bar-btn${
+                listPulsing ? " is-pulsing" : ""
+              }`}
               onClick={() => setListOpen(true)}
             >
               <span className="material-symbols-outlined">shopping_bag</span>
-              <span className="tabular">My list ({totalListCount})</span>
+              <span className={`tabular${listPulsing ? " is-pulsing" : ""}`}>
+                My list ({totalListCount})
+              </span>
             </button>
           </div>
         ) : (
@@ -830,7 +939,9 @@ export function App() {
               onClick={() => setListOpen(true)}
             >
               <span className="material-symbols-outlined">shopping_bag</span>
-              <span className="tabular">My list ({totalListCount})</span>
+              <span className={`tabular${listPulsing ? " is-pulsing" : ""}`}>
+                My list ({totalListCount})
+              </span>
             </button>
           </div>
         )}

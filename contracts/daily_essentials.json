@@ -5105,5 +5105,350 @@
     ],
     "min_qty_base": 20,
     "max_qty_base": 600
+  },
+  {
+    "slug": "laundry-liquid",
+    "title": "Laundry Liquid",
+    "category": "household",
+    "sources": [
+      "woolworths",
+      "walmart_sa",
+      "spar",
+      "picknpay",
+      "checkers",
+      "makro"
+    ],
+    "allowed_brands": [
+      {
+        "name": "OMO",
+        "aliases": [
+          "omo"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Skip",
+        "aliases": [
+          "skip"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Ariel",
+        "aliases": [
+          "ariel"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Sunlight",
+        "aliases": [
+          "sunlight"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "MAQ",
+        "aliases": [
+          "maq"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Surf",
+        "aliases": [
+          "surf"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Woolworths",
+        "aliases": [
+          "woolworths",
+          "woolies",
+          "ww"
+        ],
+        "partner_feed": null
+      }
+    ],
+    "queries": [
+      "omo auto washing liquid",
+      "skip washing liquid",
+      "ariel washing liquid",
+      "sunlight washing liquid"
+    ],
+    "match_keywords": [
+      "washing liquid",
+      "laundry liquid",
+      "auto liquid",
+      "liquid detergent",
+      "washing gel"
+    ],
+    "exclude_keywords": [
+      "powder",
+      "capsule",
+      "capsules",
+      "pod",
+      "pods",
+      "dishwashing",
+      "dish",
+      "fabric",
+      "softener",
+      "bleach",
+      "hand wash",
+      "body wash",
+      "soap"
+    ],
+    "allowed_units": [
+      "ml",
+      "l"
+    ],
+    "min_qty_base": 500,
+    "max_qty_base": 5000
+  },
+  {
+    "slug": "surface-cleaner",
+    "title": "Surface Cleaner",
+    "category": "household",
+    "sources": [
+      "woolworths",
+      "walmart_sa",
+      "spar",
+      "picknpay",
+      "checkers",
+      "makro"
+    ],
+    "allowed_brands": [
+      {
+        "name": "Handy Andy",
+        "aliases": [
+          "handy andy"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Ajax",
+        "aliases": [
+          "ajax"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Mr Muscle",
+        "aliases": [
+          "mr muscle"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Jik",
+        "aliases": [
+          "jik"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Domestos",
+        "aliases": [
+          "domestos"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Woolworths",
+        "aliases": [
+          "woolworths",
+          "woolies",
+          "ww"
+        ],
+        "partner_feed": null
+      }
+    ],
+    "queries": [
+      "handy andy cream",
+      "handy andy cleaner",
+      "ajax cleaner",
+      "mr muscle cleaner"
+    ],
+    "match_keywords": [
+      "handy andy",
+      "all purpose cleaner",
+      "multi purpose cleaner",
+      "surface cleaner",
+      "cream cleaner",
+      "floor cleaner",
+      "kitchen cleaner"
+    ],
+    "exclude_keywords": [
+      "toilet",
+      "rim",
+      "bleach",
+      "dishwashing",
+      "washing powder",
+      "fabric",
+      "cloth",
+      "sponge",
+      "mop",
+      "wipe",
+      "wipes",
+      "oven"
+    ],
+    "allowed_units": [
+      "ml",
+      "l"
+    ],
+    "min_qty_base": 350,
+    "max_qty_base": 5000
+  },
+  {
+    "slug": "polony",
+    "title": "Polony",
+    "category": "lunchbox",
+    "sources": [
+      "woolworths",
+      "walmart_sa",
+      "spar",
+      "picknpay",
+      "checkers",
+      "makro"
+    ],
+    "allowed_brands": [
+      {
+        "name": "Eskort",
+        "aliases": [
+          "eskort"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Enterprise",
+        "aliases": [
+          "enterprise"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Rainbow",
+        "aliases": [
+          "rainbow"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Farmer Brown",
+        "aliases": [
+          "farmer brown"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Woolworths",
+        "aliases": [
+          "woolworths",
+          "woolies",
+          "ww"
+        ],
+        "partner_feed": null
+      }
+    ],
+    "queries": [
+      "eskort polony",
+      "enterprise polony",
+      "rainbow polony",
+      "french polony"
+    ],
+    "match_keywords": [
+      "polony"
+    ],
+    "exclude_keywords": [
+      "dog",
+      "cat",
+      "pet",
+      "sandwich",
+      "roll",
+      "kota"
+    ],
+    "allowed_units": [
+      "g",
+      "kg"
+    ],
+    "min_qty_base": 200,
+    "max_qty_base": 2000
+  },
+  {
+    "slug": "viennas",
+    "title": "Viennas",
+    "category": "lunchbox",
+    "sources": [
+      "woolworths",
+      "walmart_sa",
+      "spar",
+      "picknpay",
+      "checkers",
+      "makro"
+    ],
+    "allowed_brands": [
+      {
+        "name": "Eskort",
+        "aliases": [
+          "eskort"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Enterprise",
+        "aliases": [
+          "enterprise"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Rainbow",
+        "aliases": [
+          "rainbow"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Woolworths",
+        "aliases": [
+          "woolworths",
+          "woolies",
+          "ww"
+        ],
+        "partner_feed": null
+      }
+    ],
+    "queries": [
+      "eskort viennas",
+      "enterprise viennas",
+      "rainbow viennas",
+      "red viennas"
+    ],
+    "match_keywords": [
+      "vienna",
+      "viennas"
+    ],
+    "exclude_keywords": [
+      "dog",
+      "cat",
+      "pet",
+      "biscuit",
+      "biscuits",
+      "cookie",
+      "cookies",
+      "ice cream",
+      "coffee",
+      "bread",
+      "roll",
+      "tin",
+      "canned"
+    ],
+    "allowed_units": [
+      "g",
+      "kg"
+    ],
+    "min_qty_base": 250,
+    "max_qty_base": 2000
   }
 ]

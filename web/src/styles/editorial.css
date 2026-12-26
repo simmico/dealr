@@ -2314,3 +2314,139 @@ a {
     height: 68px;
   }
 }
+
+/* Micro-interactions: Pulse, Blur Crossfade, View Transition, Staged Modal Focus */
+@keyframes dealrConfirmPulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.08);
+    border-color: var(--semantic-green);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.is-pulsing {
+  animation: dealrConfirmPulse 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.icon-crossfade {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.icon-crossfade__add,
+.icon-crossfade__check {
+  position: absolute;
+  inset: 0;
+  font-size: 18px;
+  line-height: 18px;
+  transition: opacity 200ms ease, filter 200ms ease, transform 200ms ease;
+}
+
+.icon-crossfade__add {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+.icon-crossfade__check {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.72);
+}
+
+.is-confirmed {
+  background-color: var(--semantic-green) !important;
+  border-color: var(--semantic-green) !important;
+  color: #ffffff !important;
+}
+
+.is-confirmed .icon-crossfade__add {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.72);
+}
+
+.is-confirmed .icon-crossfade__check {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+::view-transition-old(active-staple-media),
+::view-transition-new(active-staple-media) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dealrBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dealrModalPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dealrModalContentIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.modal-backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: dealrBackdropIn 180ms ease both;
+}
+
+.modal-panel {
+  animation: dealrModalPanelIn 240ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+.modal-panel .modal-header,
+.modal-panel .modal-body,
+.modal-panel .modal-footer {
+  animation: dealrModalContentIn 220ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-pulsing,
+  .modal-backdrop,
+  .modal-panel,
+  .modal-panel .modal-header,
+  .modal-panel .modal-body,
+  .modal-panel .modal-footer {
+    animation: none !important;
+  }
+
+  .icon-crossfade__add,
+  .icon-crossfade__check {
+    transition: none !important;
+  }
+}

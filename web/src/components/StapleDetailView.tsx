@@ -44,6 +44,26 @@ export function StapleDetailView({
   onViewList,
   onOpenRequest,
 }: StapleDetailViewProps) {
+  const [recentAddKeys, setRecentAddKeys] = useState<Record<string, boolean>>({});
+
+  const handleAddWithFeedback = (
+    key: string,
+    variant: ProductVariant,
+    offer: StoreOffer,
+    mode: "single" | "multibuy" = "single"
+  ) => {
+    setRecentAddKeys((prev) => ({ ...prev, [key]: true }));
+    onAddOffer(product, variant, offer, mode);
+    window.setTimeout(() => {
+      setRecentAddKeys((prev) => {
+        if (!prev[key]) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }, 1050);
+  };
+
   const brandSummaries = useMemo<BrandSummary[]>(() => {
     const map = new Map<string, { stores: Set<string>; bestPrice: number }>();
     for (const v of product.variants) {
@@ -164,7 +184,10 @@ export function StapleDetailView({
           className="detail-header detail-glide"
           style={{ "--step": 0 } as React.CSSProperties}
         >
-          <div className="detail-header__media">
+          <div
+            className="detail-header__media"
+            style={{ viewTransitionName: "active-staple-media" } as React.CSSProperties}
+          >
             {(() => {
               const imgSrc = resolveProductImage(product);
               if (!imgSrc) return null;
@@ -358,7 +381,7 @@ export function StapleDetailView({
                   <div className="offer-row__cta">
                     {hasMultibuy ? (
                       <div className="offer-row__cta-stack">
-                        {isMultibuyAdded ? (
+                        {isMultibuyAdded && !recentAddKeys[multibuyId] ? (
                           <button
                             type="button"
                             className="btn-secondary"
@@ -375,17 +398,34 @@ export function StapleDetailView({
                         ) : (
                           <button
                             type="button"
-                            className="btn-primary tabular"
+                            className={`btn-primary tabular${
+                              recentAddKeys[multibuyId] ? " is-confirmed" : ""
+                            }`}
                             onClick={() =>
-                              onAddOffer(product, activeVariant, offer, "multibuy")
+                              handleAddWithFeedback(
+                                multibuyId,
+                                activeVariant,
+                                offer,
+                                "multibuy"
+                              )
                             }
                           >
-                            <span className="material-symbols-outlined">add</span>
-                            Add {offer.multibuy_qty} for{" "}
-                            {formatZar(offer.multibuy_total_zar!)}
+                            <span className="icon-crossfade" aria-hidden="true">
+                              <span className="material-symbols-outlined icon-crossfade__add">
+                                add
+                              </span>
+                              <span className="material-symbols-outlined icon-crossfade__check">
+                                check
+                              </span>
+                            </span>
+                            {recentAddKeys[multibuyId]
+                              ? "Added"
+                              : `Add ${offer.multibuy_qty} for ${formatZar(
+                                  offer.multibuy_total_zar!
+                                )}`}
                           </button>
                         )}
-                        {isSingleAdded ? (
+                        {isSingleAdded && !recentAddKeys[singleId] ? (
                           <button
                             type="button"
                             className="btn-secondary"
@@ -402,16 +442,33 @@ export function StapleDetailView({
                         ) : (
                           <button
                             type="button"
-                            className="btn-secondary tabular"
+                            className={`btn-secondary tabular${
+                              recentAddKeys[singleId] ? " is-confirmed" : ""
+                            }`}
                             onClick={() =>
-                              onAddOffer(product, activeVariant, offer, "single")
+                              handleAddWithFeedback(
+                                singleId,
+                                activeVariant,
+                                offer,
+                                "single"
+                              )
                             }
                           >
-                            Add 1 ({formatZar(offer.effective_price_zar)})
+                            <span className="icon-crossfade" aria-hidden="true">
+                              <span className="material-symbols-outlined icon-crossfade__add">
+                                add
+                              </span>
+                              <span className="material-symbols-outlined icon-crossfade__check">
+                                check
+                              </span>
+                            </span>
+                            {recentAddKeys[singleId]
+                              ? "Added"
+                              : `Add 1 (${formatZar(offer.effective_price_zar)})`}
                           </button>
                         )}
                       </div>
-                    ) : isSingleAdded ? (
+                    ) : isSingleAdded && !recentAddKeys[singleId] ? (
                       <div className="added-action">
                         <span className="added-note">
                           <span
@@ -433,17 +490,29 @@ export function StapleDetailView({
                     ) : (
                       <button
                         type="button"
-                        className={
+                        className={`${
                           isLowestPrice || activeVariant.offers.length === 1
                             ? "btn-primary"
                             : "btn-secondary"
-                        }
+                        }${recentAddKeys[singleId] ? " is-confirmed" : ""}`}
                         onClick={() =>
-                          onAddOffer(product, activeVariant, offer, "single")
+                          handleAddWithFeedback(
+                            singleId,
+                            activeVariant,
+                            offer,
+                            "single"
+                          )
                         }
                       >
-                        <span className="material-symbols-outlined">add</span>
-                        Add to list
+                        <span className="icon-crossfade" aria-hidden="true">
+                          <span className="material-symbols-outlined icon-crossfade__add">
+                            add
+                          </span>
+                          <span className="material-symbols-outlined icon-crossfade__check">
+                            check
+                          </span>
+                        </span>
+                        {recentAddKeys[singleId] ? "Added" : "Add to list"}
                       </button>
                     )}
                   </div>

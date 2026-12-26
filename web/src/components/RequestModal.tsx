@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   submitDealrRequest,
   type DealrRequestType,
@@ -44,12 +44,17 @@ export function RequestModal({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setType(defaultType);
     setSubmitted(false);
     setError(null);
+    const timer = window.setTimeout(() => {
+      nameInputRef.current?.focus();
+    }, 120);
+    return () => window.clearTimeout(timer);
   }, [open, defaultType]);
 
   useEffect(() => {
@@ -185,6 +190,7 @@ export function RequestModal({
                   {activeOption.label} name
                 </label>
                 <input
+                  ref={nameInputRef}
                   id="request-name"
                   type="text"
                   className="request-input"

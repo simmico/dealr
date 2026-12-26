@@ -62,6 +62,8 @@ const SLUG_IMAGE_MAP: Record<string, string> = {
   "lunchbox-juice-packs": "/images/products/lunchbox-juice-packs.jpg",
   "lunchbox-biscuits": "/images/products/lunchbox-biscuits.jpg",
   "lunchbox-yoghurt": "/images/products/lunchbox-yoghurt.jpg",
+  polony: "/images/products/polony.jpg",
+  viennas: "/images/products/viennas.jpg",
 
   // Frozen
   "frozen-chicken-portions": "/images/products/frozen-chicken-portions.jpg",
@@ -70,9 +72,11 @@ const SLUG_IMAGE_MAP: Record<string, string> = {
 
   // Household
   "washing-powder": "/images/products/washing-powder.jpg",
+  "laundry-liquid": "/images/products/laundry-liquid.jpg",
   "toilet-paper": "/images/products/toilet-paper.jpg",
   "paper-towel": "/images/products/paper-towel.jpg",
   "dishwashing-liquid": "/images/products/dishwashing-liquid.jpg",
+  "surface-cleaner": "/images/products/surface-cleaner.jpg",
   bleach: "/images/products/bleach.jpg",
   "toilet-cleaner": "/images/products/toilet-cleaner.jpg",
   "fabric-softener": "/images/products/fabric-softener.jpg",

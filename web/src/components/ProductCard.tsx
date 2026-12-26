@@ -18,6 +18,7 @@ interface ProductCardProps {
   product: CanonicalProduct;
   inListCount: number;
   matchHint?: string | null;
+  isTransitionSource?: boolean;
   onSelect: (product: CanonicalProduct) => void;
 }
 
@@ -25,6 +26,7 @@ export function ProductCard({
   product,
   inListCount,
   matchHint,
+  isTransitionSource = false,
   onSelect,
 }: ProductCardProps) {
   const uniqueSizes = Array.from(
@@ -48,7 +50,14 @@ export function ProductCard({
       className="product-card"
       onClick={() => onSelect(product)}
     >
-      <div className="product-card__media">
+      <div
+        className="product-card__media"
+        style={
+          isTransitionSource
+            ? ({ viewTransitionName: "active-staple-media" } as React.CSSProperties)
+            : undefined
+        }
+      >
         {(() => {
           const imgSrc = resolveProductImage(product);
           if (!imgSrc) return null;
