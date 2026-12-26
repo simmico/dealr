@@ -24,15 +24,17 @@ Build this website like a real studio / editorial product (Aesop, Airbnb, Fresha
 - Pair one editorial heading font (*Instrument Serif* or *Cormorant Garamond*) with one clean sans-serif UI font (*Plus Jakarta Sans* or *Inter*).
 - Apply `font-variant-numeric: tabular-nums` to all prices, dates, times, counters, and tables so columns align cleanly.
 - Keep font weights disciplined (`500`-`600` for UI labels, `600`-`700` for headings).
+- **Brand capitalisation (Option A):** Keep lowercase `dealr` strictly for the Playfair Display top-left header logo wordmark; use capital `Dealr` in footer copy, shared text, and exported PDF headings (`Dealr shopping list`).
 
 ## 4. Icons & Photography
 - **One unified thin icon set:** Use **Google Material Symbols Outlined** (weight `250`-`300`) exclusively across the entire site. Never mix icon packs and never use raw Unicode symbols or emojis in UI chrome.
-- **Consistent multi-brand `#F6F4EF` product cutouts:** Use authentic retailer product silos (1 to 3 distinct real brands arranged side-by-side when available) composited cleanly onto seamless `#F6F4EF` `960x720` (4:3) progressive JPEGs with soft white-background knockout and generous padding. Avoid AI-generated branded packaging that can distort logos, colours, or spelling.
+- **Consistent multi-brand `#F6F4EF` product cutouts:** Use authentic retailer product silos (1 to 3 distinct real brands arranged side-by-side when available) composited cleanly onto seamless `#F6F4EF` `960x720` (4:3) progressive JPEGs using border-connected BFS flood-fill (preserving interior white packaging opaque against `#F6F4EF` and stripping floating retailer side badges or corner marks) with generous padding. Avoid AI-generated branded packaging that can distort logos, colours, or spelling.
 - **Unobstructed photography:** Show photos cleanly (`4:3` aspect ratio) with metadata placed *below* the image, never plastered over the photo with dark gradient scrims or floating badges.
 
 ## 5. Interactive Controls & Responsive Layout
 - **Desktop vs mobile parity:** Keep mobile clean down to `320px` width with zero horizontal overflow; on desktop (`>= 600px`), constrain reading/settings columns (`max-width: 760px` to `1140px`) and present pickers/forms in centred modals (`max-width: 480px`) rather than stretched full-width sheets.
 - **Clear destructive/close dialogs:** Never use confusing "Cancel / OK" button pairs. Name buttons after the exact action (e.g. `Keep list` vs `Clear list`).
+- **Purposeful micro-interactions:** Keep motion calm and responsive with full `prefers-reduced-motion` opt-out (`440ms` native View Transitions card-to-detail image morph, `280ms` `+` to `check` blur crossfade on `Add to list`, `620ms` springy hop on `My list` confirmation, and staged modal entrance choreography).
 
 ## 6. Human Copywriting (Zero AI Fluff)
 - Write short, direct, concrete copy. Never use AI cliches.
