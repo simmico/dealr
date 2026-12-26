@@ -51,14 +51,17 @@ export function ProductCard({
       <div className="product-card__media">
         {(() => {
           const imgSrc = resolveProductImage(product);
-          return imgSrc ? (
+          if (!imgSrc) return null;
+          const isStudio = imgSrc.startsWith("/images/products/");
+          return (
             <img
               src={imgSrc}
               alt={product.title}
+              className={isStudio ? undefined : "is-retailer-photo"}
               loading="lazy"
               decoding="async"
             />
-          ) : null;
+          );
         })()}
       </div>
 

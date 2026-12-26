@@ -603,7 +603,7 @@ export function App() {
                     <input
                       type="search"
                       className="search-field__input"
-                      placeholder="Search items or brands..."
+                      placeholder="Search groceries..."
                       value={search}
                       onChange={(e) => {
                         setSearch(e.target.value);

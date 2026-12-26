@@ -167,7 +167,15 @@ export function StapleDetailView({
           <div className="detail-header__media">
             {(() => {
               const imgSrc = resolveProductImage(product);
-              return imgSrc ? <img src={imgSrc} alt={product.title} /> : null;
+              if (!imgSrc) return null;
+              const isStudio = imgSrc.startsWith("/images/products/");
+              return (
+                <img
+                  src={imgSrc}
+                  alt={product.title}
+                  className={isStudio ? undefined : "is-retailer-photo"}
+                />
+              );
             })()}
           </div>
           <div className="detail-header__info">

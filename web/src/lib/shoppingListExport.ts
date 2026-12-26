@@ -1,6 +1,5 @@
 /** Store-grouped shopping list formatting (Copy, Web Share, and Editorial PDF). */
 
-import { jsPDF } from "jspdf";
 import type { ShoppingListItem } from "../types";
 import { SITE_URL } from "./config";
 
@@ -63,7 +62,10 @@ export function buildPlainTextList(items: ShoppingListItem[]): string {
   return lines.join("\n");
 }
 
-export function downloadShoppingListPdf(items: ShoppingListItem[]): void {
+export async function downloadShoppingListPdf(
+  items: ShoppingListItem[]
+): Promise<void> {
+  const { jsPDF } = await import("jspdf");
   const groups = groupItemsByStore(items);
   const grandTotal = groups.reduce((acc, g) => acc + g.subtotal_zar, 0);
   const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });

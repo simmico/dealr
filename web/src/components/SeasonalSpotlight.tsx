@@ -130,7 +130,7 @@ export function SeasonalSpotlight({
               <input
                 type="search"
                 className="search-field__input"
-                placeholder="Search flip files, pritt, croxley, rulers, pens..."
+                placeholder="Search stationery or brands..."
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);

@@ -5,16 +5,6 @@
  * long-polling-enabled Firestore SDK for write-only Request submissions.
  */
 
-import { initializeApp, getApps } from "firebase/app";
-import {
-  initializeFirestore,
-  getFirestore,
-  collection,
-  addDoc,
-  serverTimestamp,
-  type Firestore,
-} from "firebase/firestore";
-
 import type {
   ActiveSpotlight,
   CanonicalProduct,
@@ -26,37 +16,11 @@ const REQUEST_TIMEOUT_MS = 15000;
 const RETRY_DELAY_MS = 600;
 const CACHE_STORAGE_KEY = "dealr.catalog_cache.v1";
 
-let cachedDb: Firestore | null = null;
-
 function hasFirebaseConfig(): boolean {
   return Boolean(
     import.meta.env.VITE_FIREBASE_API_KEY &&
       import.meta.env.VITE_FIREBASE_PROJECT_ID
   );
-}
-
-function getFirebaseDb(): Firestore {
-  if (cachedDb) return cachedDb;
-  const app =
-    getApps().length > 0
-      ? getApps()[0]
-      : initializeApp({
-          apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-          authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-          projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-          storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-          messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-          appId: import.meta.env.VITE_FIREBASE_APP_ID,
-        });
-
-  try {
-    cachedDb = initializeFirestore(app, {
-      experimentalAutoDetectLongPolling: true,
-    });
-  } catch {
-    cachedDb = getFirestore(app);
-  }
-  return cachedDb;
 }
 
 type FirestoreRestValue =
@@ -250,13 +214,38 @@ export async function submitDealrRequest(
     throw new Error("Firebase web configuration is missing.");
   }
 
-  const db = getFirebaseDb();
-  await addDoc(collection(db, "requests"), {
+  const [{ initializeApp, getApps }, firestore] = await Promise.all([
+    import("firebase/app"),
+    import("firebase/firestore"),
+  ]);
+
+  const app =
+    getApps().length > 0
+      ? getApps()[0]
+      : initializeApp({
+          apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+          authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+          projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+          storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+          messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+          appId: import.meta.env.VITE_FIREBASE_APP_ID,
+        });
+
+  let db;
+  try {
+    db = firestore.initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true,
+    });
+  } catch {
+    db = firestore.getFirestore(app);
+  }
+
+  await firestore.addDoc(firestore.collection(db, "requests"), {
     type: payload.type,
     name: payload.name.trim().slice(0, 120),
     note: payload.note.trim().slice(0, 500),
     email: payload.email.trim().slice(0, 160),
     source_path: payload.source_path.slice(0, 120),
-    created_at: serverTimestamp(),
+    created_at: firestore.serverTimestamp(),
   });
 }

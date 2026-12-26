@@ -5,8 +5,6 @@
  * for aggregated brand and retailer demand reporting in Google Colab.
  */
 
-import { initializeApp, getApps } from "firebase/app";
-import { addDoc, collection, getFirestore } from "firebase/firestore";
 import type { ShoppingListItem } from "../types";
 
 export type ExportAction = "download_pdf" | "copy" | "share";
@@ -92,6 +90,11 @@ export async function trackShoppingListExport(
   }
 
   try {
+    const [{ initializeApp, getApps }, { addDoc, collection, getFirestore }] =
+      await Promise.all([
+        import("firebase/app"),
+        import("firebase/firestore"),
+      ]);
     const app =
       getApps().length > 0
         ? getApps()[0]
