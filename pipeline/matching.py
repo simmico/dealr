@@ -297,6 +297,7 @@ def build_canonical_products(
 
         for var in fam.variants:
             offers_by_store_brand: dict[tuple[str, str], StoreOffer] = {}
+            titles_at_best_price: dict[tuple[str, str], set[str]] = {}
             for snap in var.snapshots:
                 promo_expired = False
                 if snap.promo_valid_until:
@@ -370,8 +371,24 @@ def build_canonical_products(
 
                 key = (snap.store_id, (resolved_brand or "").strip().lower())
                 existing = offers_by_store_brand.get(key)
+                norm_title = offer.raw_title.strip().lower()
                 if existing is None or offer.effective_price_zar < existing.effective_price_zar:
                     offers_by_store_brand[key] = offer
+                    titles_at_best_price[key] = {norm_title}
+                elif abs(offer.effective_price_zar - existing.effective_price_zar) < 0.01:
+                    titles_at_best_price.setdefault(key, {existing.raw_title.strip().lower()}).add(norm_title)
+                    if offer.multibuy_qty and not existing.multibuy_qty:
+                        offers_by_store_brand[key] = offer
+
+            for key, offer in list(offers_by_store_brand.items()):
+                if len(titles_at_best_price.get(key, ())) >= 2:
+                    if offer.brand and offer.brand.lower() not in title.lower():
+                        assorted_title = f"{offer.brand} {title} (Assorted) {var.pack_size_display}"
+                    else:
+                        assorted_title = f"{title} (Assorted) {var.pack_size_display}"
+                    offers_by_store_brand[key] = offer.model_copy(
+                        update={"raw_title": assorted_title}
+                    )
 
             sorted_offers = sorted(offers_by_store_brand.values(), key=lambda o: o.effective_price_zar)
             if len(sorted_offers) >= 3:

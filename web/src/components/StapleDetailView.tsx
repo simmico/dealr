@@ -276,7 +276,9 @@ export function StapleDetailView({
                       {variant.pack_size_display}
                     </span>
                     <span className="size-tile__price tabular">
-                      From {formatZar(variant.best_price_zar)}
+                      {variant.store_count}{" "}
+                      {variant.store_count === 1 ? "store" : "stores"} · From{" "}
+                      {formatZar(variant.best_price_zar)}
                     </span>
                   </button>
                 );

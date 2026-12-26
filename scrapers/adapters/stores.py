@@ -18,6 +18,7 @@ from scrapers.core.parsing import clean_product_url, parse_multibuy_deal, parse_
 # Verified South African GS1 EAN-13 prefixes (longest match first).
 # 6001008 maps to SPAR own-brand so should_exclude_house_brand filters it cleanly.
 SA_GTIN_BRAND_PREFIXES: tuple[tuple[str, str], ...] = (
+    ("6009710720622", "Lay's"),
     ("600971072", "Simba"),
     ("600971039", "Stork"),
     ("6001008", "SPAR"),

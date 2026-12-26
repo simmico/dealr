@@ -577,9 +577,22 @@
       {
         "name": "Simba",
         "aliases": [
-          "simba",
-          "nik naks",
-          "niknaks"
+          "simba"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "Fritos",
+        "aliases": [
+          "fritos"
+        ],
+        "partner_feed": null
+      },
+      {
+        "name": "NikNaks",
+        "aliases": [
+          "niknaks",
+          "nik naks"
         ],
         "partner_feed": null
       },

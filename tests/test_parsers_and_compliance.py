@@ -756,7 +756,7 @@ def test_spar_adapter_decodes_gtin_brand_and_buy_any_multibuy() -> None:
 
     chips, soap, milk = snaps
     assert chips.sku_or_gtin == "6009710720622"
-    assert chips.brand == "Simba"
+    assert chips.brand == "Lay's"
     assert chips.regular_price == 25.0
     assert chips.multibuy_qty == 2
     assert chips.multibuy_total_zar == 40.0
