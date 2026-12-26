@@ -5,6 +5,7 @@ import {
   loadDealrCatalog,
   type DealrRequestType,
 } from "./lib/firebaseCatalog";
+import { SUPPORT_EMAIL } from "./lib/config";
 import { scrollToTarget, setModalScrollLock } from "./lib/scrollEngine";
 import type {
   CanonicalProduct,
@@ -880,6 +881,12 @@ export function App() {
             >
               Request a store or brand
             </button>
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="btn-text-muted footer-link-btn"
+            >
+              {SUPPORT_EMAIL}
+            </a>
             <span>
               Store prices link directly to each retailer for confirmation.
             </span>

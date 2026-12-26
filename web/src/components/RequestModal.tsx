@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SUPPORT_EMAIL } from "../lib/config";
 import {
   submitDealrRequest,
   type DealrRequestType,
@@ -40,7 +41,6 @@ export function RequestModal({
   const [type, setType] = useState<DealrRequestType>(defaultType);
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
-  const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,13 +86,12 @@ export function RequestModal({
         type,
         name: cleanedName,
         note,
-        email,
+        email: "",
         source_path: window.location.pathname || "/",
       });
       setSubmitted(true);
       setName("");
       setNote("");
-      setEmail("");
     } catch {
       setError("Could not send your request right now. Please try again.");
     } finally {
@@ -217,21 +216,6 @@ export function RequestModal({
                 />
               </div>
 
-              <div className="request-field">
-                <label htmlFor="request-email" className="request-label">
-                  Email <span className="request-optional">(optional, if you want an update)</span>
-                </label>
-                <input
-                  id="request-email"
-                  type="email"
-                  className="request-input"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  maxLength={160}
-                />
-              </div>
-
               {error ? <p className="request-error">{error}</p> : null}
 
               <div className="request-actions">
@@ -250,6 +234,17 @@ export function RequestModal({
                   {submitting ? "Sending..." : "Send request"}
                 </button>
               </div>
+
+              <p className="modal-subtitle" style={{ marginTop: 4 }}>
+                For general enquiries or retailer feeds, email{" "}
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="email-cta-link"
+                >
+                  {SUPPORT_EMAIL}
+                </a>
+                .
+              </p>
             </form>
           )}
         </div>
