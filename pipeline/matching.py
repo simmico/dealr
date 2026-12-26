@@ -180,6 +180,14 @@ def _pick_family_title(family: _FamilyCluster) -> tuple[str, str | None]:
 
 
 def _unit_sort_key(variant: ProductVariant) -> tuple[str, float]:
+    label = variant.pack_size_display.strip()
+    if label.lower().startswith("grade "):
+        grade_order = {
+            "grade rr & r pack": 0.0,
+            "grade 1-7 pack": 1.0,
+            "grade 8-12 pack": 2.0,
+        }
+        return ("grade", grade_order.get(label.lower(), 99.0))
     base_qty = variant.unit_quantity
     if variant.unit_measure == "kg":
         return ("weight", base_qty * 1000)
@@ -221,6 +229,10 @@ def build_canonical_products(
         curated = _match_curated_staple(snap, active_curated, qty, measure)
         if curated_only and curated is None:
             continue
+        if curated and curated.get("slug") == "school-stationery-packs":
+            m_grade = re.search(r"\((Grade[^)]+)\)", snap.raw_title, flags=re.I)
+            if m_grade:
+                display = f"{m_grade.group(1).strip()} Pack"
         stem = curated["slug"] if curated else normalize_staple_stem(snap.raw_title, snap.brand)
 
         matched_family = None

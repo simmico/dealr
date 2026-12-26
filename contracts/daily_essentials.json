@@ -1035,7 +1035,8 @@
       {
         "name": "Huletts",
         "aliases": [
-          "huletts"
+          "huletts",
+          "hullets"
         ],
         "partner_feed": null
       },
@@ -1057,13 +1058,17 @@
       }
     ],
     "queries": [
-      "selati white sugar 2.5kg",
-      "huletts white sugar 2.5kg",
-      "illovo white sugar 2.5kg",
-      "woolworths white sugar 2kg"
+      "selati white sugar",
+      "huletts white sugar",
+      "illovo white sugar",
+      "white sugar"
     ],
     "match_keywords": [
-      "white sugar"
+      "white sugar",
+      "huletts sugar",
+      "hullets sugar",
+      "selati sugar",
+      "illovo sugar"
     ],
     "exclude_keywords": [
       "icing",
@@ -1078,7 +1083,9 @@
       "sweetener",
       "stevia",
       "scrub",
-      "free"
+      "free",
+      "muscovado",
+      "beans"
     ],
     "allowed_units": [
       "g",
