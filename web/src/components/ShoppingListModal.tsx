@@ -322,7 +322,7 @@ export function ShoppingListModal({
                     <span className="material-symbols-outlined">
                       {useSharePdf ? "ios_share" : "download"}
                     </span>
-                    Share / Download list
+                    Share / Download
                   </button>
                 </div>
 

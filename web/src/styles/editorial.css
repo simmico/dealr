@@ -1348,9 +1348,15 @@ a {
 
 .modal-footer__export-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 8px;
   margin-top: 12px;
+}
+
+.modal-footer__export-row button {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .modal-footer__utility-row {
@@ -1563,14 +1569,6 @@ a {
 
   .modal-footer--empty-mobile {
     display: block;
-  }
-
-  .modal-footer__export-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .modal-footer__export-row > :last-child {
-    grid-column: 1 / -1;
   }
 
   .mobile-bottom-bar {
